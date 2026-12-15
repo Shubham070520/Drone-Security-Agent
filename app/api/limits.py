@@ -1,8 +1,9 @@
 """Limits for the public demo (architecture §11, task 5.4).
 
-- Client identity: the socket address, or, behind a known number of proxies, the matching entry
-  of `X-Forwarded-For`, counted from the right. Entries a client adds itself sit further left and
-  are ignored, so the header can't be used to dodge limits (EC-API-09).
+- Client identity: a header the platform proxy sets (Railway: `X-Real-IP`) if configured; else,
+  behind a known number of proxies, the matching entry of `X-Forwarded-For`, counted from the
+  right (entries a client adds itself sit further left and are ignored); else the socket
+  address. So no client-written header can be used to dodge limits (EC-API-09).
 - Per-client daily counters (UTC day) for live runs and questions. In memory: a restart resets
   them, which is acceptable for a demo; the hard ceiling is the daily LLM budget below.
 - Daily LLM budget: the sum of today's `llm_calls.cost_usd`.
@@ -17,7 +18,11 @@ from fastapi import Request
 from app.timeutil import to_db
 
 
-def client_id(request: Request, trusted_hops: int) -> str:
+def client_id(request: Request, trusted_hops: int, ip_header: str | None = None) -> str:
+    if ip_header:  # set by the platform proxy (Railway: X-Real-IP), which overwrites it
+        value = request.headers.get(ip_header, "").strip()
+        if value:
+            return value
     if trusted_hops > 0:
         forwarded = request.headers.get("x-forwarded-for", "")
         hops = [h.strip() for h in forwarded.split(",") if h.strip()]

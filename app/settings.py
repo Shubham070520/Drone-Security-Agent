@@ -61,6 +61,9 @@ class Settings(BaseSettings):
     # Proxies in front of the app whose X-Forwarded-For we trust (Railway: 1). 0 = use the
     # socket address and ignore the header, so it can't be spoofed (EC-API-09).
     trusted_proxy_hops: int = Field(default=0, ge=0, le=5)
+    # A header the platform's proxy sets to the client's address, trusted over everything else
+    # (Railway: X-Real-IP). Only set this behind a proxy that overwrites it.
+    client_ip_header: str | None = None
     sse_heartbeat_s: float = Field(default=15.0, gt=0)  # EC-API-05
     seed_on_startup: bool = True  # replay every bundled scenario (pre-computed) into an empty DB
 

@@ -138,6 +138,10 @@ def _run_info(s: ApiState, row: sqlite3.Row) -> dict[str, Any]:
     return info
 
 
+def _who(s: ApiState, request: Request) -> str:
+    return client_id(request, s.settings.trusted_proxy_hops, s.settings.client_ip_header)
+
+
 def _alert_json(alert) -> dict[str, Any]:
     return alert.model_dump(mode="json")
 
@@ -218,7 +222,7 @@ async def start_run(body: RunRequest, request: Request) -> dict[str, Any]:
             raise HTTPException(409, "live mode is not available on this server")
         if spent_today(s.conn) >= s.settings.daily_llm_budget_usd:
             raise HTTPException(429, "today's LLM budget is spent; pre-computed mode still works")
-        who = client_id(request, s.settings.trusted_proxy_hops)
+        who = _who(s, request)
         if not s.limiter.allow("live", who, s.settings.live_runs_per_client_per_day):
             raise HTTPException(429, "daily live-run limit reached; pre-computed mode still works")
     run = s.runs.start(body.scenario_id, body.mode, body.speed)
@@ -487,7 +491,7 @@ async def ask(body: AskRequest, request: Request) -> dict[str, Any]:
     if s.qa.router is not None:  # questions that may call a model count against the limits
         if spent_today(s.conn) >= s.settings.daily_llm_budget_usd:
             raise HTTPException(429, "today's LLM budget is spent")
-        who = client_id(request, s.settings.trusted_proxy_hops)
+        who = _who(s, request)
         if not s.limiter.allow("ask", who, s.settings.ask_per_client_per_day):
             raise HTTPException(429, "daily question limit reached")
     slots = s.ask_slots

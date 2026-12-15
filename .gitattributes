@@ -1,0 +1,4 @@
+# Files that run inside the Linux container must keep LF line endings, even on Windows
+# checkouts with core.autocrlf (a CRLF shell script fails with "not found").
+*.sh        text eol=lf
+Dockerfile  text eol=lf

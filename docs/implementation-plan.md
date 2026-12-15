@@ -308,6 +308,15 @@ Decisions and deviations made while building:
 
 **Exit (M5):** public link works from a fresh browser; restart keeps data; spend is capped.
 
+**Status: prepared, not yet deployed (2026-12-16).** `Dockerfile`, `docker/entrypoint.sh`, `.dockerignore`, `.gitattributes`, `render.yaml` and [`docs/deploy.md`](deploy.md) are written; 371 tests pass (5 new deployment-file tests). Still open: the image hasn't been built locally (Docker Desktop's engine didn't come up on this machine), the Render service needs creating from the account owner's dashboard (with the OpenRouter key entered there), and the smoke checks (7.6) run after that.
+
+Decisions and deviations made while building:
+- **Host changed from Railway to Render's free tier (D6 revised).** The Railway trial had expired; Hugging Face now requires a paid plan to create Docker Spaces. Render's free web service builds the Dockerfile from GitHub at no cost. Trade-offs: it sleeps after 15 idle minutes (about a minute to wake) and has **no persistent disk**, so the exit criterion "restart keeps data" is relaxed: the recorded runs re-seed at every start, but runs and questions added by visitors are lost on restart. Railway (Hobby, with a volume) stays documented as the alternative that keeps data.
+- **Config as a Blueprint:** `render.yaml` holds the service settings (Docker runtime, free plan, Singapore region, branch `development`, `/healthz` health check, model IDs, limits). The key is declared with `sync: false`, so it's entered in Render's dashboard and never committed.
+- **Non-root at runtime, root only to prepare storage:** the container starts as root only to take ownership of the data directory (Railway mounts volumes as root), then `setpriv` runs the server as the `app` user. On hosts that start the container as a fixed non-root user that can't write `/data`, the entrypoint falls back to a temporary database.
+- **Client address:** uvicorn's proxy-header handling is off (it would trust client-written headers). A new `CLIENT_IP_HEADER` setting trusts the platform's own header (Railway: `X-Real-IP`). Render doesn't document one, so there the per-visitor limits act as shared limits (raised to 10 live runs and 60 questions a day); the daily LLM budget is the hard cap either way.
+- **Line endings:** `.gitattributes` keeps `*.sh` and the `Dockerfile` LF, and the build strips stray `\r`, since this repository is edited on Windows with `core.autocrlf`.
+
 ---
 
 ## 10. Phase 8 — Benchmark and evaluation [EVAL: Experimentation 30%]

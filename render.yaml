@@ -1,0 +1,42 @@
+# Render Blueprint: one free web service built from the repository's Dockerfile.
+# In Render: New → Blueprint → pick this repository. You'll be asked for OPENROUTER_API_KEY
+# (leave it empty for a recorded-runs-only demo). See docs/deploy.md.
+#
+# Free instances have no persistent disk: the SQLite database is lost when the service restarts
+# or spins down (after 15 min without traffic). The app re-seeds the five recorded scenario runs
+# into an empty database at every start, so the demo always opens with data.
+services:
+  - type: web
+    name: drone-security-agent
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: development
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /healthz
+    autoDeployTrigger: commit
+    envVars:
+      - key: OPENROUTER_API_KEY # secret: entered in the dashboard, never committed
+        sync: false
+      - key: DATABASE_PATH
+        value: /data/agent.db
+      - key: DECISION_MODEL
+        value: anthropic/claude-sonnet-5.5
+      - key: DECISION_ESCALATION_MODEL
+        value: anthropic/claude-opus-5.5
+      - key: EXTRACTION_MODEL
+        value: anthropic/claude-haiku-5.5
+      - key: SUMMARY_MODEL
+        value: anthropic/claude-haiku-5.5
+      - key: QA_MODEL
+        value: anthropic/claude-haiku-5.5
+      - key: DAILY_LLM_BUDGET_USD
+        value: "2.0"
+      # Render doesn't document which header carries the client's address, so the proxy's
+      # address is used and these limits act as shared limits for all visitors.
+      - key: LIVE_RUNS_PER_CLIENT_PER_DAY
+        value: "10"
+      - key: ASK_PER_CLIENT_PER_DAY
+        value: "60"
+      - key: LOG_LEVEL
+        value: INFO

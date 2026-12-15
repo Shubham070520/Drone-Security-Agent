@@ -346,6 +346,21 @@ def test_ec_qa_07_ec_api_09_question_limits_per_client(make_client) -> None:
         assert (a.status_code, b.status_code, again.status_code) == (200, 200, 429)
 
 
+def test_ec_api_09_platform_client_ip_header(make_client) -> None:
+    """Railway's proxy sets X-Real-IP; with CLIENT_IP_HEADER it identifies the client, and a
+    forged X-Forwarded-For changes nothing."""
+    settings = {"ask_per_client_per_day": 1, "client_ip_header": "X-Real-IP", **LLM}
+    with make_client(provider=FakeLLM(), **settings) as c:
+        start(c)
+        q = {"question": "What happened?"}
+        first = c.post("/api/ask", json=q, headers={"X-Real-IP": "203.0.113.5"})
+        forged = c.post(
+            "/api/ask", json=q, headers={"X-Real-IP": "203.0.113.5", "X-Forwarded-For": "1.2.3.4"}
+        )
+        other = c.post("/api/ask", json=q, headers={"X-Real-IP": "198.51.100.7"})
+        assert (first.status_code, forged.status_code, other.status_code) == (200, 429, 200)
+
+
 def test_ec_api_08_budget_spent_refuses_live_and_questions(make_client) -> None:
     with make_client(provider=FakeLLM(), daily_llm_budget_usd=1.0, **LLM) as c:
         run_id = start(c)

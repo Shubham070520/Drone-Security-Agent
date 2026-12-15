@@ -247,6 +247,23 @@ Evidence of how AI tools were directed while building the Drone Security Analyst
 - **Caught by looking at it in the browser:** evidence links ran together ("frame 5frame 6"), "1 more sightings", a resolution reason shown without saying it was a resolution, and every alert log line coloured orange whatever its severity. All fixed.
 - **Kept / changed / rejected, and why:** _(fill in)_
 
+### A15. Implement Phase 7 (deployment), and change host mid-way
+- **Date:** 2026-12-16
+- **Stage:** deployment
+- **Tool:** Claude Code (desktop app), Claude Opus 5.5; web-fetch sub-agents to read Railway's, Hugging Face's and Render's current docs
+- **What I did before prompting:** _(add notes)_
+- **Prompts (verbatim):**
+  > Implement phase 7 as per @docs/implementation-plan.md
+
+  then, while it was working:
+  > My railway deployment free trail has already expired
+
+  and, from the AI's multiple-choice questions: "Hugging Face Spaces (Docker)", then "Render free web service".
+- **Output:** a multi-stage `Dockerfile` (dashboard build, then the Python runtime) with a non-root entrypoint, `.dockerignore`, `.gitattributes`, `render.yaml`, a configurable client-IP header, `docs/deploy.md`, and 5 deployment-file tests.
+- **What reading the docs changed:** Railway's config files turned out to be deprecated for new services, its volumes are mounted as root (hence the root-then-drop entrypoint), and its proxy sets `X-Real-IP` but doesn't document `X-Forwarded-For`. Hugging Face's docs showed Docker Spaces now need a paid plan, and the connected account was free, so that option was dropped before anything was created. Render's docs confirmed a free Docker web service with no persistent disk, which works only because the app re-seeds an empty database from its recordings.
+- **Not done:** a local image build (Docker Desktop's engine didn't start) and the deploy itself, which needs the account owner's Render login and key.
+- **Kept / changed / rejected, and why:** _(fill in)_
+
 ---
 
 ## Part B: Runtime prompts (agent's own prompts)

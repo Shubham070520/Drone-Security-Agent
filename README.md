@@ -60,3 +60,12 @@ cp .env.example .env   # then set DATABASE_PATH (and OPENROUTER_API_KEY to enabl
 | `python tasks.py check` | Lint, test and build |
 
 The OpenRouter key is read only by the backend. Never put it in a frontend (`VITE_*`) variable.
+
+## Docker and deployment
+
+```bash
+docker build -t drone-agent .
+docker run -p 8000:8000 -v drone-data:/data --env-file .env drone-agent   # then open http://localhost:8000
+```
+
+One image holds the API and the built dashboard; the SQLite database lives on the `/data` volume, and the server runs as a non-root user. Deploying (Render's free tier via `render.yaml`, or Railway), with smoke checks: [docs/deploy.md](docs/deploy.md).
