@@ -8,11 +8,12 @@ so it never appears in reprs or logs (invariant I5).
 
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-WORKLOADS = ("extraction", "decision", "summary", "qa")
+WORKLOADS = ("extraction", "decision", "summary", "qa", "vision")
 
 
 class Settings(BaseSettings):
@@ -33,6 +34,14 @@ class Settings(BaseSettings):
     qa_model: str | None = None
     decision_escalation_model: str | None = None
     vision_model: str | None = None
+    # Used only if a workload's model is unavailable *before* any response (§7.4).
+    llm_fallback_model: str | None = None
+
+    # LLM call behaviour
+    llm_timeout_s: float = Field(default=60, gt=0)
+    llm_max_retries: int = Field(default=2, ge=0, le=5)
+    llm_data_collection: Literal["allow", "deny"] = "deny"
+    max_tool_rounds: int = Field(default=4, ge=1, le=10)
 
     # Public-demo limits (architecture §11)
     live_runs_per_client_per_day: int = Field(default=5, ge=0)
@@ -49,6 +58,7 @@ class Settings(BaseSettings):
         "qa_model",
         "decision_escalation_model",
         "vision_model",
+        "llm_fallback_model",
         mode="before",
     )
     @classmethod

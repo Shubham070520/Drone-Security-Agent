@@ -21,6 +21,7 @@ from app.reasoning.rules import Rule
 from app.timeutil import from_db, to_db
 
 MAX_EVIDENCE = 20
+AGENT_RULE_ID = "AGENT"  # alerts raised by the decision agent's raise_alert tool
 AlertKey = tuple[str, str | None, str | None]
 
 
@@ -168,6 +169,35 @@ class AlertManager:
                 reason = f"no new evidence for {round(rule.cooldown_s / 60)} min"
                 changes.append(self.resolve(alert.alert_id, now, reason))  # type: ignore[arg-type]
         return changes
+
+    def open_agent_alert(
+        self,
+        *,
+        t: datetime,
+        severity: Severity,
+        message: str,
+        rationale: str,
+        recommendation: str,
+        zone: str | None = None,
+        entity_id: str | None = None,
+        evidence_frame_ids: list[int] | None = None,
+    ) -> AlertChange:
+        """An alert the agent raised itself (no rule fired). Always soft; never expires."""
+        alert = Alert(
+            rule_id=AGENT_RULE_ID,
+            severity=severity,
+            hard=False,
+            entity_id=entity_id,
+            zone=zone,
+            first_t=t,
+            last_t=t,
+            message=message,
+            rationale=rationale,
+            recommendation=recommendation,
+            evidence_frame_ids=list(evidence_frame_ids or []),
+        )
+        self._insert(alert)
+        return AlertChange("opened", alert)
 
     def open_alerts(self) -> list[Alert]:
         return [a for a in self.alerts.values() if a.status != AlertStatus.RESOLVED]

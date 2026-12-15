@@ -4,7 +4,9 @@ FlytBase assignment: an agent that processes drone telemetry and video frames, l
 
 Design docs: [problem statement](docs/problemstatement.md) · [architecture](docs/architecture.md) · [implementation plan](docs/implementation-plan.md) · [edge cases](docs/edge-cases.md) · [prompt log](docs/prompt-log.md).
 
-**Status:** Phases 0–2 done: scenarios replay through ingestion, sync, zones and the detection parser into a queryable SQLite frame index; entity memory (visits, dwell) drives 15 security and safety rules and an alert manager with de-duplication, lifecycle and a hard-rule guardrail. No LLM yet (Phase 3–4).
+**Status:** Phases 0–2 done: scenarios replay through ingestion, sync, zones and the detection parser into a queryable SQLite frame index; entity memory (visits, dwell) drives 15 security and safety rules and an alert manager with de-duplication, lifecycle and a hard-rule guardrail. Phase 3 adds the OpenRouter LLM layer (provider interface, client, model registry/router, tool executor with the seven agent tools, output validation, call logging); the agents that use it arrive in Phase 4.
+
+To check configured models against the live OpenRouter catalogue (no key needed): `python scripts/check_models.py`. To run the one live API test (needs a key): `pytest -m live`.
 
 ## Try it
 

@@ -189,6 +189,22 @@ Evidence of how AI tools were directed while building the Drone Security Analyst
 - **Why this entry matters:** shows the AI's first version passed its own tests but had real gaps; adversarial probes, not the happy-path tests, found them.
 - **Kept / changed / rejected, and why:** _(fill in)_
 
+### A11. Implement Phase 3 (LLM layer)
+- **Date:** 2026-12-15
+- **Stage:** component
+- **Tool:** Claude Code (desktop app), Claude Opus 5.5; a web-fetch sub-agent to read OpenRouter's docs
+- **What I did before prompting:** _(add notes)_
+- **Prompt (verbatim):**
+  > Implement phase 3 as per @docs/implementation-plan.md
+- **Output:**
+  - Read OpenRouter's docs and the live public models catalogue before writing the client; recorded the exact fields in `app/llm/README.md`.
+  - `provider.py` (`LLMRequest`/`LLMResponse`, OpenRouter mapping, `StubProvider`), `client.py` (retries, `Retry-After`, error kinds, errors inside HTTP 200), `model_registry.py`, `model_router.py` (pinning, escalation as a new investigation, fallback only before the first response), the seven tools + `tool_executor.py`, `response_validator.py` (one repair), `recorder.py` (`llm_calls`), `scripts/check_models.py`, start-up capability check.
+  - 59 new tests (304 total) plus an opt-in live test.
+- **What reading the docs changed (evidence that checking mattered):** `max_tokens` is deprecated → `max_completion_tokens`; tools and JSON schema are only *soft* preferences unless `require_parameters` is set; errors can come back with HTTP 200; there's no upstream-provider field in the response; cost units are documented inconsistently.
+- **Caught in self-review before running:** a model-match check that would have accepted `claude-sonnet-5` as `claude-sonnet-5.5`; placeholder code left in a tool.
+- **Not done:** the live tool-calling round trip needs an OpenRouter key.
+- **Kept / changed / rejected, and why:** _(fill in)_
+
 ---
 
 ## Part B: Runtime prompts (agent's own prompts)
