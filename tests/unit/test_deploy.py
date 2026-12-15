@@ -38,5 +38,6 @@ def test_image_serves_the_dashboard_and_data_on_the_volume() -> None:
     dockerfile = (ROOT / "Dockerfile").read_text(encoding="utf-8")
     assert "COPY --from=web /web/dist ./web/dist" in dockerfile
     assert "DATABASE_PATH=/data/agent.db" in dockerfile
-    assert 'VOLUME ["/data"]' in dockerfile
+    # Railway refuses Dockerfiles with VOLUME; hosts mount /data themselves.
+    assert not any(line.strip().startswith("VOLUME") for line in dockerfile.splitlines())
     assert "COPY scenarios ./scenarios" in dockerfile  # recordings for start-up seeding
