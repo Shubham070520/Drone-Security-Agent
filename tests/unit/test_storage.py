@@ -44,7 +44,19 @@ def _add_frames(conn, n: int, t0: datetime, description: str = "person at gate")
 
 def test_ec_db_06_migrations_are_idempotent(conn) -> None:
     assert db.migrate(conn) == []
-    assert conn.execute("SELECT COUNT(*) FROM schema_migrations").fetchone()[0] == 1
+    count = conn.execute("SELECT COUNT(*) FROM schema_migrations").fetchone()[0]
+    assert count == len(db.MIGRATIONS)
+
+
+def test_migrations_apply_in_order_to_an_older_database(tmp_path, monkeypatch) -> None:
+    """EC-DB-06: a database created by an older version gets the newer migrations."""
+    all_migrations = list(db.MIGRATIONS)
+    monkeypatch.setattr(db, "MIGRATIONS", all_migrations[:1])
+    old = db.connect(tmp_path / "old.db")  # a "version 1" database
+    monkeypatch.setattr(db, "MIGRATIONS", all_migrations)
+    assert db.migrate(old) == [v for v, _ in all_migrations[1:]]
+    assert db.migrate(old) == []
+    old.close()
 
 
 def test_file_database_uses_wal(tmp_path) -> None:

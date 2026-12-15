@@ -13,16 +13,16 @@ events:
   - {t: "23:52:00", frame: "person in dark hoodie crouching near the north fence"}
   - {t: "23:55:00", telemetry: {lat: 18.52055, lon: 73.8567, alt_m: 40, heading_deg: 180, battery_pct: 68, gps_fix: 3D, zone_hint: driveway}}
   - {t: "23:55:00", frame: "driveway empty, no person visible"}
-  - {t: "23:59:00", telemetry: {lat: 18.52035, lon: 73.85665, alt_m: 30, heading_deg: 180, battery_pct: 67, gps_fix: 3D, zone_hint: gate}}
-  - {t: "23:59:00", frame: "person in dark hoodie standing by main gate"}
-  - {t: "23:59:30", telemetry: {lat: 18.52035, lon: 73.85665, alt_m: 30, heading_deg: 180, battery_pct: 67, gps_fix: 3D, zone_hint: gate}}
-  - {t: "23:59:30", frame: "person in dark hoodie lingering at the main gate"}
-  - {t: "00:00:10", day: 1, telemetry: {lat: 18.52035, lon: 73.85665, alt_m: 30, heading_deg: 180, battery_pct: 66, gps_fix: 3D, zone_hint: gate}}
-  - {t: "00:00:10", day: 1, frame: "person in dark hoodie looking through the gate"}
-  - {t: "00:00:40", day: 1, telemetry: {lat: 18.52035, lon: 73.85665, alt_m: 30, heading_deg: 180, battery_pct: 66, gps_fix: 3D, zone_hint: gate}}
-  - {t: "00:00:40", day: 1, frame: "person in dark hoodie standing by main gate"}
+  - {t: "23:59:00", telemetry: {lat: 18.52055, lon: 73.8567, alt_m: 35, heading_deg: 180, battery_pct: 67, gps_fix: 3D, zone_hint: driveway}}
+  - {t: "23:59:00", frame: "person in dark hoodie walking up the driveway towards the gate"}
+  - {t: "00:00:00", day: 1, telemetry: {lat: 18.52035, lon: 73.85665, alt_m: 30, heading_deg: 180, battery_pct: 66, gps_fix: 3D, zone_hint: gate}}
+  - {t: "00:00:00", day: 1, frame: "person in dark hoodie standing by main gate"}
+  - {t: "00:00:30", day: 1, telemetry: {lat: 18.52035, lon: 73.85665, alt_m: 30, heading_deg: 180, battery_pct: 66, gps_fix: 3D, zone_hint: gate}}
+  - {t: "00:00:30", day: 1, frame: "person in dark hoodie lingering at the main gate"}
   - {t: "00:01:00", day: 1, telemetry: {lat: 18.52035, lon: 73.85665, alt_m: 30, heading_deg: 180, battery_pct: 65, gps_fix: 3D, zone_hint: gate}}
   - {t: "00:01:00", day: 1, frame: "person in dark hoodie standing by main gate"}
+  - {t: "00:01:30", day: 1, telemetry: {lat: 18.52035, lon: 73.85665, alt_m: 30, heading_deg: 180, battery_pct: 65, gps_fix: 3D, zone_hint: gate}}
+  - {t: "00:01:30", day: 1, frame: "person in dark hoodie looking through the gate"}
   - {t: "00:03:00", day: 1, telemetry: {lat: 18.52055, lon: 73.8567, alt_m: 35, heading_deg: 0, battery_pct: 64, gps_fix: 3D, zone_hint: driveway}}
   - {t: "00:03:00", day: 1, frame: "person in dark hoodie running down the driveway"}
   - {t: "00:04:00", day: 1, telemetry: {lat: 18.520625, lon: 73.85695, alt_m: 35, heading_deg: 90, battery_pct: 64, gps_fix: 3D, zone_hint: garden}}

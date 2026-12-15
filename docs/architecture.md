@@ -223,6 +223,8 @@ Rules are **data** (YAML), loaded at start-up, and evaluated on every memory upd
 
 Output: `RuleHit {rule_id, severity, hard, entity_id, zone, t, evidence_frame_ids, template_message}`.
 
+**As built (Phase 2):** four rule kinds (entity, frame text `text_any`, telemetry, telemetry gap); telemetry and gap alerts stay open until `resolve_when` holds (hysteresis); each rule picks `dedupe: entity_zone | entity`; `time_window: night` uses the property's night window. The rule set is [`app/reasoning/rules.yaml`](../app/reasoning/rules.yaml) (15 rules).
+
 ### 4.5 Decision agent (LLM + tools)
 
 **When it runs:** only when (a) a rule hits, (b) the parser sees an object type or attribute it has never seen on this property (novelty), or (c) a rolling summary is due. **Not on every frame** (G5). Typically 1–5% of frames.

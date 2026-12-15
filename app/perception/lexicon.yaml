@@ -202,6 +202,22 @@ actions:
   burning: burning
   rising: rising
 
+# Person nouns that say male/female. Used only so "a man" and "a woman" aren't merged into one
+# entity; never shown in labels or used by rules.
+genders:
+  man: male
+  men: male
+  boy: male
+  boys: male
+  guy: male
+  guys: male
+  delivery boy: male
+  delivery man: male
+  woman: female
+  women: female
+  girl: female
+  girls: female
+
 counts:
   a: 1
   an: 1

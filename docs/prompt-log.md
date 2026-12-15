@@ -155,6 +155,40 @@ Evidence of how AI tools were directed while building the Drone Security Analyst
   - Its own first test assumed "truck" excludes the F150; corrected, because an F150 is a pickup truck.
 - **Kept / changed / rejected, and why:** _(fill in)_
 
+### A9. Implement Phase 2 (memory, rules, alerts)
+- **Date:** 2026-12-15
+- **Stage:** component
+- **Tool:** Claude Code (desktop app), Claude Opus 5.5
+- **What I did before prompting:** _(add notes)_
+- **Prompt (verbatim):**
+  > Implement phase 2 as per @docs/implementation-plan.md
+- **Output:**
+  - Entity tracker (attribute re-ID, plates, groups, visits, day boundary, allow-list), dwell timers, working-memory persistence with restart/resume.
+  - Rule DSL (entity / frame-text / telemetry / gap kinds, hysteresis, per-rule de-dup) and a 15-rule set (**second AI-generated component**, drafted from the scenarios and reviewed).
+  - Alert manager with de-dup, lifecycle and the hard-rule guardrail in code; pipeline wiring with a decision-agent hook for Phase 4.
+  - 88 new tests (231 total), including a hostile "agent" that tries to suppress every alert.
+- **What the first run showed, and what changed (evidence for "what didn't work"):**
+  - Alert text used the allow-list label ("Resident's blue Ford F150 …") instead of "Blue Ford F150 …" → templates use the observed label.
+  - A van moving from gate to driveway raised a second "unknown vehicle" alert → added per-rule `dedupe: entity`.
+  - A car seen outside the property counted as an unknown vehicle on it → rules can exclude `outside_property`.
+  - A 30-min visit gap split one patrol-observed stay into two visits → 60 min, plus "seen leaving" starts a new visit.
+  - The scenario crossed the 60 s loitering threshold at 00:00, not the assignment's 00:01 → gate sightings start at midnight.
+- **Kept / changed / rejected, and why:** _(fill in)_
+
+### A10. Review Phase 2 for issues, then fix them
+- **Date:** 2026-12-15
+- **Stage:** review / debugging
+- **Tool:** Claude Code (desktop app), Claude Opus 5.5
+- **What I did before prompting:** _(add notes)_
+- **Prompts (verbatim):**
+  > Are there any issues in phase 2 ?
+
+  then, choosing which findings to fix:
+  > 1-5
+- **Output:** the AI reviewed its own Phase 2 code and confirmed four of five issues with a probe script before reporting them (cross-drone alert resolution; alerts that never close; late frames rewinding memory; anonymous people merging; uncertain sightings feeding dwell). Writing the regression test for issue 1 exposed a sixth, related bug: the synchroniser paired frames with any drone's telemetry. All six fixed with tests (245 total).
+- **Why this entry matters:** shows the AI's first version passed its own tests but had real gaps; adversarial probes, not the happy-path tests, found them.
+- **Kept / changed / rejected, and why:** _(fill in)_
+
 ---
 
 ## Part B: Runtime prompts (agent's own prompts)

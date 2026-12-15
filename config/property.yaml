@@ -36,8 +36,10 @@ zones:
     polygon: [[18.52095, 73.85650], [18.52095, 73.85720], [18.52105, 73.85720], [18.52105, 73.85650]]
 
 thresholds:
-  visit_gap_s: 600        # absent longer than this -> next sighting is a new visit
-  max_gap_s: 45           # dwell timer closes after this long without a sighting
+  visit_gap_s: 3600       # absent longer than this (or seen leaving) -> next sighting is a new visit
+  anonymous_match_s: 600  # a bare "person"/"truck" with no shared attribute matches only this soon
+  max_gap_s: 45           # dwell closes if the zone is watched and the entity is absent this long
+  max_unobserved_s: 120   # dwell survives this long while the drone looks elsewhere
   loiter_s: 60            # person dwell at or above this is loitering
   sync_tolerance_s: 2     # frame <-> telemetry pairing window
   reorder_buffer_s: 2     # out-of-order events within this window are reordered

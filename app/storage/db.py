@@ -11,7 +11,11 @@ from app.timeutil import to_db
 
 SCHEMA_DIR = Path(__file__).parent
 # (version, file). Append new migrations; never edit an applied one (EC-DB-06).
-MIGRATIONS: list[tuple[int, str]] = [(1, "schema.sql")]
+MIGRATIONS: list[tuple[int, str]] = [
+    (1, "schema.sql"),
+    (2, "migration_002_memory.sql"),
+    (3, "migration_003_alert_drone.sql"),
+]
 
 
 class StorageError(RuntimeError):
@@ -178,11 +182,14 @@ def insert_detections(
     t: datetime,
     zone: str,
     detections: Iterable[Detection],
+    entity_ids: Iterable[str | None] | None = None,
 ) -> None:
+    detections = list(detections)
+    ids = list(entity_ids) if entity_ids is not None else [None] * len(detections)
     conn.executemany(
         "INSERT INTO detections (run_id, frame_pk, t, type, category, label, colour, make, model, "
-        "plate, plate_partial, clothing, action, count, confidence, zone) "
-        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        "plate, plate_partial, clothing, action, count, confidence, zone, entity_id) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
         [
             (
                 run_id,
@@ -201,7 +208,8 @@ def insert_detections(
                 d.count,
                 d.confidence,
                 zone,
+                entity_id,
             )
-            for d in detections
+            for d, entity_id in zip(detections, ids, strict=True)
         ],
     )

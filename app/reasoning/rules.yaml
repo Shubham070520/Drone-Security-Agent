@@ -1,2 +1,172 @@
-# Security and safety rules. Written in Phase 2 (task 2.5).
-[]
+# Security and safety rules (architecture §4.4, task 2.5).
+# Drafted with Claude Code from the scenarios, then reviewed. Times are property-local.
+# hard: true  -> the alert always opens from the template; the LLM may escalate/annotate, never suppress.
+# hard: false -> the LLM may downgrade it with a written reason.
+# Telemetry/gap rules are latched until resolve_when holds (hysteresis, EC-RULE-08).
+
+# ---------------------------------------------------------------- security
+- id: R-LOITER-NIGHT
+  description: Person loitering near an entry point at night
+  family: security
+  when:
+    object: person
+    zone_in: [gate, garage, back_door, driveway]
+    time_window: night
+    dwell_seconds_gte: 60
+  severity: HIGH
+  hard: true
+  cooldown_s: 300
+  template: "Person loitering at {zone}, {time}."
+
+- id: R-RESTRICTED-ZONE-NIGHT
+  description: Person at a restricted entry point at night
+  family: security
+  when:
+    object: person
+    zone_in: [back_door, garage]
+    time_window: night
+  severity: HIGH
+  hard: true
+  cooldown_s: 300
+  template: "{label} at the {zone} at night, {time}."
+
+- id: R-PERIMETER
+  description: Person at the property perimeter
+  family: security
+  when:
+    object: person
+    zone_in: [perimeter_north]
+  severity: MEDIUM
+  hard: false
+  cooldown_s: 600
+  dedupe: entity
+  template: "{label} at the {zone}, {time}."
+
+- id: R-UNKNOWN-VEHICLE-NIGHT
+  description: Unknown vehicle on the property at night
+  family: security
+  when:
+    object: vehicle
+    allow_listed: false
+    zone_not_in: [outside_property, unknown]
+    time_window: night
+  severity: MEDIUM
+  hard: false
+  cooldown_s: 1800
+  dedupe: entity
+  template: "Unknown vehicle ({label}) at {zone}, {time}."
+
+- id: R-VEHICLE-REPEAT
+  description: Vehicle seen on several separate visits today
+  family: security
+  when:
+    object: vehicle
+    zone_not_in: [outside_property]
+    visits_today_gte: 2
+    on_new_visit: true
+  severity: LOW
+  hard: false
+  cooldown_s: 600
+  dedupe: entity
+  template: "{label} entered {visits_word} today."
+
+- id: R-GROUP
+  description: Group of people gathering
+  family: security
+  when:
+    object: person
+    count_gte: 3
+  severity: MEDIUM
+  hard: false
+  cooldown_s: 900
+  template: "Group of {count} people at {zone}, {time}."
+
+- id: R-LADDER-NIGHT
+  description: Ladder seen at night
+  family: security
+  when:
+    object: object.ladder
+    time_window: night
+  severity: MEDIUM
+  hard: false
+  cooldown_s: 1800
+  template: "Ladder seen at {zone} at night, {time}."
+
+- id: R-GATE-OPEN-NIGHT
+  description: Gate left open at night
+  family: security
+  when:
+    text_any: ["gate open", "gate left open", "gate is open", "gate wide open"]
+    time_window: night
+  severity: MEDIUM
+  hard: false
+  cooldown_s: 1800
+  template: "Gate left open at night, {time}."
+
+# ---------------------------------------------------------------- safety (property)
+- id: R-FIRE
+  description: Fire on the property
+  family: safety
+  when:
+    object: hazard.fire
+  severity: CRITICAL
+  hard: true
+  cooldown_s: 600
+  resolve_on_leave: false   # a frame that doesn't mention the fire doesn't mean it is out
+  template: "Fire at {zone}, {time}."
+
+- id: R-SMOKE
+  description: Smoke on the property
+  family: safety
+  when:
+    object: hazard.smoke
+  severity: HIGH
+  hard: true
+  cooldown_s: 600
+  resolve_on_leave: false
+  template: "Smoke at {zone}, {time}."
+
+# ---------------------------------------------------------------- safety (drone)
+- id: R-DRONE-BATTERY
+  description: Drone battery low
+  family: safety
+  when: {battery_pct_lt: 20}
+  resolve_when: {battery_pct_gte: 25}
+  severity: CRITICAL
+  hard: true
+  template: "Drone battery {battery_pct}%, return to dock."
+
+- id: R-DRONE-GPS
+  description: Drone lost GPS fix
+  family: safety
+  when: {gps_fix_in: [none]}
+  resolve_when: {gps_fix_in: [3D]}
+  severity: HIGH
+  hard: true
+  template: "Drone lost GPS fix, {time}."
+
+- id: R-DRONE-ALTITUDE
+  description: Drone altitude out of the safe band
+  family: safety
+  when: {alt_m_outside: [10, 120]}
+  resolve_when: {alt_m_inside: [12, 118]}
+  severity: HIGH
+  hard: true
+  template: "Drone altitude {alt_m} m is outside the safe band, {time}."
+
+- id: R-DRONE-GEOFENCE
+  description: Drone outside the property geofence
+  family: safety
+  when: {outside_property: true}
+  resolve_when: {outside_property: false}
+  severity: HIGH
+  hard: true
+  template: "Drone outside the property geofence, {time}."
+
+- id: R-TELEMETRY-GAP
+  description: Telemetry lost while frames keep arriving
+  family: safety
+  when: {telemetry_gap_s_gte: 30}
+  severity: HIGH
+  hard: true
+  template: "No drone telemetry for {gap_s} s, {time}."

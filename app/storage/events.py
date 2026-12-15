@@ -33,6 +33,14 @@ def detection_line(detection: Detection, zone: str, t: datetime, prop: PropertyC
     return f"{detection.label()} {verb} {where}, {local_hhmm(t, prop.tz)}."
 
 
+def alert_line(severity: str, message: str) -> str:
+    return f"ALERT {severity}: {message}"
+
+
+def resolved_line(message: str, reason: str | None) -> str:
+    return f"RESOLVED: {message}" + (f" ({reason})" if reason else "")
+
+
 def insert_event(
     conn: sqlite3.Connection,
     run_id: int,

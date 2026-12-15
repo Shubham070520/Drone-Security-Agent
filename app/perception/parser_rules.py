@@ -71,6 +71,7 @@ class Lexicon:
             ("counts", "count"),
             ("collectives", "collective"),
             ("clothing", "clothing"),
+            ("genders", "gender"),
         ):
             for phrase, value in data[kind].items():
                 self._add(phrase, tag, value)
@@ -299,12 +300,14 @@ class DetectionParser:
 
             make = " ".join(makes) if makes else (model[0] if model else None)
             span = tokens[premods[n] : h_end + 1 + len(post)]
+            gender = next((t.tags["gender"] for t in head_tokens if "gender" in t.tags), None)
             detection = Detection(
                 type=type_,
                 colour=" ".join(colours) or None,
                 make=make,
                 model=model[1] if model else None,
                 clothing=tuple(clothing),
+                gender=gender if type_ == "person" else None,
                 action=action,
                 count=max(1, count),
                 confidence=confidence,

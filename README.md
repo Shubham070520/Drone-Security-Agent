@@ -4,7 +4,7 @@ FlytBase assignment: an agent that processes drone telemetry and video frames, l
 
 Design docs: [problem statement](docs/problemstatement.md) · [architecture](docs/architecture.md) · [implementation plan](docs/implementation-plan.md) · [edge cases](docs/edge-cases.md) · [prompt log](docs/prompt-log.md).
 
-**Status:** Phases 0–1 done: scenarios replay through ingestion, sync, zones and the detection parser into a queryable SQLite frame index with an event log. Rules and alerts arrive in Phase 2.
+**Status:** Phases 0–2 done: scenarios replay through ingestion, sync, zones and the detection parser into a queryable SQLite frame index; entity memory (visits, dwell) drives 15 security and safety rules and an alert manager with de-duplication, lifecycle and a hard-rule guardrail. No LLM yet (Phase 3–4).
 
 ## Try it
 

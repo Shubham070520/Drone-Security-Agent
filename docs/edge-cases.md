@@ -41,7 +41,7 @@
 | EC-IN-13 | Scenario with frames only, no telemetry | Runs; every frame `telemetry_missing`; telemetry-gap rule fires once (EC-SAFE-06) | golden | P1, P2 |
 | EC-IN-14 | Scenario with telemetry only, no frames | Runs; drone-safety rules still evaluated; no detections | golden | P1, P2 |
 | EC-IN-15 | Out-of-range telemetry (battery 150 %, battery −5 %, lat 200, `NaN`, negative altitude) | Field rejected as invalid, record kept with that field null and flagged `telemetry_invalid`; rules don't fire on invalid values **(decision)** | unit | P1 |
-| EC-IN-16 | `drone_id` other than the configured drone (A9: single drone) | Accepted and stored with its `drone_id`; memory and rules partition by `drone_id` so drones never mix **(decision)** | unit | P1, P2 |
+| EC-IN-16 | `drone_id` other than the configured drone (A9: single drone) | Accepted and stored with its `drone_id`. Frames pair only with their own drone's telemetry; drone-safety alerts and telemetry gaps are kept per drone. Entities are shared across drones on purpose (the same van seen by two drones is one van) **(decision)** | unit, golden | P1, P2 |
 | EC-IN-17 | Very long scenario (e.g. 24 h at 1 fps = 86k frames) | Instant replay completes within a time budget; memory use bounded (old dwell timers closed, working memory pruned) | bench | P8 |
 | EC-IN-18 | Scenario spanning two calendar days | "Today" counters reset at the property's day boundary (EC-TIME-03) | golden | P2 |
 
@@ -124,7 +124,7 @@
 | EC-ENT-06 | Absence exactly equal to `visit_gap` | Same visit (new visit only when absence is strictly greater) | unit | P2 |
 | EC-ENT-07 | Entity seen across the day boundary | `visits_today` resets at the boundary; the ongoing visit counts for the new day once **(decision)** | unit | P2 |
 | EC-ENT-08 | Group of people, then individuals | Group stays a group entity; individuals are separate entities; no forced linking | unit | P2 |
-| EC-ENT-09 | Persons with no distinguishing attributes | Re-ID only by zone and recency; visit counts for anonymous persons are not reported as "same person" | unit | P2 |
+| EC-ENT-09 | Persons with no distinguishing attributes | Re-ID only by recency: matched to a person seen within `anonymous_match_s` (10 min), never across "man"/"woman" **(decision)** | unit, golden | P2 |
 | EC-ENT-10 | Allow-listed vehicle seen | Entity flagged `allow_listed`; security rules may still fire if configured as hard (e.g. at night) | unit, golden | P2 |
 | EC-ENT-11 | Process restart mid-run | Entities, visits and open dwell timers reloaded from DB; next frames continue the same entities | golden | P2 |
 
@@ -141,7 +141,7 @@
 | EC-DWELL-05 | Drone looks away from the zone, then back | Absence only counts when the zone was observed; time unobserved does not close the dwell, up to a cap **(decision)** | unit | P2 |
 | EC-DWELL-06 | Dwell starts at 21:59 and passes 22:00 | Rule fires once the dwell is ≥ 60 s **and** the current time is inside the night window | unit | P2 |
 | EC-DWELL-07 | Dwell starts at 04:59 and continues past 05:00 | Alert stays open; no new night-loitering alert after 05:00 | unit | P2 |
-| EC-DWELL-08 | Same person loiters, leaves, comes back within cooldown | Same alert updated; after cooldown a new alert | unit, golden | P2 |
+| EC-DWELL-08 | Same person loiters, leaves, comes back within cooldown | **Changed in P2:** leaving resolves the loitering alert, so coming back opens a new alert (resolved alerts are never reopened, EC-ALERT-04) **(decision)** | unit, golden | P2 |
 
 ---
 

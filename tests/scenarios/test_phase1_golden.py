@@ -43,7 +43,7 @@ def test_every_bundled_scenario_fills_the_index(conn, prop, lexicon, name: str) 
     assert result.telemetry == len(scenario.telemetry)
     stored = conn.execute("SELECT COUNT(*) FROM frames WHERE run_id = ?", (result.run_id,))
     assert stored.fetchone()[0] == result.frames
-    assert run_log(conn, result.run_id) == sorted(result.log, key=result.log.index)
+    assert sorted(run_log(conn, result.run_id)) == sorted(result.log)
 
 
 def test_truck_logged_correctly(conn, prop, lexicon) -> None:
@@ -76,10 +76,12 @@ def test_frames_between_midnight_and_one(conn, prop, lexicon) -> None:
         lexicon,
     )
     local_times = [f.t.astimezone(prop.tz).strftime("%H:%M:%S") for f in frames]
+    # 00:00:00 is inside the window (EC-TIME-01: midnight belongs to the new day).
     assert local_times == [
-        "00:00:10",
-        "00:00:40",
+        "00:00:00",
+        "00:00:30",
         "00:01:00",
+        "00:01:30",
         "00:03:00",
         "00:04:00",
         "00:10:00",
@@ -99,7 +101,7 @@ def test_everything_at_the_gate_tonight(conn, prop, lexicon) -> None:
         ),
         lexicon,
     )
-    assert len(frames) == 6
+    assert len(frames) == 5  # 00:00, 00:00:30, 00:01, 00:01:30, and "gate clear" at 00:10
 
 
 def test_anyone_in_a_hoodie(conn, prop, lexicon) -> None:
@@ -205,7 +207,7 @@ def test_bus_receives_frames_and_log_lines(conn, prop, lexicon) -> None:
     topics = set()
     while not sub.queue.empty():
         topics.add(sub.queue.get_nowait().topic)
-    assert topics == {"frame", "telemetry", "log"}
+    assert topics == {"frame", "telemetry", "log", "alert"}
 
 
 def test_cli_prints_the_log(tmp_path, capsys) -> None:

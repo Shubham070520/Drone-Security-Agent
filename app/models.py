@@ -112,6 +112,7 @@ class Detection(BaseModel):
     plate: str | None = None
     plate_partial: bool = False
     clothing: tuple[str, ...] = ()
+    gender: Literal["male", "female"] | None = None  # from "man"/"woman" etc.; only to tell apart
     action: str | None = None
     count: int = Field(default=1, ge=1)
     confidence: float = Field(default=0.9, ge=0.0, le=1.0)
@@ -156,6 +157,10 @@ class Severity(StrEnum):
     def rank(self) -> int:
         return list(Severity).index(self)
 
+    @classmethod
+    def highest(cls, *values: "Severity") -> "Severity":
+        return max(values, key=lambda s: s.rank)
+
 
 class RuleHit(BaseModel):
     model_config = ConfigDict(frozen=True)
@@ -165,6 +170,7 @@ class RuleHit(BaseModel):
     hard: bool
     entity_id: str | None = None
     zone: str | None = None
+    drone_id: str | None = None  # set for drone-safety rules, so drones never share alerts
     t: datetime
     evidence_frame_ids: tuple[int, ...] = ()
     template_message: str
@@ -199,9 +205,13 @@ class Alert(BaseModel):
     hard: bool
     entity_id: str | None = None
     zone: str | None = None
+    drone_id: str | None = None
     first_t: datetime
     last_t: datetime
     message: str
     rationale: str | None = None
     recommendation: str | None = None
     evidence_frame_ids: list[int] = Field(default_factory=list)
+    resolved_t: datetime | None = None
+    note: str | None = None  # e.g. why it resolved, or that a guardrail blocked a decision
+    updates: int = 0

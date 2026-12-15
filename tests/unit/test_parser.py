@@ -127,6 +127,14 @@ def test_clothing_and_action(parser: DetectionParser) -> None:
     assert masked.clothing == ("mask",) and masked.count == 2
 
 
+def test_gender_is_kept_only_to_tell_people_apart(parser: DetectionParser) -> None:
+    man, woman = parser.parse("a man and a woman at the gate").detections
+    assert (man.gender, woman.gender) == ("male", "female")
+    assert man.label() == "Person"  # never shown
+    assert _one(parser, "intruder at the gate").gender is None
+    assert _one(parser, "two women walking").gender == "female"
+
+
 def test_one_hazard_per_kind_per_frame(parser: DetectionParser) -> None:
     assert _types(parser, "flames visible at the garage, fire spreading") == ["hazard.fire"]
     assert _types(parser, "smoke rising and fire in the garage") == ["hazard.smoke", "hazard.fire"]

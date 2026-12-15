@@ -45,9 +45,9 @@ class Synchroniser:
         self._seq = itertools.count()
         self._newest: datetime | None = None
         self._released_upto: datetime | None = None
-        # pairing stage
-        self._tel_times: list[datetime] = []
-        self._tel: list[TelemetryEvent] = []
+        # pairing stage: telemetry is kept per drone, so a frame only pairs with its own drone
+        self._tel_times: dict[str, list[datetime]] = {}
+        self._tel: dict[str, list[TelemetryEvent]] = {}
         self._pending: deque[FrameEvent] = deque()
 
     def push(self, event: Event) -> list[SyncOutput]:
@@ -73,22 +73,25 @@ class Synchroniser:
             self._pair(ready, out, late=False)
         while self._pending:
             frame = self._pending.popleft()
-            out.append(SyncedFrame(frame, self._nearest(frame.t)))
+            out.append(SyncedFrame(frame, self._nearest(frame)))
         return out
 
     # -- pairing stage -------------------------------------------------------
 
     def _pair(self, event: Event, out: list[SyncOutput], *, late: bool) -> None:
         if isinstance(event, TelemetryEvent):
-            index = bisect.bisect_right(self._tel_times, event.t)
-            self._tel_times.insert(index, event.t)
-            self._tel.insert(index, event)
-            out.append(event)
+            # Frames this sample can't pair with go out first, so output stays in time order.
             if not late:
                 self._release_frames(event.t, out)
+            times = self._tel_times.setdefault(event.drone_id, [])
+            samples = self._tel.setdefault(event.drone_id, [])
+            index = bisect.bisect_right(times, event.t)
+            times.insert(index, event.t)
+            samples.insert(index, event)
+            out.append(event)
             return
         if late:
-            out.append(SyncedFrame(event, self._nearest(event.t), late=True))
+            out.append(SyncedFrame(event, self._nearest(event), late=True))
             return
         self._pending.append(event)
         self._release_frames(event.t, out)
@@ -97,16 +100,18 @@ class Synchroniser:
         # Strictly after the window closes, so a sample exactly at +tolerance is still seen.
         while self._pending and self._pending[0].t + self._tol < now:
             frame = self._pending.popleft()
-            out.append(SyncedFrame(frame, self._nearest(frame.t)))
+            out.append(SyncedFrame(frame, self._nearest(frame)))
         self._prune(now)
 
-    def _nearest(self, t: datetime) -> TelemetryEvent | None:
-        lo = bisect.bisect_left(self._tel_times, t - self._tol)
-        hi = bisect.bisect_right(self._tel_times, t + self._tol)
+    def _nearest(self, frame: FrameEvent) -> TelemetryEvent | None:
+        times = self._tel_times.get(frame.drone_id, [])
+        samples = self._tel.get(frame.drone_id, [])
+        lo = bisect.bisect_left(times, frame.t - self._tol)
+        hi = bisect.bisect_right(times, frame.t + self._tol)
         best: TelemetryEvent | None = None
         best_gap: timedelta | None = None
-        for candidate in self._tel[lo:hi]:  # time-ordered, so ties keep the earlier sample
-            gap = abs(candidate.t - t)
+        for candidate in samples[lo:hi]:  # time-ordered, so ties keep the earlier sample
+            gap = abs(candidate.t - frame.t)
             if best_gap is None or gap < best_gap:
                 best, best_gap = candidate, gap
         return best
@@ -116,7 +121,8 @@ class Synchroniser:
         horizon = now - 2 * self._tol - 2 * self._buffer
         if self._pending:
             horizon = min(horizon, self._pending[0].t - self._tol)
-        cut = bisect.bisect_left(self._tel_times, horizon)
-        if cut:
-            del self._tel_times[:cut]
-            del self._tel[:cut]
+        for drone_id, times in self._tel_times.items():
+            cut = bisect.bisect_left(times, horizon)
+            if cut:
+                del times[:cut]
+                del self._tel[drone_id][:cut]

@@ -88,8 +88,12 @@ class NightWindow(BaseModel):
 
 
 class Thresholds(BaseModel):
-    visit_gap_s: float = Field(default=600, gt=0)
+    visit_gap_s: float = Field(default=3600, gt=0)
+    # A detection sharing no attribute with an entity (a bare "person") matches it only this soon.
+    anonymous_match_s: float = Field(default=600, gt=0)
     max_gap_s: float = Field(default=45, gt=0)
+    # While the drone is looking elsewhere, a dwell survives a gap up to this long (EC-DWELL-05).
+    max_unobserved_s: float = Field(default=120, gt=0)
     loiter_s: float = Field(default=60, gt=0)
     sync_tolerance_s: float = Field(default=2.0, ge=0)
     reorder_buffer_s: float = Field(default=2.0, ge=0)

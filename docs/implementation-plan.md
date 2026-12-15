@@ -137,6 +137,28 @@ Decisions and deviations made while building:
 
 **Exit (M2, part 1):** every [REQ] capability works and is tested without any LLM.
 
+**Status: done (2026-12-15).** 231 tests green (88 new), ruff clean. Golden results: one "Person loitering at main gate, 00:01." alert across five frames, resolved when the person moves away; "Blue Ford F150 entered twice today."; battery alert latched through 19 → 21 → 19 % and not cleared by an invalid 150 % reading; GPS, telemetry-gap, altitude and geofence alerts open and resolve; fire, smoke, intruders and low battery all open together in the mixed emergency. A hostile decision hook that tries to suppress every alert cannot hide any hard-rule alert.
+
+Edge cases covered here: EC-ENT-01–11; EC-DWELL-01–07; EC-RULE-01–06, 08–11; EC-ALERT-01–06, 09, 10; EC-GUARD-01–05; EC-INJ-01 (deterministic part); EC-SAFE-01–07; EC-TIME-01, 03, 05; EC-IN-13, 18; invariants I1 and I3 over every bundled scenario.
+
+Decisions and deviations made while building:
+- **Rule kinds:** entity, frame (`text_any`, e.g. "gate left open"), telemetry and gap. Telemetry/gap alerts are latched until `resolve_when` holds, which gives hysteresis (EC-RULE-08).
+- **`dedupe` per rule:** `entity_zone` (default, as in architecture §4.6) or `entity` (one alert per entity wherever it goes), used for unknown-vehicle, repeat-vehicle and perimeter rules so a van moving from gate to driveway is still one alert.
+- **Visits:** `visit_gap` raised to 60 min, and a sighting after the entity was seen "leaving" starts a new visit. Drone patrols see the property intermittently, so a 10-minute gap counted one parked car as many visits.
+- **Dwell:** a timer survives up to `max_unobserved_s` (120 s) while the drone looks elsewhere, closes when the zone is watched and the entity is absent longer than `max_gap_s`, and closes when the entity is seen in another zone.
+- **EC-DWELL-08 changed:** a loiterer who leaves resolves the alert, so coming back opens a new alert (resolved alerts are never reopened, EC-ALERT-04), instead of updating the old one.
+- **Log lines** are now entity-aware: only on a new entity, new visit, zone change or action change; alert open/resolve lines are added.
+- **Night intrusion scenario:** gate sightings now start at 00:00:00 so the 60 s loitering threshold is crossed at exactly 00:01, matching the assignment's example.
+- **Allow-list:** entries need identifying attributes (plate, or colour/make/model); role-only entries such as "Gardener" are ignored because frame text doesn't carry roles reliably.
+- Migration 002 adds entity state, dwell timers and alert resolution fields; the synchroniser now releases waiting frames before the telemetry that frees them, so processing follows event time.
+
+**Review fixes (2026-12-15).** A review with a probe script found these issues; each is fixed with a regression test (`tests/scenarios/test_phase2_fixes.py` plus unit tests). 245 tests green.
+1. **Drones mixed up.** One drone's healthy battery reading resolved another drone's battery alert, and the synchroniser paired frames with any drone's telemetry (so a frame could take another drone's position). Now drone-safety alerts and telemetry gaps are keyed by `drone_id` (migration 003), and frames only pair with their own drone's telemetry.
+2. **Alerts never closed.** Only loitering alerts auto-resolved. Now every zone-bound entity alert resolves when its entity leaves the zone (fire/smoke excluded via `resolve_on_leave: false`, because a frame that omits the fire doesn't mean it is out), and any non-latched alert with no new evidence for longer than its cooldown expires.
+3. **Late frames rewound memory.** An out-of-order sighting no longer moves an entity's `last_seen`/zone/action back in time or counts as a new visit.
+4. **Anonymous people merged.** A detection sharing no attribute with an entity now matches only within `anonymous_match_s` (10 min), and "man"/"woman" are kept as a gender attribute that blocks a match (never shown or used by rules).
+5. **Uncertain sightings fed dwell.** Detections below the rules' confidence threshold no longer start or extend a dwell timer.
+
 ---
 
 ## 5. Phase 3 — LLM layer (OpenRouter behind our interface)
