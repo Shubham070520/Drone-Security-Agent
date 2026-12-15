@@ -182,6 +182,11 @@ async def status(request: Request) -> dict[str, Any]:
         "active_runs": s.runs.running(),
         "models": {w: c.model for w, c in s.runs.registry.configured().items()},
         "disabled_workloads": s.runs.registry.disabled,
+        "property": {
+            "name": s.prop.name,
+            "timezone": s.prop.timezone,
+            "zones": [{"id": z.id, "name": z.name} for z in s.prop.zones],
+        },
     }
 
 

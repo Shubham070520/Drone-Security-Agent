@@ -358,6 +358,8 @@ All endpoints below are served under the `/api` prefix (e.g. `POST /api/runs`); 
 
 **As built (Phase 5):** the full endpoint list is in the implementation plan (§7). Runs are background tasks (`app/api/runs.py`) with pause, resume, speed and stop controls, in three modes: `precomputed` (default), `live` and `rules`. Every bus message is also stored in `run_events`, so the SSE stream (`app/api/sse.py`) replays from `Last-Event-ID` and fills any gap for a slow client. All runs and requests share one SQLite connection on the event loop. Limits are in `app/api/limits.py`: per-client daily counts and a global daily LLM budget that also stops LLM calls in a live run already in progress.
 
+**As built (Phase 6):** one page (`web/src/App.tsx`) with a patrol strip (the run on one line of event time), alerts and the live feed side by side, and tabs for the agent trace, frames, people and vehicles, and Q&A with summaries. It reads one SSE stream per run (`useRunStream`) and the REST endpoints above. Lavender marks only what the agent contributed.
+
 **Dashboard views (React) [OPT]:**
 - Live event feed (frame text/image, telemetry, zone map).
 - Alerts and their lifecycle (severity, message, recommendation, rationale, evidence, status).

@@ -31,7 +31,7 @@ curl -X POST localhost:8000/api/ask -H "Content-Type: application/json" \
      -d '{"question": "What objects were in the video?"}'
 ```
 
-Interactive docs at `/docs`. Run modes: `precomputed` (default, no LLM calls), `live` (real models, rate-limited and capped by `DAILY_LLM_BUDGET_USD`), `rules` (no agents).
+The dashboard is at `/` once it's built (`cd web && npm install && npm run build`): pick a run or start one, watch the patrol strip and feed, open an alert to see the agent's analysis, and use the tabs for the agent trace, frames, people and vehicles, and Q&A. For frontend development, run `npm run dev` in `web/` (it proxies `/api` to port 8000). Interactive API docs are at `/docs`. Run modes: `precomputed` (default, no LLM calls), `live` (real models, rate-limited and capped by `DAILY_LLM_BUDGET_USD`), `rules` (no agents).
 
 ## Requirements
 

@@ -283,6 +283,16 @@ Keep it plain and readable: one page with tabs or panels, no design system work.
 
 **Exit (M4):** a reviewer can run the night-intrusion scenario and see the alert open, get enriched by the agent, and inspect the trace that produced it.
 
+**Status: built (2026-12-16).** The dashboard (`web/src/`) builds cleanly (250 kB JS, 78 kB gzipped) and is served by FastAPI from `web/dist`. Checked in a browser against a real server: it opens on the seeded night-intrusion run, the loitering alert shows the agent's rationale and recommendation with evidence links, and "Show agent trace" opens the investigation with its tool calls and model calls. A new mixed-emergency run at 10× streamed live (alerts, frames, log, playhead). The Frames, People and vehicles, and Ask tabs were built against the tested API but not clicked through in the browser.
+
+Decisions and deviations made while building:
+- **No UI libraries:** React plus one stylesheet. Types are hand-written in `web/src/api.ts`, not generated from OpenAPI.
+- **One stream path:** opening a past run and watching a live one use the same SSE stream, because the server replays stored events first. EventSource reconnects by itself with `Last-Event-ID`.
+- **Visual encoding:** severity uses aviation caution and warning colours (one `sev-*` class drives the pins, alert edges and labels); lavender appears only where the AI agent contributed (analysis blocks, the trace's decision, pins of alerts the agent worked on), so deterministic output and LLM output are easy to tell apart.
+- **Patrol strip:** the run on one line of event time, with a tick per frame, a pin per alert, and the latest event as the playhead. Clicking a pin opens that alert.
+- **Cross-links:** evidence frames, log lines and Q&A citations open the frame in the Frames tab; "Show agent trace" opens the alert's investigation, escalations included.
+- **Backend change:** `/api/status` now also returns the property's name, timezone and zones, so times are shown in property time and zone names are readable.
+
 ---
 
 ## 9. Phase 7 — Deployment (Railway)

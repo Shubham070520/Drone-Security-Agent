@@ -235,6 +235,18 @@ Evidence of how AI tools were directed while building the Drone Security Analyst
 - **Caught while building:** an instant replay never yields, so one run would block the whole server; the controller now yields every 25 events. Also, `/status` reported live mode as available when the key was set but no models were configured; live mode now needs a usable decision model.
 - **Kept / changed / rejected, and why:** _(fill in)_
 
+### A14. Implement Phase 6 (React dashboard)
+- **Date:** 2026-12-16
+- **Stage:** component (UI)
+- **Tool:** Claude Code (desktop app), Claude Opus 5.5, with the frontend-design skill; the built-in browser pane to check the result
+- **What I did before prompting:** _(add notes)_
+- **Prompt (verbatim):**
+  > Implement phase 6 as per @docs/implementation-plan.md
+- **Output:** a design plan written before any code (palette, type, layout, one bold element), then the dashboard: shell with run picker and playback, patrol strip, alerts with agent analysis, live feed, agent trace, frame explorer, entity history, Q&A and summaries.
+- **Design choices the AI made and why:** it rejected its first idea (near-black with one neon accent) as a generic default, and chose instead a slate "night shift" base, aviation caution/warning colours for severity, and a single lavender reserved for anything the LLM contributed, so reviewers can see the deterministic-vs-agent split at a glance.
+- **Caught by looking at it in the browser:** evidence links ran together ("frame 5frame 6"), "1 more sightings", a resolution reason shown without saying it was a resolution, and every alert log line coloured orange whatever its severity. All fixed.
+- **Kept / changed / rejected, and why:** _(fill in)_
+
 ---
 
 ## Part B: Runtime prompts (agent's own prompts)
