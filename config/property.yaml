@@ -1,0 +1,51 @@
+# Demo property: a residence with a gated driveway (architecture §9).
+# Polygons are [lat, lon] points; small enough that a flat-plane approximation is fine.
+property_id: demo-residence
+name: Demo Residence
+timezone: Asia/Kolkata
+day_boundary: "00:00"
+
+zones:
+  - id: gate
+    name: main gate
+    priority: 20
+    aliases: [front gate, entrance gate]
+    polygon: [[18.52030, 73.85660], [18.52030, 73.85670], [18.52040, 73.85670], [18.52040, 73.85660]]
+  - id: driveway
+    name: driveway
+    priority: 10
+    polygon: [[18.52040, 73.85660], [18.52040, 73.85680], [18.52070, 73.85680], [18.52070, 73.85660]]
+  - id: garage
+    name: garage
+    priority: 20
+    polygon: [[18.52070, 73.85660], [18.52070, 73.85680], [18.52085, 73.85680], [18.52085, 73.85660]]
+  - id: back_door
+    name: back door
+    priority: 20
+    aliases: [rear door, kitchen door]
+    polygon: [[18.52085, 73.85690], [18.52085, 73.85700], [18.52095, 73.85700], [18.52095, 73.85690]]
+  - id: garden
+    name: garden
+    priority: 5
+    aliases: [lawn, backyard]
+    polygon: [[18.52040, 73.85680], [18.52040, 73.85710], [18.52085, 73.85710], [18.52085, 73.85680]]
+  - id: perimeter_north
+    name: north perimeter
+    priority: 15
+    aliases: [north fence, northern fence]
+    polygon: [[18.52095, 73.85650], [18.52095, 73.85720], [18.52105, 73.85720], [18.52105, 73.85650]]
+
+thresholds:
+  visit_gap_s: 600        # absent longer than this -> next sighting is a new visit
+  max_gap_s: 45           # dwell timer closes after this long without a sighting
+  loiter_s: 60            # person dwell at or above this is loitering
+  sync_tolerance_s: 2     # frame <-> telemetry pairing window
+  reorder_buffer_s: 2     # out-of-order events within this window are reordered
+  night_window: {start: "22:00", end: "05:00"}
+
+allow_list:
+  - {label: Resident's blue Ford F150, type: vehicle.truck, colour: blue, make: Ford, model: F150, plate: MH12AB1234, role: resident}
+  - {label: Gardener, type: person, role: gardener}
+
+schedules:
+  - {who: Gardener, days: [Tue, Fri], start: "10:00", end: "12:00", zones: [garden]}

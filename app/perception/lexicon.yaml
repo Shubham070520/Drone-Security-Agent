@@ -1,0 +1,247 @@
+# Detection lexicon for the rule-based parser (task 1.8, the AI-generated component).
+# Generated with Claude Code, then reviewed and covered by tests/unit/test_parser.py.
+# All phrases are lower case; hyphens inside words are removed before matching ("f-150" -> "f150").
+version: 1
+
+# Canonical object types. `singular` forms count as 1, `plural` forms as "2 or more" unless a
+# number is given ("5 people").
+objects:
+  person:
+    singular: [person, man, woman, boy, girl, guy, child, kid, individual, intruder, pedestrian,
+               worker, gardener, guard, courier, visitor, stranger, someone, somebody, teenager,
+               adult, resident, technician, cleaner, driver, figure, delivery boy, delivery man]
+    plural: [people, persons, men, women, boys, girls, guys, children, kids, individuals,
+             intruders, pedestrians, workers, visitors, strangers, teenagers]
+  vehicle.car:
+    singular: [car, sedan, hatchback, taxi, cab]
+    plural: [cars, sedans, hatchbacks, taxis, cabs]
+  vehicle.suv:
+    singular: [suv]
+    plural: [suvs]
+  vehicle.truck:
+    singular: [truck, pickup, lorry, tipper, tanker]
+    plural: [trucks, pickups, lorries, tippers, tankers]
+  vehicle.van:
+    singular: [van, minivan, minibus]
+    plural: [vans, minivans]
+  vehicle.bus:
+    singular: [bus]
+    plural: [buses]
+  vehicle.motorcycle:
+    singular: [motorcycle, motorbike, bike, scooter, moped]
+    plural: [motorcycles, motorbikes, bikes, scooters, mopeds]
+  vehicle.bicycle:
+    singular: [bicycle, cycle]
+    plural: [bicycles, cycles]
+  vehicle.unknown:
+    singular: [vehicle]
+    plural: [vehicles]
+  animal.dog:
+    singular: [dog, puppy, stray dog]
+    plural: [dogs, puppies]
+  animal.cat:
+    singular: [cat, kitten]
+    plural: [cats, kittens]
+  animal.cow:
+    singular: [cow, bull]
+    plural: [cows, cattle]
+  animal.monkey:
+    singular: [monkey]
+    plural: [monkeys]
+  animal.snake:
+    singular: [snake]
+    plural: [snakes]
+  hazard.fire:
+    singular: [fire, flames, flame, blaze]
+    plural: []
+  hazard.smoke:
+    singular: [smoke]
+    plural: []
+  object.package:
+    singular: [package, parcel, box]
+    plural: [packages, parcels, boxes]
+  object.ladder:
+    singular: [ladder]
+    plural: [ladders]
+
+# Model names imply make and type ("F150 parked" -> Ford truck, EC-PARSE-05).
+models:
+  - {phrases: [f150, f 150], make: Ford, model: F150, type: vehicle.truck}
+  - {phrases: [ranger], make: Ford, model: Ranger, type: vehicle.truck}
+  - {phrases: [ecosport], make: Ford, model: EcoSport, type: vehicle.suv}
+  - {phrases: [hilux], make: Toyota, model: Hilux, type: vehicle.truck}
+  - {phrases: [tacoma], make: Toyota, model: Tacoma, type: vehicle.truck}
+  - {phrases: [fortuner], make: Toyota, model: Fortuner, type: vehicle.suv}
+  - {phrases: [innova], make: Toyota, model: Innova, type: vehicle.car}
+  - {phrases: [corolla], make: Toyota, model: Corolla, type: vehicle.car}
+  - {phrases: [camry], make: Toyota, model: Camry, type: vehicle.car}
+  - {phrases: [civic], make: Honda, model: Civic, type: vehicle.car}
+  - {phrases: [activa], make: Honda, model: Activa, type: vehicle.motorcycle}
+  - {phrases: [swift], make: Maruti, model: Swift, type: vehicle.car}
+  - {phrases: [alto], make: Maruti, model: Alto, type: vehicle.car}
+  - {phrases: [baleno], make: Maruti, model: Baleno, type: vehicle.car}
+  - {phrases: [ertiga], make: Maruti, model: Ertiga, type: vehicle.car}
+  - {phrases: [creta], make: Hyundai, model: Creta, type: vehicle.suv}
+  - {phrases: [i20], make: Hyundai, model: i20, type: vehicle.car}
+  - {phrases: [nexon], make: Tata, model: Nexon, type: vehicle.suv}
+  - {phrases: [scorpio], make: Mahindra, model: Scorpio, type: vehicle.suv}
+  - {phrases: [bolero], make: Mahindra, model: Bolero, type: vehicle.suv}
+  - {phrases: [thar], make: Mahindra, model: Thar, type: vehicle.suv}
+  - {phrases: [splendor], make: Hero, model: Splendor, type: vehicle.motorcycle}
+
+makes:
+  ford: Ford
+  toyota: Toyota
+  honda: Honda
+  maruti: Maruti
+  suzuki: Suzuki
+  hyundai: Hyundai
+  tata: Tata
+  mahindra: Mahindra
+  kia: Kia
+  bmw: BMW
+  audi: Audi
+  mercedes: Mercedes
+  tesla: Tesla
+  nissan: Nissan
+  volkswagen: Volkswagen
+  chevrolet: Chevrolet
+  renault: Renault
+  skoda: Skoda
+  hero: Hero
+
+colours:
+  red: red
+  blue: blue
+  green: green
+  yellow: yellow
+  orange: orange
+  purple: purple
+  pink: pink
+  brown: brown
+  black: black
+  white: white
+  grey: grey
+  gray: grey
+  silver: silver
+  golden: gold
+  gold: gold
+  maroon: maroon
+  navy: navy
+  beige: beige
+  dark: dark
+  light: light
+
+# Surface form -> normalised item (plurals map to the singular: "two men in masks").
+clothing:
+  hoodie: hoodie
+  hoodies: hoodie
+  jacket: jacket
+  jackets: jacket
+  cap: cap
+  caps: cap
+  hat: hat
+  hats: hat
+  helmet: helmet
+  helmets: helmet
+  mask: mask
+  masks: mask
+  backpack: backpack
+  backpacks: backpack
+  uniform: uniform
+  uniforms: uniform
+  raincoat: raincoat
+  tshirt: t-shirt
+  shirt: shirt
+  kurta: kurta
+  saree: saree
+  scarf: scarf
+  gloves: gloves
+  sunglasses: sunglasses
+  balaclava: balaclava
+  coat: coat
+  vest: vest
+  overalls: overalls
+
+# Surface form -> normalised action.
+actions:
+  standing: standing
+  stands: standing
+  walking: walking
+  walks: walking
+  running: running
+  runs: running
+  loitering: loitering       # text claim only; the loitering *rule* uses measured dwell (Phase 2)
+  lingering: lingering
+  waiting: waiting
+  climbing: climbing
+  climbs: climbing
+  entering: entering
+  enters: entering
+  leaving: leaving
+  leaves: leaving
+  exiting: leaving
+  parked: parked
+  parking: parking
+  driving: driving
+  idling: idling
+  carrying: carrying
+  looking: looking
+  peering: looking
+  crouching: crouching
+  hiding: hiding
+  approaching: approaching
+  fleeing: fleeing
+  unloading: unloading
+  loading: loading
+  delivering: delivering
+  watering: watering
+  sitting: sitting
+  barking: barking
+  sleeping: sleeping
+  burning: burning
+  rising: rising
+
+counts:
+  a: 1
+  an: 1
+  one: 1
+  single: 1
+  lone: 1
+  two: 2
+  three: 3
+  four: 4
+  five: 5
+  six: 6
+  seven: 7
+  eight: 8
+  nine: 9
+  ten: 10
+  several: 3
+  few: 3
+
+# "a group of people", "a couple of men": collective noun + "of" + plural head.
+collectives:
+  group: 3
+  crowd: 5
+  couple: 2
+  pair: 2
+  bunch: 3
+  gang: 3
+
+# Words allowed between a count/colour and the head ("a tall man", "the old red truck").
+fillers: [the, small, large, big, tall, short, old, new, young, elderly, another, same, second,
+          unknown, unidentified, suspicious, masked, hooded, delivery, police, local]
+
+# Quoted: YAML 1.1 reads a bare `no` as the boolean false.
+negations: ["no", "not", "without", "zero", "never"]
+
+# "poster of a man", "person on billboard" -> not a real presence (EC-PARSE-09).
+depictions: [poster, billboard, painting, picture, photo, photograph, mural, statue, sign,
+             screen, tv, television, drawing, sticker, advert, advertisement, reflection, cutout]
+
+uncertainty: [possibly, possible, maybe, perhaps, probably, likely, appears, seems, unclear,
+              uncertain, might, could, suspected, unconfirmed, faint, blurry]
+
+# Vague things: detected with low confidence as type "unknown" (EC-PARSE-17).
+unknown_objects: [something, movement, shape, silhouette, object]

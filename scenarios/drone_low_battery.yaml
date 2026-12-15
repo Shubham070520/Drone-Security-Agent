@@ -1,0 +1,29 @@
+# Drone safety: battery drain with a dip-and-recover around 20 %, GPS degradation, a telemetry gap,
+# invalid telemetry values and a position outside the property.
+# Covers EC-IN-15, EC-SYNC-03, EC-ZONE-03, EC-ZONE-05 here; safety rules fire in Phase 2.
+id: drone_low_battery
+title: Drone low battery and degraded telemetry
+description: Battery drains through 20 %, GPS degrades, telemetry drops out, then the drone drifts off-site.
+drone_id: dock-01
+base_date: 2026-12-16
+events:
+  - {t: "02:00:00", telemetry: {lat: 18.52055, lon: 73.8567, alt_m: 35, heading_deg: 0, battery_pct: 45, gps_fix: 3D, zone_hint: driveway}}
+  - {t: "02:00:00", frame: "driveway clear"}
+  - {t: "02:05:00", telemetry: {lat: 18.52055, lon: 73.8567, alt_m: 35, heading_deg: 0, battery_pct: 35, gps_fix: 3D, zone_hint: driveway}}
+  - {t: "02:05:00", frame: "cat on car in the driveway"}
+  - {t: "02:10:00", telemetry: {lat: 18.520625, lon: 73.85695, alt_m: 35, heading_deg: 90, battery_pct: 25, gps_fix: 3D, zone_hint: garden}}
+  - {t: "02:10:00", frame: "garden quiet"}
+  - {t: "02:12:00", telemetry: {lat: 18.520625, lon: 73.85695, alt_m: 35, heading_deg: 90, battery_pct: 21, gps_fix: 3D, zone_hint: garden}}
+  - {t: "02:13:00", telemetry: {lat: 18.520625, lon: 73.85695, alt_m: 35, heading_deg: 90, battery_pct: 19, gps_fix: 3D, zone_hint: garden}}
+  - {t: "02:13:00", frame: "garden quiet, light rain"}
+  - {t: "02:14:00", telemetry: {lat: 18.520625, lon: 73.85695, alt_m: 35, heading_deg: 90, battery_pct: 21, gps_fix: 3D, zone_hint: garden}}
+  - {t: "02:15:00", telemetry: {lat: 18.520775, lon: 73.8567, alt_m: 35, heading_deg: 0, battery_pct: 19, gps_fix: 2D, zone_hint: garage}}
+  - {t: "02:16:00", telemetry: {alt_m: 35, heading_deg: 0, battery_pct: 18, gps_fix: none, zone_hint: garage}}
+  - {t: "02:16:00", frame: "garage door closed"}
+  - {t: "02:17:00", frame: "image noisy, something moving near the back door"}
+  - {t: "02:17:30", frame: "back door clear"}
+  - {t: "02:18:30", telemetry: {lat: 18.5209, lon: 73.85695, alt_m: 4, heading_deg: 270, battery_pct: 17, gps_fix: 3D, zone_hint: back_door}}
+  - {t: "02:18:30", frame: "back door clear"}
+  - {t: "02:19:00", telemetry: {lat: 18.5209, lon: 73.85695, alt_m: -5, heading_deg: 270, battery_pct: 150, gps_fix: 3D, zone_hint: back_door}}
+  - {t: "02:20:00", telemetry: {lat: 18.5300, lon: 73.8600, alt_m: 40, heading_deg: 270, battery_pct: 16, gps_fix: 3D}}
+  - {t: "02:20:00", frame: "road outside the property, a parked car"}

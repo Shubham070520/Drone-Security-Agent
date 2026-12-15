@@ -312,6 +312,8 @@ frames_fts  USING fts5(description, content='frames')
 
 Indexes on `frames(t)`, `detections(type, t)`, `detections(zone, t)`, `detections(entity_id)`, `alerts(t)`.
 
+**As built (Phase 1):** every table also carries `run_id` so replays never share data; `frames` uses a surrogate `id` with `UNIQUE(run_id, frame_id)`; `runs` and `rejected_records` tables were added; times are stored as fixed-width UTC text. The authoritative schema is [`app/storage/schema.sql`](../app/storage/schema.sql).
+
 **Query examples the index must answer [REQ]:**
 
 | Query | How |

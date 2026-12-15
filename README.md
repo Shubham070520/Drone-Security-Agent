@@ -4,7 +4,16 @@ FlytBase assignment: an agent that processes drone telemetry and video frames, l
 
 Design docs: [problem statement](docs/problemstatement.md) · [architecture](docs/architecture.md) · [implementation plan](docs/implementation-plan.md) · [edge cases](docs/edge-cases.md) · [prompt log](docs/prompt-log.md).
 
-**Status:** Phase 0 (project setup) done; no features yet.
+**Status:** Phases 0–1 done: scenarios replay through ingestion, sync, zones and the detection parser into a queryable SQLite frame index with an event log. Rules and alerts arrive in Phase 2.
+
+## Try it
+
+```bash
+python -m app.run scenarios/normal_day.yaml        # instant replay, prints the event log
+python -m app.run scenarios/night_intrusion.yaml --speed 60
+```
+
+Bundled scenarios: `normal_day`, `night_intrusion`, `repeat_vehicle`, `drone_low_battery`, `mixed_emergency`.
 
 ## Requirements
 

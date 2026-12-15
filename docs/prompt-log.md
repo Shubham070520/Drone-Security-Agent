@@ -136,6 +136,25 @@ Evidence of how AI tools were directed while building the Drone Security Analyst
 - **Deviations from the plan, made by the AI:** settings in `app/settings.py` instead of `config/settings.py`; `tasks.py` instead of a Makefile (no `make` on Windows); all API routes under `/api`; EC-ZONE-07 moved to Phase 1.
 - **Kept / changed / rejected, and why:** _(fill in)_
 
+### A8. Implement Phase 1 (ingestion, perception, frame index)
+- **Date:** 2026-12-15
+- **Stage:** component
+- **Tool:** Claude Code (desktop app), Claude Opus 5.5
+- **What I did before prompting:** reviewed the folder-structure options and kept the architecture's layout _(add notes)_
+- **Prompt (verbatim):**
+  > Implement phase 1 as per @docs/implementation-plan.md
+- **Output:**
+  - Contracts (`app/models.py`), property config with polygon validation (`app/property.py`, `config/property.yaml`), scenario loader, replay clock, event bus, synchroniser, zone resolver.
+  - **AI-generated component:** `app/perception/lexicon.yaml` + `parser_rules.py` (rule/lexicon detection parser: synonyms, models → make/type, colours, clothing, actions, counts, plates, negation, depictions, uncertainty).
+  - SQLite schema with FTS5 and migrations, frame-index queries, event log, pipeline, CLI (`python -m app.run`), five scenarios.
+  - 133 new tests (143 total) covering the §4.7 queries and the Phase 1 edge cases.
+- **Problems the AI hit and fixed while building (evidence for "what didn't work"):**
+  - YAML 1.1 read the lexicon word `no` as boolean `false` → quoted it and made the loader reject non-string phrases.
+  - Parser crashed on frames with no objects; plural clothing ("masks") was missed; "flames … fire" gave two fires; "a group of people" counted 1 because the article "a" overrode the collective.
+  - Replay clock overshot its wait cap by one tick and crashed when speed changed during a wait.
+  - Its own first test assumed "truck" excludes the F150; corrected, because an F150 is a pickup truck.
+- **Kept / changed / rejected, and why:** _(fill in)_
+
 ---
 
 ## Part B: Runtime prompts (agent's own prompts)

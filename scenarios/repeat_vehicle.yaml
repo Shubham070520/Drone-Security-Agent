@@ -1,0 +1,24 @@
+# The resident's F150 makes two visits; an unknown white van lingers at night.
+# Covers: "Blue Ford F150 entered twice today" (Phase 2), plates (full and partial), counts.
+id: repeat_vehicle
+title: Repeat vehicle visits
+description: Resident's blue Ford F150 visits twice; an unknown white van idles at the gate at night.
+drone_id: dock-01
+base_date: 2026-12-15
+events:
+  - {t: "12:00:00", telemetry: {lat: 18.520775, lon: 73.8567, alt_m: 30, heading_deg: 0, battery_pct: 88, gps_fix: 3D, zone_hint: garage}}
+  - {t: "12:00:00", frame: "blue Ford F150 seen in garage"}
+  - {t: "12:20:00", telemetry: {lat: 18.52055, lon: 73.8567, alt_m: 30, heading_deg: 180, battery_pct: 85, gps_fix: 3D, zone_hint: driveway}}
+  - {t: "12:20:00", frame: "blue Ford F150 leaving via the driveway, plate MH12AB1234"}
+  - {t: "17:40:00", telemetry: {lat: 18.52035, lon: 73.85665, alt_m: 25, heading_deg: 0, battery_pct: 64, gps_fix: 3D, zone_hint: gate}}
+  - {t: "17:40:00", frame: "blue Ford F150 entering through the main gate"}
+  - {t: "17:45:00", telemetry: {lat: 18.520775, lon: 73.8567, alt_m: 30, heading_deg: 0, battery_pct: 63, gps_fix: 3D, zone_hint: garage}}
+  - {t: "17:45:00", frame: "blue Ford F150 parked in the garage"}
+  - {t: "21:30:00", telemetry: {lat: 18.52035, lon: 73.85665, alt_m: 25, heading_deg: 180, battery_pct: 55, gps_fix: 3D, zone_hint: gate}}
+  - {t: "21:30:00", frame: "white van with plate ending 42 idling outside the main gate"}
+  - {t: "21:50:00", telemetry: {lat: 18.52035, lon: 73.85665, alt_m: 25, heading_deg: 180, battery_pct: 52, gps_fix: 3D, zone_hint: gate}}
+  - {t: "21:50:00", frame: "white van with plate ending 42 parked at the main gate"}
+  - {t: "22:40:00", telemetry: {lat: 18.52035, lon: 73.85665, alt_m: 25, heading_deg: 180, battery_pct: 48, gps_fix: 3D, zone_hint: gate}}
+  - {t: "22:40:00", frame: "white van idling at the main gate with two men inside"}
+  - {t: "23:10:00", telemetry: {lat: 18.52055, lon: 73.8567, alt_m: 30, heading_deg: 180, battery_pct: 45, gps_fix: 3D, zone_hint: driveway}}
+  - {t: "23:10:00", frame: "white van leaving, gate area clear"}

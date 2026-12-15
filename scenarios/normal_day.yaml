@@ -1,0 +1,30 @@
+# Daytime patrol with routine activity. Covers: "Blue Ford F150 spotted at garage, 12:00.",
+# "truck logged correctly", synonyms, a colour word that is not an object colour (EC-PARSE-08).
+id: normal_day
+title: Normal day patrol
+description: Resident vehicle movements, a courier, a delivery truck and the gardener.
+drone_id: dock-01
+base_date: 2026-12-15
+events:
+  - {t: "08:00:00", telemetry: {lat: 18.520775, lon: 73.8567, alt_m: 30, heading_deg: 0, battery_pct: 96, gps_fix: 3D, zone_hint: garage}}
+  - {t: "08:00:00", frame: "Blue Ford F150 parked in the garage, plate MH12AB1234"}
+  - {t: "08:45:00", telemetry: {lat: 18.52055, lon: 73.8567, alt_m: 30, heading_deg: 180, battery_pct: 91, gps_fix: 3D, zone_hint: driveway}}
+  - {t: "08:45:00", frame: "blue Ford F150 leaving down the driveway"}
+  - {t: "09:30:00", telemetry: {lat: 18.52035, lon: 73.85665, alt_m: 25, heading_deg: 180, battery_pct: 86, gps_fix: 3D, zone_hint: gate}}
+  - {t: "09:30:00", frame: "courier in a red jacket at the main gate delivering a parcel"}
+  - {t: "10:15:00", telemetry: {lat: 18.52035, lon: 73.85665, alt_m: 25, heading_deg: 180, battery_pct: 81, gps_fix: 3D, zone_hint: gate}}
+  - {t: "10:15:00", frame: "red truck at main gate unloading boxes"}
+  - {t: "10:40:00", telemetry: {lat: 18.520625, lon: 73.85695, alt_m: 35, heading_deg: 90, battery_pct: 77, gps_fix: 3D, zone_hint: garden}}
+  - {t: "10:40:00", frame: "gardener in green uniform watering plants in the garden"}
+  - {t: "11:05:00", telemetry: {lat: 18.520625, lon: 73.85695, alt_m: 35, heading_deg: 0, battery_pct: 74, gps_fix: 3D, zone_hint: garden}}
+  - {t: "11:05:00", frame: "dog near the north fence barking"}
+  - {t: "12:00:00", telemetry: {lat: 18.520775, lon: 73.8567, alt_m: 30, heading_deg: 0, battery_pct: 69, gps_fix: 3D, zone_hint: garage}}
+  - {t: "12:00:00", frame: "blue Ford F150 seen in garage"}
+  - {t: "13:30:00", telemetry: {lat: 18.52055, lon: 73.8567, alt_m: 30, heading_deg: 180, battery_pct: 63, gps_fix: 3D, zone_hint: driveway}}
+  - {t: "13:30:00", frame: "driveway clear, no vehicles"}
+  - {t: "15:10:00", telemetry: {lat: 18.52035, lon: 73.85665, alt_m: 25, heading_deg: 180, battery_pct: 58, gps_fix: 3D, zone_hint: gate}}
+  - {t: "15:10:00", frame: "white Maruti Swift waiting outside the main gate"}
+  - {t: "16:20:00", telemetry: {lat: 18.520625, lon: 73.85695, alt_m: 35, heading_deg: 90, battery_pct: 52, gps_fix: 3D, zone_hint: garden}}
+  - {t: "16:20:00", frame: "sign for Green Street visible beyond the garden wall"}
+  - {t: "17:40:00", telemetry: {lat: 18.52035, lon: 73.85665, alt_m: 25, heading_deg: 0, battery_pct: 47, gps_fix: 3D, zone_hint: gate}}
+  - {t: "17:40:00", frame: "blue Ford F150 entering through the main gate"}

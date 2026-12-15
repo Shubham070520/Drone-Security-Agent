@@ -99,6 +99,19 @@ If a milestone slips by more than ~2 hours, apply the cut list (§13) before mov
 
 **Exit (M1):** replaying any bundled scenario fills the DB; every query in §4.7's table returns the expected rows; tests green.
 
+**Status: done (2026-12-15).** 143 tests green (133 new), ruff clean. All five scenarios replay through `python -m app.run`; the §4.7 queries ("show all truck events", 00:00–01:00, "everything at the gate tonight", "anyone in a hoodie?") are golden tests.
+
+Edge cases covered here: EC-IN-01–12, 15, 16; EC-TIME-02; EC-CLK-01–04, 06; EC-SYNC-01–05; EC-ZONE-01–07; EC-PARSE-01–06, 08–11, 15–17; EC-DB-01 (WAL), 02, 04–06, 09. Deferred as planned: EC-IN-17 (P8), EC-IN-18 / EC-CLK-07 (P2, need memory), EC-CLK-05 (P5 API), EC-DB-07/08 (P7).
+
+Decisions and deviations made while building:
+- **Run scoping:** every table carries `run_id`; frames get a surrogate `id` with `UNIQUE(run_id, frame_id)` (architecture §4.7 had `frame_id` as the key). Added `runs` and `rejected_records` tables.
+- **New modules:** `app/property.py` (property config + polygon validation), `app/timeutil.py` (UTC fixed-width time text), and `app/pipeline.py` created now for the Phase 1 slice (task 2.8 extends it rather than creating it).
+- **Scenario format:** `HH:MM[:SS]` on `base_date` plus an optional `day` offset for after-midnight events, or full ISO timestamps; unquoted YAML times (read as base-60 integers) are accepted.
+- **"Truck" includes pickups:** the F150 is a pickup truck, so "show all truck events" returns it too.
+- **"lingering" is not normalised to "loitering":** loitering is decided from measured dwell in Phase 2, not from words in a frame.
+- **Event log is per detection per frame for now:** Phase 2 switches it to entity-aware lines ("entered twice today") and stops repeating a parked car every frame.
+- Added `tzdata` so IANA time zones work on Windows and slim Docker images.
+
 ---
 
 ## 4. Phase 2 — Memory, rules and alerts (C3) [REQ] + context across the video [EVAL]
