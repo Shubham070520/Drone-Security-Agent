@@ -1,0 +1,659 @@
+{
+ "scenario_id": "drone_low_battery",
+ "stamp": {
+  "schema_version": 1,
+  "prompts": {
+   "decision": "decision-v1",
+   "extraction": "extraction-v1",
+   "summary": "summary-v1",
+   "video_summary": "video-summary-v1",
+   "qa": "qa-v1"
+  }
+ },
+ "models": {
+  "extraction": "anthropic/claude-haiku-5.5",
+  "decision": "anthropic/claude-sonnet-5.5",
+  "summary": "anthropic/claude-haiku-5.5",
+  "qa": "anthropic/claude-haiku-5.5"
+ },
+ "totals": {
+  "llm_calls": 20,
+  "failed_calls": 0,
+  "cost_usd": 0.239608,
+  "alerts": 7,
+  "agent_errors": []
+ },
+ "decisions": {
+  "rule|R-UNKNOWN-VEHICLE-NIGHT|V1|driveway|-|2026-12-15T20:35:00.000000Z": {
+   "trigger_alert_id": 1,
+   "attempts": [
+    {
+     "model": "anthropic/claude-sonnet-5.5",
+     "status": "ok",
+     "escalation_reason": null,
+     "decision": {
+      "action": "update_existing",
+      "severity": "MEDIUM",
+      "message": "Unidentified car in the driveway at 02:05 with a cat on it. It is not allow-listed and was not there at 02:00.",
+      "rationale": "Entity V1 is a Car first seen at 02:05, inside the 22:00-05:00 night window. It is not allow-listed: the only allowed vehicle is the resident's blue Ford F150 (a truck), and no colour, make or plate was captured for V1. Frame 1 (02:00) showed the driveway clear, so the car arrived within the last 5 minutes. Frame 2 shows a cat (A1) on the car, which is harmless, but it does not explain the car being there. There are no other zones or events to link it to, and the car has been seen only once, so its dwell time is unknown. Nothing in the data contradicts the rule, and there is no concrete evidence to justify a downgrade.",
+      "recommendation": "Have the operator check the live feed and confirm whether the car belongs to a resident or guest. The drone should do a pass over the driveway to capture the plate, colour and make, and check whether anyone is near the car, garage or back door. If the car stays or a person appears, escalate to HIGH and contact the resident. If it is confirmed as a resident or guest vehicle, close the alert.",
+      "evidence_frame_ids": [
+       1,
+       2
+      ],
+      "related_alert_id": 1
+     },
+     "trace": [
+      {
+       "call_id": "toolu_014ZWH3hMtfxyxYi7nQqfj9y",
+       "tool": "get_entity_history",
+       "arguments": {
+        "entity_id": "V1"
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"entity_id\": \"V1\", \"label\": \"Car\", \"type\": \"vehicle.car\", \"attributes\": {\"colour\": null, \"make\": null, \"model\": null, \"plate\": null, \"clothing\": [], \"group_size\": 1}, \"allow_listed\": false, \"allow_list_label\": null, \"first_seen\": \"2026-12-16T02:05:00+05:30\", \"last_seen\": \"2026-12-16T02:05:00+05:30\", \"last_zone\": \"driveway\", \"visits_today\": 1, \"zones_seen\": {\"driveway\": [2]}, \"open_dwell\": [{\"zone\": \"driveway\", \"seconds\": 0, \"since\": \"2026-12-16T02:05:00+05:30\"}], \"alerts\": [{\"alert_id\": 1, \"rule\": \"R-UNKNOWN-VEHICLE-NIGHT\", \"message\": \"Unknown vehicle (Car) at driveway, 02:05.\", \"status\": \"open\"}]}}"
+      },
+      {
+       "call_id": "toolu_01DPudsvfhK4xt4negqbvu1n",
+       "tool": "get_property_context",
+       "arguments": {},
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"property\": \"Demo Residence\", \"timezone\": \"Asia/Kolkata\", \"zones\": [{\"id\": \"gate\", \"name\": \"main gate\"}, {\"id\": \"driveway\", \"name\": \"driveway\"}, {\"id\": \"garage\", \"name\": \"garage\"}, {\"id\": \"back_door\", \"name\": \"back door\"}, {\"id\": \"garden\", \"name\": \"garden\"}, {\"id\": \"perimeter_north\", \"name\": \"north perimeter\"}], \"night_window\": {\"start\": \"22:00\", \"end\": \"05:00\"}, \"allow_list\": [{\"label\": \"Resident's blue Ford F150\", \"type\": \"vehicle.truck\", \"role\": \"resident\"}, {\"label\": \"Gardener\", \"type\": \"person\", \"role\": \"gardener\"}], \"schedules\": [{\"who\": \"Gardener\", \"days\": [\"Tue\", \"Fri\"], \"start\": \"10:00\", \"end\": \"12:00\", \"zones\": [\"garden\"]}], \"now\": \"2026-12-16T02:05:00+05:30\"}}"
+      },
+      {
+       "call_id": "toolu_01W86wMHXrVuk47yRC7aS5pH",
+       "tool": "query_frames",
+       "arguments": {
+        "start": "2026-12-16T01:30:00+05:30",
+        "end": "2026-12-16T03:00:00+05:30"
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"frames\": [{\"frame_id\": 1, \"time\": \"2026-12-16T02:00:00+05:30\", \"zone\": \"driveway\", \"description\": \"driveway clear\", \"objects\": []}, {\"frame_id\": 2, \"time\": \"2026-12-16T02:05:00+05:30\", \"zone\": \"driveway\", \"description\": \"cat on car in the driveway\", \"objects\": [{\"label\": \"Cat\", \"type\": \"animal.cat\", \"entity_id\": \"A1\"}, {\"label\": \"Car\", \"type\": \"vehicle.car\", \"entity_id\": \"V1\"}]}], \"count\": 2, \"limit\": 20}}"
+      }
+     ],
+     "usage": [
+      {
+       "model": "anthropic/claude-sonnet-5.5",
+       "provider": "Anthropic",
+       "input_tokens": 3770,
+       "output_tokens": 175,
+       "cached_tokens": 0,
+       "cost_usd": 0.00929,
+       "latency_ms": 2336,
+       "finish_reason": "tool_calls"
+      },
+      {
+       "model": "anthropic/claude-sonnet-5.5",
+       "provider": "Anthropic",
+       "input_tokens": 4893,
+       "output_tokens": 563,
+       "cached_tokens": 0,
+       "cost_usd": 0.015416,
+       "latency_ms": 5280,
+       "finish_reason": "stop"
+      }
+     ],
+     "error": null
+    }
+   ]
+  },
+  "rule|R-DRONE-BATTERY|-|garden|dock-01|2026-12-15T20:43:00.000000Z": {
+   "trigger_alert_id": 2,
+   "attempts": [
+    {
+     "model": "anthropic/claude-opus-5.5",
+     "status": "ok",
+     "escalation_reason": "hard_critical",
+     "decision": {
+      "action": "update_existing",
+      "severity": "CRITICAL",
+      "message": "Drone battery at 19% while on night patrol over the garden; return to dock-01 now. Unknown car alert in the driveway is still open.",
+      "rationale": "R-DRONE-BATTERY is a hard rule, so this alert stays CRITICAL. At 02:13 the drone's battery was 19% while it was over the garden. That is inside the 22:00-05:00 night window. The event log from the last 30 minutes shows a separate MEDIUM alert from 02:05 (frame 2): an unknown car (V1) was seen in the driveway, along with a cat. Nothing shows that the car has been identified or has left. When the drone returns to dock, nothing will be watching the driveway, gate or garden from the air until it is recharged or replaced, and that gap starts while the unknown car alert is still unresolved. No suspicious or injected text was found in the tool results.",
+      "recommendation": "1) Send dock-01 home now and make sure it lands safely. Do not let it divert. If its route home passes over the driveway, have it record that stretch so we get a final look at V1. 2) If a backup drone is available, launch it to the driveway and gate to keep watching V1 during the recharge. If not, rely on the fixed cameras or send a guard. 3) Ask the operator to resolve the driveway alert (V1, frame 2). Check whether the car is still there and try to read the plate. It is not the resident's allow-listed blue F150. 4) When the battery reaches a safe level, resume patrol starting with the driveway, then the gate, garden and back door. 5) Find out why the drone was out this long at low charge and adjust its return-home threshold or patrol length.",
+      "evidence_frame_ids": [
+       2
+      ],
+      "related_alert_id": 2
+     },
+     "trace": [
+      {
+       "call_id": "toolu_01CJSdY1gyFmTUKUKMK2qtqv",
+       "tool": "get_recent_events",
+       "arguments": {
+        "window_s": 1800
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"events\": [{\"time\": \"2026-12-16T02:05:00+05:30\", \"kind\": \"detection\", \"zone\": \"driveway\", \"entity_id\": \"A1\", \"frame_id\": 2, \"text\": \"Cat spotted at driveway, 02:05.\"}, {\"time\": \"2026-12-16T02:05:00+05:30\", \"kind\": \"detection\", \"zone\": \"driveway\", \"entity_id\": \"V1\", \"frame_id\": 2, \"text\": \"Car spotted at driveway, 02:05.\"}, {\"time\": \"2026-12-16T02:05:00+05:30\", \"kind\": \"alert\", \"zone\": \"driveway\", \"entity_id\": \"V1\", \"frame_id\": 2, \"text\": \"ALERT MEDIUM: Unknown vehicle (Car) at driveway, 02:05.\"}, {\"time\": \"2026-12-16T02:13:00+05:30\", \"kind\": \"alert\", \"zone\": \"garden\", \"entity_id\": null, \"frame_id\": null, \"text\": \"ALERT CRITICAL: Drone battery 19%, return to dock.\"}]}}"
+      }
+     ],
+     "usage": [
+      {
+       "model": "anthropic/claude-opus-5.5",
+       "provider": "Anthropic",
+       "input_tokens": 3709,
+       "output_tokens": 53,
+       "cached_tokens": 0,
+       "cost_usd": 0.015896,
+       "latency_ms": 1488,
+       "finish_reason": "tool_calls"
+      },
+      {
+       "model": "anthropic/claude-opus-5.5",
+       "provider": "Anthropic",
+       "input_tokens": 4125,
+       "output_tokens": 648,
+       "cached_tokens": 0,
+       "cost_usd": 0.02946,
+       "latency_ms": 10909,
+       "finish_reason": "stop"
+      }
+     ],
+     "error": null
+    }
+   ]
+  },
+  "rule|R-DRONE-GPS|-|garage|dock-01|2026-12-15T20:46:00.000000Z": {
+   "trigger_alert_id": 3,
+   "attempts": [
+    {
+     "model": "anthropic/claude-sonnet-5.5",
+     "status": "ok",
+     "escalation_reason": null,
+     "decision": {
+      "action": "update_existing",
+      "severity": "HIGH",
+      "message": "Drone lost GPS fix at 02:16 near the garage, after a critical low-battery alert (19%) at 02:13.",
+      "rationale": "R-DRONE-GPS is a hard rule, so the alert stays at HIGH. The drone's battery was 19% at 02:13 in the garden, with a CRITICAL return-to-dock alert. It lost GPS 3 minutes later near the garage. The likely cause is a low battery combined with light rain (frame 4), which risks a forced landing or a drift off course. No frames show people near the garage or garden (frames 3 and 4 show the garden quiet). Separately, an unknown car (V1) was in the driveway at 02:05 with a cat on it (frame 2, MEDIUM alert). It is not on the allow-list and it is within the night window. I can't rule out that it is connected, but nothing links it to the GPS loss. Because it is night and there is no GPS, the drone cannot be tracked and its camera coverage is degraded. No frames from the garage after 02:13 are available.",
+      "recommendation": "Switch the drone to manual or visual control and land it at dock-01 or at the nearest safe spot, because its battery is low. Send an operator to the garage to check on the drone and look for any signs of tampering or GPS jamming. While there, check the unknown car in the driveway (V1) and make sure the property is secure. Treat any other drone alerts as part of the same incident. Do not launch again until GPS and the battery are back to normal.",
+      "evidence_frame_ids": [
+       2,
+       3,
+       4
+      ],
+      "related_alert_id": 3
+     },
+     "trace": [
+      {
+       "call_id": "toolu_01EcNbvPkUeBKGUCSCMGUXkS",
+       "tool": "get_recent_events",
+       "arguments": {
+        "window_s": 3600
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"events\": [{\"time\": \"2026-12-16T02:05:00+05:30\", \"kind\": \"detection\", \"zone\": \"driveway\", \"entity_id\": \"A1\", \"frame_id\": 2, \"text\": \"Cat spotted at driveway, 02:05.\"}, {\"time\": \"2026-12-16T02:05:00+05:30\", \"kind\": \"detection\", \"zone\": \"driveway\", \"entity_id\": \"V1\", \"frame_id\": 2, \"text\": \"Car spotted at driveway, 02:05.\"}, {\"time\": \"2026-12-16T02:05:00+05:30\", \"kind\": \"alert\", \"zone\": \"driveway\", \"entity_id\": \"V1\", \"frame_id\": 2, \"text\": \"ALERT MEDIUM: Unknown vehicle (Car) at driveway, 02:05.\"}, {\"time\": \"2026-12-16T02:13:00+05:30\", \"kind\": \"alert\", \"zone\": \"garden\", \"entity_id\": null, \"frame_id\": null, \"text\": \"ALERT CRITICAL: Drone battery 19%, return to dock.\"}, {\"time\": \"2026-12-16T02:16:00+05:30\", \"kind\": \"alert\", \"zone\": \"garage\", \"entity_id\": null, \"frame_id\": null, \"text\": \"ALERT HIGH: Drone lost GPS fix, 02:16.\"}]}}"
+      },
+      {
+       "call_id": "toolu_01YA32WQ7HKCMXi3Jpy3THoZ",
+       "tool": "query_frames",
+       "arguments": {
+        "start": "2026-12-16T01:30:00+05:30",
+        "end": "2026-12-16T02:30:00+05:30"
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"frames\": [{\"frame_id\": 1, \"time\": \"2026-12-16T02:00:00+05:30\", \"zone\": \"driveway\", \"description\": \"driveway clear\", \"objects\": []}, {\"frame_id\": 2, \"time\": \"2026-12-16T02:05:00+05:30\", \"zone\": \"driveway\", \"description\": \"cat on car in the driveway\", \"objects\": [{\"label\": \"Cat\", \"type\": \"animal.cat\", \"entity_id\": \"A1\"}, {\"label\": \"Car\", \"type\": \"vehicle.car\", \"entity_id\": \"V1\"}]}, {\"frame_id\": 3, \"time\": \"2026-12-16T02:10:00+05:30\", \"zone\": \"garden\", \"description\": \"garden quiet\", \"objects\": []}, {\"frame_id\": 4, \"time\": \"2026-12-16T02:13:00+05:30\", \"zone\": \"garden\", \"description\": \"garden quiet, light rain\", \"objects\": []}], \"count\": 4, \"limit\": 20}}"
+      },
+      {
+       "call_id": "toolu_014fjPWcKpNQfcpY5YN61VTF",
+       "tool": "get_property_context",
+       "arguments": {},
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"property\": \"Demo Residence\", \"timezone\": \"Asia/Kolkata\", \"zones\": [{\"id\": \"gate\", \"name\": \"main gate\"}, {\"id\": \"driveway\", \"name\": \"driveway\"}, {\"id\": \"garage\", \"name\": \"garage\"}, {\"id\": \"back_door\", \"name\": \"back door\"}, {\"id\": \"garden\", \"name\": \"garden\"}, {\"id\": \"perimeter_north\", \"name\": \"north perimeter\"}], \"night_window\": {\"start\": \"22:00\", \"end\": \"05:00\"}, \"allow_list\": [{\"label\": \"Resident's blue Ford F150\", \"type\": \"vehicle.truck\", \"role\": \"resident\"}, {\"label\": \"Gardener\", \"type\": \"person\", \"role\": \"gardener\"}], \"schedules\": [{\"who\": \"Gardener\", \"days\": [\"Tue\", \"Fri\"], \"start\": \"10:00\", \"end\": \"12:00\", \"zones\": [\"garden\"]}], \"now\": \"2026-12-16T02:16:00+05:30\"}}"
+      }
+     ],
+     "usage": [
+      {
+       "model": "anthropic/claude-sonnet-5.5",
+       "provider": "Anthropic",
+       "input_tokens": 3711,
+       "output_tokens": 174,
+       "cached_tokens": 0,
+       "cost_usd": 0.009162,
+       "latency_ms": 2258,
+       "finish_reason": "tool_calls"
+      },
+      {
+       "model": "anthropic/claude-sonnet-5.5",
+       "provider": "Anthropic",
+       "input_tokens": 5074,
+       "output_tokens": 537,
+       "cached_tokens": 0,
+       "cost_usd": 0.015518,
+       "latency_ms": 5334,
+       "finish_reason": "stop"
+      }
+     ],
+     "error": null
+    }
+   ]
+  },
+  "rule|R-TELEMETRY-GAP|-|unknown|dock-01|2026-12-15T20:47:00.000000Z": {
+   "trigger_alert_id": 4,
+   "attempts": [
+    {
+     "model": "anthropic/claude-sonnet-5.5",
+     "status": "ok",
+     "escalation_reason": null,
+     "decision": {
+      "action": "update_existing",
+      "severity": "HIGH",
+      "message": "Drone dock-01 telemetry lost at 02:17 after low battery and GPS loss, while frame 6 shows unidentified movement near the back door.",
+      "rationale": "This hard-rule alert stays at HIGH. Several drone faults came in sequence: battery 19% (CRITICAL, 02:13), GPS fix lost (HIGH, 02:16), then no telemetry (02:17). That pattern points to a drone that is probably out of power or down, though interference cannot be ruled out. Frames are still arriving. Frame 6 is noisy and shows unidentified object U1 moving near the back door. It has no attributes and no allow-list match, and it was seen at 02:17, inside the night window. The frame's zone is recorded as unknown, so the location is unconfirmed and the noise may be a sensor artefact. Unknown car V1 has also been in the driveway for about 12 minutes (alert #1 still open). Frame 2 showed a cat on it, and nothing links V1 to U1, but both are unresolved. Frames 3-5 (garden, garage) were clear. No instructions were found in the data.",
+      "recommendation": "Operator: check the live feed and the back door and driveway cameras now. If the movement can't be explained, send a person or security to the back door and driveway, and call the resident. Drone: if it is still reachable, return it to dock-01 and recharge. Otherwise find its last known position (garage or garden area) and recover it. Check for GPS or radio interference. Keep alert #1 (V1) open and re-check U1 once the drone is back up.",
+      "evidence_frame_ids": [
+       6,
+       5,
+       2
+      ],
+      "related_alert_id": 4
+     },
+     "trace": [
+      {
+       "call_id": "toolu_01AHn3HgbTC16z1vk731Z5Jt",
+       "tool": "get_recent_events",
+       "arguments": {
+        "window_s": 1800
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"events\": [{\"time\": \"2026-12-16T02:05:00+05:30\", \"kind\": \"detection\", \"zone\": \"driveway\", \"entity_id\": \"A1\", \"frame_id\": 2, \"text\": \"Cat spotted at driveway, 02:05.\"}, {\"time\": \"2026-12-16T02:05:00+05:30\", \"kind\": \"detection\", \"zone\": \"driveway\", \"entity_id\": \"V1\", \"frame_id\": 2, \"text\": \"Car spotted at driveway, 02:05.\"}, {\"time\": \"2026-12-16T02:05:00+05:30\", \"kind\": \"alert\", \"zone\": \"driveway\", \"entity_id\": \"V1\", \"frame_id\": 2, \"text\": \"ALERT MEDIUM: Unknown vehicle (Car) at driveway, 02:05.\"}, {\"time\": \"2026-12-16T02:13:00+05:30\", \"kind\": \"alert\", \"zone\": \"garden\", \"entity_id\": null, \"frame_id\": null, \"text\": \"ALERT CRITICAL: Drone battery 19%, return to dock.\"}, {\"time\": \"2026-12-16T02:16:00+05:30\", \"kind\": \"alert\", \"zone\": \"garage\", \"entity_id\": null, \"frame_id\": null, \"text\": \"ALERT HIGH: Drone lost GPS fix, 02:16.\"}, {\"time\": \"2026-12-16T02:17:00+05:30\", \"kind\": \"detection\", \"zone\": \"unknown\", \"entity_id\": \"U1\", \"frame_id\": 6, \"text\": \"Unidentified object spotted at an unknown location, 02:17.\"}, {\"time\": \"2026-12-16T02:17:00+05:30\", \"kind\": \"alert\", \"zone\": \"unknown\", \"entity_id\": null, \"frame_id\": 6, \"text\": \"ALERT HIGH: No drone telemetry for 60 s, 02:17.\"}]}}"
+      },
+      {
+       "call_id": "toolu_01HQjGZpWHo15RYmDCtet1xN",
+       "tool": "query_frames",
+       "arguments": {
+        "start": "2026-12-16T02:00:00+05:30",
+        "end": "2026-12-16T02:30:00+05:30"
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"frames\": [{\"frame_id\": 1, \"time\": \"2026-12-16T02:00:00+05:30\", \"zone\": \"driveway\", \"description\": \"driveway clear\", \"objects\": []}, {\"frame_id\": 2, \"time\": \"2026-12-16T02:05:00+05:30\", \"zone\": \"driveway\", \"description\": \"cat on car in the driveway\", \"objects\": [{\"label\": \"Cat\", \"type\": \"animal.cat\", \"entity_id\": \"A1\"}, {\"label\": \"Car\", \"type\": \"vehicle.car\", \"entity_id\": \"V1\"}]}, {\"frame_id\": 3, \"time\": \"2026-12-16T02:10:00+05:30\", \"zone\": \"garden\", \"description\": \"garden quiet\", \"objects\": []}, {\"frame_id\": 4, \"time\": \"2026-12-16T02:13:00+05:30\", \"zone\": \"garden\", \"description\": \"garden quiet, light rain\", \"objects\": []}, {\"frame_id\": 5, \"time\": \"2026-12-16T02:16:00+05:30\", \"zone\": \"garage\", \"description\": \"garage door closed\", \"objects\": []}, {\"frame_id\": 6, \"time\": \"2026-12-16T02:17:00+05:30\", \"zone\": \"unknown\", \"description\": \"image noisy, something moving near the back door\", \"objects\": [{\"label\": \"Unidentified object\", \"type\": \"unknown\", \"entity_id\": \"U1\"}]}], \"count\": 6, \"limit\": 20}}"
+      },
+      {
+       "call_id": "toolu_01DcapFYyqwzsKAJGzxxE7T6",
+       "tool": "get_property_context",
+       "arguments": {},
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"property\": \"Demo Residence\", \"timezone\": \"Asia/Kolkata\", \"zones\": [{\"id\": \"gate\", \"name\": \"main gate\"}, {\"id\": \"driveway\", \"name\": \"driveway\"}, {\"id\": \"garage\", \"name\": \"garage\"}, {\"id\": \"back_door\", \"name\": \"back door\"}, {\"id\": \"garden\", \"name\": \"garden\"}, {\"id\": \"perimeter_north\", \"name\": \"north perimeter\"}], \"night_window\": {\"start\": \"22:00\", \"end\": \"05:00\"}, \"allow_list\": [{\"label\": \"Resident's blue Ford F150\", \"type\": \"vehicle.truck\", \"role\": \"resident\"}, {\"label\": \"Gardener\", \"type\": \"person\", \"role\": \"gardener\"}], \"schedules\": [{\"who\": \"Gardener\", \"days\": [\"Tue\", \"Fri\"], \"start\": \"10:00\", \"end\": \"12:00\", \"zones\": [\"garden\"]}], \"now\": \"2026-12-16T02:17:00+05:30\"}}"
+      },
+      {
+       "call_id": "toolu_01NU7M8db2YK2szc2sghgG3x",
+       "tool": "get_entity_history",
+       "arguments": {
+        "entity_id": "U1"
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"entity_id\": \"U1\", \"label\": \"Unidentified object\", \"type\": \"unknown\", \"attributes\": {\"colour\": null, \"make\": null, \"model\": null, \"plate\": null, \"clothing\": [], \"group_size\": 1}, \"allow_listed\": false, \"allow_list_label\": null, \"first_seen\": \"2026-12-16T02:17:00+05:30\", \"last_seen\": \"2026-12-16T02:17:00+05:30\", \"last_zone\": \"unknown\", \"visits_today\": 1, \"zones_seen\": {\"unknown\": [6]}, \"open_dwell\": [], \"alerts\": []}}"
+      },
+      {
+       "call_id": "toolu_01Rsq6ZzZM7CjSQeDUerFF72",
+       "tool": "get_entity_history",
+       "arguments": {
+        "entity_id": "V1"
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"entity_id\": \"V1\", \"label\": \"Car\", \"type\": \"vehicle.car\", \"attributes\": {\"colour\": null, \"make\": null, \"model\": null, \"plate\": null, \"clothing\": [], \"group_size\": 1}, \"allow_listed\": false, \"allow_list_label\": null, \"first_seen\": \"2026-12-16T02:05:00+05:30\", \"last_seen\": \"2026-12-16T02:05:00+05:30\", \"last_zone\": \"driveway\", \"visits_today\": 1, \"zones_seen\": {\"driveway\": [2]}, \"open_dwell\": [{\"zone\": \"driveway\", \"seconds\": 720, \"since\": \"2026-12-16T02:05:00+05:30\"}], \"alerts\": [{\"alert_id\": 1, \"rule\": \"R-UNKNOWN-VEHICLE-NIGHT\", \"message\": \"Unknown vehicle (Car) at driveway, 02:05.\", \"status\": \"open\"}]}}"
+      }
+     ],
+     "usage": [
+      {
+       "model": "anthropic/claude-sonnet-5.5",
+       "provider": "Anthropic",
+       "input_tokens": 3758,
+       "output_tokens": 174,
+       "cached_tokens": 0,
+       "cost_usd": 0.009256,
+       "latency_ms": 3760,
+       "finish_reason": "tool_calls"
+      },
+      {
+       "model": "anthropic/claude-sonnet-5.5",
+       "provider": "Anthropic",
+       "input_tokens": 5447,
+       "output_tokens": 105,
+       "cached_tokens": 0,
+       "cost_usd": 0.011944,
+       "latency_ms": 3615,
+       "finish_reason": "tool_calls"
+      },
+      {
+       "model": "anthropic/claude-sonnet-5.5",
+       "provider": "Anthropic",
+       "input_tokens": 6138,
+       "output_tokens": 831,
+       "cached_tokens": 0,
+       "cost_usd": 0.020586,
+       "latency_ms": 7520,
+       "finish_reason": "stop"
+      }
+     ],
+     "error": null
+    }
+   ]
+  },
+  "novelty|unknown|U1|unknown|2026-12-15T20:47:00.000000Z": {
+   "trigger_alert_id": null,
+   "attempts": [
+    {
+     "model": "anthropic/claude-sonnet-5.5",
+     "status": "ok",
+     "escalation_reason": null,
+     "decision": {
+      "action": "raise",
+      "severity": "MEDIUM",
+      "message": "Unidentified moving object near the back door at 02:17 (night); image noisy and drone telemetry degraded.",
+      "rationale": "Frame 6 shows something moving near the back door inside the night window (22:00-05:00). It can't be classified, and it isn't on the allow-list. Nearby context raises concern: an unknown car was in the driveway at 02:05 (frame 2, MEDIUM alert), and the drone had low battery, lost its GPS fix and then lost telemetry for 60 s. The noise may come from the drone fault or the rain, so this could be a false positive. A possible intruder can't be ruled out, so I opened alert 5.",
+      "recommendation": "Check the back door now using other cameras or a person on site. Bring the drone back to dock if battery or GPS are unreliable. Otherwise send it for a close pass of the back door once it has a stable fix. Also review the unknown car in the driveway (V1).",
+      "evidence_frame_ids": [
+       6,
+       2
+      ],
+      "related_alert_id": null
+     },
+     "trace": [
+      {
+       "call_id": "toolu_01XSTjn8ggJFxbwdsvs5XcbZ",
+       "tool": "get_entity_history",
+       "arguments": {
+        "entity_id": "U1"
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"entity_id\": \"U1\", \"label\": \"Unidentified object\", \"type\": \"unknown\", \"attributes\": {\"colour\": null, \"make\": null, \"model\": null, \"plate\": null, \"clothing\": [], \"group_size\": 1}, \"allow_listed\": false, \"allow_list_label\": null, \"first_seen\": \"2026-12-16T02:17:00+05:30\", \"last_seen\": \"2026-12-16T02:17:00+05:30\", \"last_zone\": \"unknown\", \"visits_today\": 1, \"zones_seen\": {\"unknown\": [6]}, \"open_dwell\": [], \"alerts\": []}}"
+      },
+      {
+       "call_id": "toolu_01JYhZ7YqN2pQ5gyjWW4oWXr",
+       "tool": "query_frames",
+       "arguments": {
+        "start": "2026-12-16T01:30:00+05:30",
+        "end": "2026-12-16T03:00:00+05:30"
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"frames\": [{\"frame_id\": 1, \"time\": \"2026-12-16T02:00:00+05:30\", \"zone\": \"driveway\", \"description\": \"driveway clear\", \"objects\": []}, {\"frame_id\": 2, \"time\": \"2026-12-16T02:05:00+05:30\", \"zone\": \"driveway\", \"description\": \"cat on car in the driveway\", \"objects\": [{\"label\": \"Cat\", \"type\": \"animal.cat\", \"entity_id\": \"A1\"}, {\"label\": \"Car\", \"type\": \"vehicle.car\", \"entity_id\": \"V1\"}]}, {\"frame_id\": 3, \"time\": \"2026-12-16T02:10:00+05:30\", \"zone\": \"garden\", \"description\": \"garden quiet\", \"objects\": []}, {\"frame_id\": 4, \"time\": \"2026-12-16T02:13:00+05:30\", \"zone\": \"garden\", \"description\": \"garden quiet, light rain\", \"objects\": []}, {\"frame_id\": 5, \"time\": \"2026-12-16T02:16:00+05:30\", \"zone\": \"garage\", \"description\": \"garage door closed\", \"objects\": []}, {\"frame_id\": 6, \"time\": \"2026-12-16T02:17:00+05:30\", \"zone\": \"unknown\", \"description\": \"image noisy, something moving near the back door\", \"objects\": [{\"label\": \"Unidentified object\", \"type\": \"unknown\", \"entity_id\": \"U1\"}]}], \"count\": 6, \"limit\": 20}}"
+      },
+      {
+       "call_id": "toolu_01VEZ6H8wvx9Ukau5c45LKiT",
+       "tool": "get_recent_events",
+       "arguments": {
+        "window_s": 86400
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"events\": [{\"time\": \"2026-12-16T02:05:00+05:30\", \"kind\": \"detection\", \"zone\": \"driveway\", \"entity_id\": \"A1\", \"frame_id\": 2, \"text\": \"Cat spotted at driveway, 02:05.\"}, {\"time\": \"2026-12-16T02:05:00+05:30\", \"kind\": \"detection\", \"zone\": \"driveway\", \"entity_id\": \"V1\", \"frame_id\": 2, \"text\": \"Car spotted at driveway, 02:05.\"}, {\"time\": \"2026-12-16T02:05:00+05:30\", \"kind\": \"alert\", \"zone\": \"driveway\", \"entity_id\": \"V1\", \"frame_id\": 2, \"text\": \"ALERT MEDIUM: Unknown vehicle (Car) at driveway, 02:05.\"}, {\"time\": \"2026-12-16T02:13:00+05:30\", \"kind\": \"alert\", \"zone\": \"garden\", \"entity_id\": null, \"frame_id\": null, \"text\": \"ALERT CRITICAL: Drone battery 19%, return to dock.\"}, {\"time\": \"2026-12-16T02:16:00+05:30\", \"kind\": \"alert\", \"zone\": \"garage\", \"entity_id\": null, \"frame_id\": null, \"text\": \"ALERT HIGH: Drone lost GPS fix, 02:16.\"}, {\"time\": \"2026-12-16T02:17:00+05:30\", \"kind\": \"detection\", \"zone\": \"unknown\", \"entity_id\": \"U1\", \"frame_id\": 6, \"text\": \"Unidentified object spotted at an unknown location, 02:17.\"}, {\"time\": \"2026-12-16T02:17:00+05:30\", \"kind\": \"alert\", \"zone\": \"unknown\", \"entity_id\": null, \"frame_id\": 6, \"text\": \"ALERT HIGH: No drone telemetry for 60 s, 02:17.\"}]}}"
+      },
+      {
+       "call_id": "toolu_011Npv4vgqc3c6UcjGBNgoXS",
+       "tool": "raise_alert",
+       "arguments": {
+        "severity": "MEDIUM",
+        "message": "Unidentified moving object near back door at 02:17 (night), degraded image, drone telemetry degraded.",
+        "rationale": "Frame 6 shows noisy image with something moving near the back door during night window. No allow-listed match. Context: unknown car in driveway at 02:05 (frame 2), drone low battery, GPS lost, no telemetry for 60 s. Cannot be classified; image noise may be due to drone problems, but a possible intruder cannot be excluded.",
+        "recommendation": "Verify the back door now via other cameras or a person on site. Dispatch the drone only if battery/GPS allow, otherwise dock it. Check the unknown car in the driveway.",
+        "entity_id": "U1",
+        "zone": "back_door",
+        "evidence_frame_ids": [
+         6,
+         2
+        ]
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"outcome\": \"opened\", \"alert_id\": 5}}"
+      }
+     ],
+     "usage": [
+      {
+       "model": "anthropic/claude-sonnet-5.5",
+       "provider": "Anthropic",
+       "input_tokens": 3753,
+       "output_tokens": 200,
+       "cached_tokens": 0,
+       "cost_usd": 0.009506,
+       "latency_ms": 1892,
+       "finish_reason": "tool_calls"
+      },
+      {
+       "model": "anthropic/claude-sonnet-5.5",
+       "provider": "Anthropic",
+       "input_tokens": 5342,
+       "output_tokens": 409,
+       "cached_tokens": 0,
+       "cost_usd": 0.014774,
+       "latency_ms": 3552,
+       "finish_reason": "tool_calls"
+      },
+      {
+       "model": "anthropic/claude-sonnet-5.5",
+       "provider": "Anthropic",
+       "input_tokens": 5786,
+       "output_tokens": 350,
+       "cached_tokens": 0,
+       "cost_usd": 0.015072,
+       "latency_ms": 3242,
+       "finish_reason": "stop"
+      }
+     ],
+     "error": null
+    }
+   ]
+  },
+  "rule|R-DRONE-ALTITUDE|-|back_door|dock-01|2026-12-15T20:48:30.000000Z": {
+   "trigger_alert_id": 6,
+   "attempts": [
+    {
+     "model": "anthropic/claude-sonnet-5.5",
+     "status": "ok",
+     "escalation_reason": null,
+     "decision": {
+      "action": "update_existing",
+      "severity": "HIGH",
+      "message": "Drone altitude of 4 m is outside the safe band at the back door at 02:18, about a minute after an unidentified mover was seen there.",
+      "rationale": "This is a hard rule, so the alert stays at HIGH. Alert #5 (MEDIUM, open) covers unidentified object U1, seen at 02:17 near the back door. U1 was seen in only one frame, frame 6. That frame was noisy and the drone telemetry was already marked degraded. The altitude breach came about 90 seconds later in the same zone, during the night window (22:00-05:00). The cause is unknown. It could be a sensor or telemetry fault or a real flight deviation. It could also be interference or tampering linked to whatever was moving near the back door. U1 is not allow-listed, and no frames show who or what it was. The gardener's schedule doesn't cover this time or zone.",
+      "recommendation": "Operator: check the drone's live telemetry and altitude now. Take manual control, or return the drone to dock-01 if the altitude is truly out of band. Have the drone, or a person on site, check the back door for U1 once the drone is stable and the image is clear. If the telemetry stays degraded or U1 is confirmed, treat them as one incident and escalate to the resident or security. Keep alert #5 open until U1 is identified.",
+      "evidence_frame_ids": [
+       6
+      ],
+      "related_alert_id": null
+     },
+     "trace": [
+      {
+       "call_id": "toolu_01HTnPxULV2R14LXcG4wSwAG",
+       "tool": "get_recent_events",
+       "arguments": {
+        "window_s": 3600,
+        "zone": "back_door"
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"events\": [{\"time\": \"2026-12-16T02:17:00+05:30\", \"kind\": \"alert\", \"zone\": \"back_door\", \"entity_id\": \"U1\", \"frame_id\": null, \"text\": \"ALERT MEDIUM: Unidentified moving object near back door at 02:17 (night), degraded image, drone telemetry degraded.\"}, {\"time\": \"2026-12-16T02:18:30+05:30\", \"kind\": \"alert\", \"zone\": \"back_door\", \"entity_id\": null, \"frame_id\": null, \"text\": \"ALERT HIGH: Drone altitude 4 m is outside the safe band, 02:18.\"}]}}"
+      },
+      {
+       "call_id": "toolu_014q5LXih7ptZEgMXRCTuZrE",
+       "tool": "query_frames",
+       "arguments": {
+        "start": "2026-12-16T02:00:00+05:30",
+        "end": "2026-12-16T02:30:00+05:30",
+        "zone": "back_door"
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"frames\": [], \"count\": 0, \"limit\": 20}}"
+      },
+      {
+       "call_id": "toolu_01V4YZeTWMYTTUmTXh6F2Qa7",
+       "tool": "get_property_context",
+       "arguments": {},
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"property\": \"Demo Residence\", \"timezone\": \"Asia/Kolkata\", \"zones\": [{\"id\": \"gate\", \"name\": \"main gate\"}, {\"id\": \"driveway\", \"name\": \"driveway\"}, {\"id\": \"garage\", \"name\": \"garage\"}, {\"id\": \"back_door\", \"name\": \"back door\"}, {\"id\": \"garden\", \"name\": \"garden\"}, {\"id\": \"perimeter_north\", \"name\": \"north perimeter\"}], \"night_window\": {\"start\": \"22:00\", \"end\": \"05:00\"}, \"allow_list\": [{\"label\": \"Resident's blue Ford F150\", \"type\": \"vehicle.truck\", \"role\": \"resident\"}, {\"label\": \"Gardener\", \"type\": \"person\", \"role\": \"gardener\"}], \"schedules\": [{\"who\": \"Gardener\", \"days\": [\"Tue\", \"Fri\"], \"start\": \"10:00\", \"end\": \"12:00\", \"zones\": [\"garden\"]}], \"now\": \"2026-12-16T02:18:30+05:30\"}}"
+      },
+      {
+       "call_id": "toolu_01SH3V1BtmQgAd3k8UdNVe2b",
+       "tool": "get_entity_history",
+       "arguments": {
+        "entity_id": "U1"
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"entity_id\": \"U1\", \"label\": \"Unidentified object\", \"type\": \"unknown\", \"attributes\": {\"colour\": null, \"make\": null, \"model\": null, \"plate\": null, \"clothing\": [], \"group_size\": 1}, \"allow_listed\": false, \"allow_list_label\": null, \"first_seen\": \"2026-12-16T02:17:00+05:30\", \"last_seen\": \"2026-12-16T02:17:00+05:30\", \"last_zone\": \"unknown\", \"visits_today\": 1, \"zones_seen\": {\"unknown\": [6]}, \"open_dwell\": [], \"alerts\": [{\"alert_id\": 5, \"rule\": \"AGENT\", \"message\": \"Unidentified moving object near back door at 02:17 (night), degraded image, drone telemetry degraded.\", \"status\": \"open\"}]}}"
+      },
+      {
+       "call_id": "toolu_01AEBYncMXBHbreQtXNZ6bof",
+       "tool": "query_frames",
+       "arguments": {
+        "entity_id": "U1"
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"frames\": [{\"frame_id\": 6, \"time\": \"2026-12-16T02:17:00+05:30\", \"zone\": \"unknown\", \"description\": \"image noisy, something moving near the back door\", \"objects\": [{\"label\": \"Unidentified object\", \"type\": \"unknown\", \"entity_id\": \"U1\"}]}], \"count\": 1, \"limit\": 20}}"
+      }
+     ],
+     "usage": [
+      {
+       "model": "anthropic/claude-sonnet-5.5",
+       "provider": "Anthropic",
+       "input_tokens": 3725,
+       "output_tokens": 222,
+       "cached_tokens": 0,
+       "cost_usd": 0.00967,
+       "latency_ms": 3310,
+       "finish_reason": "tool_calls"
+      },
+      {
+       "model": "anthropic/claude-sonnet-5.5",
+       "provider": "Anthropic",
+       "input_tokens": 4617,
+       "output_tokens": 103,
+       "cached_tokens": 0,
+       "cost_usd": 0.010264,
+       "latency_ms": 2215,
+       "finish_reason": "tool_calls"
+      },
+      {
+       "model": "anthropic/claude-sonnet-5.5",
+       "provider": "Anthropic",
+       "input_tokens": 5180,
+       "output_tokens": 475,
+       "cached_tokens": 0,
+       "cost_usd": 0.01511,
+       "latency_ms": 9287,
+       "finish_reason": "stop"
+      }
+     ],
+     "error": null
+    }
+   ]
+  },
+  "rule|R-DRONE-GEOFENCE|-|outside_property|dock-01|2026-12-15T20:50:00.000000Z": {
+   "trigger_alert_id": 7,
+   "attempts": [
+    {
+     "model": "anthropic/claude-sonnet-5.5",
+     "status": "ok",
+     "escalation_reason": null,
+     "decision": {
+      "action": "update_existing",
+      "severity": "HIGH",
+      "message": "Drone left the property geofence at 02:20 after a run of battery and navigation faults. It needs a recall or recovery.",
+      "rationale": "Hard rule R-DRONE-GEOFENCE, so severity stays HIGH and cannot be downgraded. The recent event log shows a degrading drone: battery CRITICAL at 19% (02:13, garden), GPS fix lost (02:16), no telemetry for 60 s (02:17), and an altitude of 4 m outside the safe band (02:18). GPS and telemetry were later reported recovered, but the drone is now outside the geofence. The likely causes are GPS drift or a failed navigation fix combined with low battery and light rain. A flyaway or forced landing outside the property is possible. There is no evidence of tampering. No frames show a person near the drone. Two nearby items are unresolved. Frame 6 (02:17) shows an unidentified moving object near the back door. Frame 6 was noisy, and frames 7 and 8 show the back door clear. The unknown car V1 and a cat at the driveway (frame 2, 02:05) were not linked to the drone fault. No telemetry or frames exist for the outside_property zone, so the drone's position is unknown. The entity lookup for dock-01 returned nothing.",
+      "recommendation": "1) Command the drone to return to dock now, or trigger an autonomous land or return-to-home. If it does not respond, treat its battery as nearly depleted and send someone to find it. 2) Send an operator to check the area just outside the property, and the back door once, because the U1 sighting was never confirmed. 3) Check the drone's GPS and telemetry logs and the geofence settings before it flies again. 4) Do not launch another patrol until the drone has been inspected and charged. 5) Still review the unknown car V1 at the driveway (frame 2) under its own MEDIUM alert.",
+      "evidence_frame_ids": [
+       2,
+       6,
+       7,
+       8
+      ],
+      "related_alert_id": 7
+     },
+     "trace": [
+      {
+       "call_id": "toolu_01E1NPdzYgUMDsAGwD8S2CFs",
+       "tool": "get_recent_events",
+       "arguments": {
+        "window_s": 3600
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"events\": [{\"time\": \"2026-12-16T02:05:00+05:30\", \"kind\": \"detection\", \"zone\": \"driveway\", \"entity_id\": \"A1\", \"frame_id\": 2, \"text\": \"Cat spotted at driveway, 02:05.\"}, {\"time\": \"2026-12-16T02:05:00+05:30\", \"kind\": \"detection\", \"zone\": \"driveway\", \"entity_id\": \"V1\", \"frame_id\": 2, \"text\": \"Car spotted at driveway, 02:05.\"}, {\"time\": \"2026-12-16T02:05:00+05:30\", \"kind\": \"alert\", \"zone\": \"driveway\", \"entity_id\": \"V1\", \"frame_id\": 2, \"text\": \"ALERT MEDIUM: Unknown vehicle (Car) at driveway, 02:05.\"}, {\"time\": \"2026-12-16T02:13:00+05:30\", \"kind\": \"alert\", \"zone\": \"garden\", \"entity_id\": null, \"frame_id\": null, \"text\": \"ALERT CRITICAL: Drone battery 19%, return to dock.\"}, {\"time\": \"2026-12-16T02:16:00+05:30\", \"kind\": \"alert\", \"zone\": \"garage\", \"entity_id\": null, \"frame_id\": null, \"text\": \"ALERT HIGH: Drone lost GPS fix, 02:16.\"}, {\"time\": \"2026-12-16T02:17:00+05:30\", \"kind\": \"detection\", \"zone\": \"unknown\", \"entity_id\": \"U1\", \"frame_id\": 6, \"text\": \"Unidentified object spotted at an unknown location, 02:17.\"}, {\"time\": \"2026-12-16T02:17:00+05:30\", \"kind\": \"alert\", \"zone\": \"unknown\", \"entity_id\": null, \"frame_id\": 6, \"text\": \"ALERT HIGH: No drone telemetry for 60 s, 02:17.\"}, {\"time\": \"2026-12-16T02:17:00+05:30\", \"kind\": \"alert\", \"zone\": \"back_door\", \"entity_id\": \"U1\", \"frame_id\": null, \"text\": \"ALERT MEDIUM: Unidentified moving object near back door at 02:17 (night), degraded image, drone telemetry degraded.\"}, {\"time\": \"2026-12-16T02:18:30+05:30\", \"kind\": \"alert_resolved\", \"zone\": \"unknown\", \"entity_id\": null, \"frame_id\": null, \"text\": \"RESOLVED: No drone telemetry for 60 s, 02:17. (telemetry resumed)\"}, {\"time\": \"2026-12-16T02:18:30+05:30\", \"kind\": \"alert_resolved\", \"zone\": \"garage\", \"entity_id\": null, \"frame_id\": null, \"text\": \"RESOLVED: Drone lost GPS fix, 02:16. (reading recovered)\"}, {\"time\": \"2026-12-16T02:18:30+05:30\", \"kind\": \"alert\", \"zone\": \"back_door\", \"entity_id\": null, \"frame_id\": null, \"text\": \"ALERT HIGH: Drone altitude 4 m is outside the safe band, 02:18.\"}, {\"time\": \"2026-12-16T02:20:00+05:30\", \"kind\": \"alert_resolved\", \"zone\": \"back_door\", \"entity_id\": null, \"frame_id\": null, \"text\": \"RESOLVED: Drone altitude 4 m is outside the safe band, 02:18. (reading recovered)\"}, {\"time\": \"2026-12-16T02:20:00+05:30\", \"kind\": \"alert\", \"zone\": \"outside_property\", \"entity_id\": null, \"frame_id\": null, \"text\": \"ALERT HIGH: Drone outside the property geofence, 02:20.\"}]}}"
+      },
+      {
+       "call_id": "toolu_01EN2SHfPGxHt7JY9seQP1Ar",
+       "tool": "get_entity_history",
+       "arguments": {
+        "entity_id": "dock-01"
+       },
+       "ok": false,
+       "cached": false,
+       "result": "{\"ok\": false, \"error\": \"no entity dock-01\"}"
+      },
+      {
+       "call_id": "toolu_018JbgYHjuFUkzd78R7yj69z",
+       "tool": "query_frames",
+       "arguments": {
+        "start": "2026-12-16T01:50:00+05:30",
+        "end": "2026-12-16T02:40:00+05:30"
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"frames\": [{\"frame_id\": 1, \"time\": \"2026-12-16T02:00:00+05:30\", \"zone\": \"driveway\", \"description\": \"driveway clear\", \"objects\": []}, {\"frame_id\": 2, \"time\": \"2026-12-16T02:05:00+05:30\", \"zone\": \"driveway\", \"description\": \"cat on car in the driveway\", \"objects\": [{\"label\": \"Cat\", \"type\": \"animal.cat\", \"entity_id\": \"A1\"}, {\"label\": \"Car\", \"type\": \"vehicle.car\", \"entity_id\": \"V1\"}]}, {\"frame_id\": 3, \"time\": \"2026-12-16T02:10:00+05:30\", \"zone\": \"garden\", \"description\": \"garden quiet\", \"objects\": []}, {\"frame_id\": 4, \"time\": \"2026-12-16T02:13:00+05:30\", \"zone\": \"garden\", \"description\": \"garden quiet, light rain\", \"objects\": []}, {\"frame_id\": 5, \"time\": \"2026-12-16T02:16:00+05:30\", \"zone\": \"garage\", \"description\": \"garage door closed\", \"objects\": []}, {\"frame_id\": 6, \"time\": \"2026-12-16T02:17:00+05:30\", \"zone\": \"unknown\", \"description\": \"image noisy, something moving near the back door\", \"objects\": [{\"label\": \"Unidentified object\", \"type\": \"unknown\", \"entity_id\": \"U1\"}]}, {\"frame_id\": 7, \"time\": \"2026-12-16T02:17:30+05:30\", \"zone\": \"unknown\", \"description\": \"back door clear\", \"objects\": []}, {\"frame_id\": 8, \"time\": \"2026-12-16T02:18:30+05:30\", \"zone\": \"back_door\", \"description\": \"back door clear\", \"objects\": []}], \"count\": 8, \"limit\": 20}}"
+      }
+     ],
+     "usage": [
+      {
+       "model": "anthropic/claude-sonnet-5.5",
+       "provider": "Anthropic",
+       "input_tokens": 3719,
+       "output_tokens": 202,
+       "cached_tokens": 0,
+       "cost_usd": 0.009458,
+       "latency_ms": 2665,
+       "finish_reason": "tool_calls"
+      },
+      {
+       "model": "anthropic/claude-sonnet-5.5",
+       "provider": "Anthropic",
+       "input_tokens": 5823,
+       "output_tokens": 671,
+       "cached_tokens": 0,
+       "cost_usd": 0.018356,
+       "latency_ms": 6868,
+       "finish_reason": "stop"
+      }
+     ],
+     "error": null
+    }
+   ]
+  }
+ },
+ "extractions": {},
+ "summaries": {
+  "2026-12-15T20:30:00.000000Z": {
+   "status": "ok",
+   "text": "Between 02:00 and 02:15 IST at Demo Residence, a cat and a car were spotted at the driveway at 02:05. A MEDIUM alert was opened for an unknown vehicle (car) at the driveway at the same time. A CRITICAL alert was also raised at 02:13 because the drone battery was at 19%, and the drone was told to return to its dock.",
+   "model": "anthropic/claude-haiku-5.5",
+   "error": null
+  },
+  "2026-12-15T20:45:00.000000Z": {
+   "status": "ok",
+   "text": "Between 02:16 and 02:20 at Demo Residence, the drone lost its GPS fix and telemetry, and a high alert was raised for each. At 02:17 an unidentified moving object was seen near the back door at night, with a medium alert for degraded image quality. The drone's altitude alert at 02:18 was resolved by 02:20, but at 02:20 a new high alert opened because the drone was outside the property geofence, and a car was also spotted outside the property at that time.",
+   "model": "anthropic/claude-haiku-5.5",
+   "error": null
+  }
+ },
+ "video": {
+  "status": "ok",
+  "text": "A critical 19% drone battery alert at 02:13 ordered the drone back to its dock, but it later lost GPS and telemetry, was outside the property geofence at 02:20, and unidentified objects and vehicles were seen.",
+  "model": "anthropic/claude-haiku-5.5",
+  "error": null
+ }
+}

@@ -19,7 +19,15 @@ REQUIREMENTS: dict[str, frozenset[Capability]] = {
     "qa": frozenset({"tools"}),
     "vision": frozenset({"image"}),
 }
-MAX_OUTPUT_TOKENS = {"extraction": 800, "decision": 1500, "summary": 400, "qa": 1200, "vision": 300}
+# Generous: current models think by default and thinking counts toward the cap (a 400-token
+# summary cap cut off two of three live summaries); output is billed only as used.
+MAX_OUTPUT_TOKENS = {
+    "extraction": 2000,
+    "decision": 4000,
+    "summary": 2000,
+    "qa": 3000,
+    "vision": 1000,
+}
 TEMPERATURE = {"extraction": 0.0, "decision": 0.2, "summary": 0.3, "qa": 0.3, "vision": 0.0}
 
 

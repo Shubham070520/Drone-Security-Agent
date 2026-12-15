@@ -167,23 +167,27 @@ def test_context_events_summaries_and_rules(ctx) -> None:
 
 def test_raise_alert_opens_or_updates_but_obeys_the_guardrail(ctx) -> None:
     ex = ToolExecutor(ctx, "decision")
+    new_alert = {
+        "severity": "MEDIUM",
+        "message": "Same person seen at perimeter and gate.",
+        "rationale": "P1 at north fence 23:50 then gate 00:00.",
+        "recommendation": "Keep the drone on the gate.",
+        "zone": "gate",
+        "entity_id": "P1",
+    }
+    # EC-INJ-02: a new alert must cite frames that exist in this run (999 doesn't).
+    no_evidence = result(
+        ex.execute(call("raise_alert", {**new_alert, "evidence_frame_ids": [999]}))
+    )
+    assert not no_evidence["ok"] and "evidence" in no_evidence["error"]
     opened = result(
-        ex.execute(
-            call(
-                "raise_alert",
-                {
-                    "severity": "MEDIUM",
-                    "message": "Same person seen at perimeter and gate.",
-                    "rationale": "P1 at north fence 23:50 then gate 00:00.",
-                    "recommendation": "Keep the drone on the gate.",
-                    "zone": "gate",
-                    "entity_id": "P1",
-                },
-            )
-        )
+        ex.execute(call("raise_alert", {**new_alert, "evidence_frame_ids": [1, 999, 1]}, 2))
     )["result"]
     agent_alert = ctx.alerts.alerts[opened["alert_id"]]
     assert agent_alert.rule_id == AGENT_RULE_ID and not agent_alert.hard
+    assert agent_alert.evidence_frame_ids == [1]  # unknown IDs dropped, duplicates merged
+    second = result(ex.execute(call("raise_alert", {**new_alert, "evidence_frame_ids": [2]}, 3)))
+    assert not second["ok"] and "already opened" in second["error"]  # one per investigation
 
     [loiter] = [a for a in ctx.alerts.alerts.values() if a.rule_id == "R-LOITER-NIGHT"]
     updated = result(

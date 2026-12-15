@@ -9,6 +9,7 @@ keeps its deterministic result.
 import json
 import re
 from dataclasses import dataclass, field
+from typing import Any
 
 from pydantic import BaseModel, ValidationError
 
@@ -31,6 +32,28 @@ class Validated[T: BaseModel]:
 
 def schema_for(model_cls: type[BaseModel], name: str | None = None) -> ResponseSchema:
     return ResponseSchema(name=name or model_cls.__name__, schema=model_cls.model_json_schema())
+
+
+def strict_schema_for(model_cls: type[BaseModel], name: str | None = None) -> ResponseSchema:
+    """A schema strict structured outputs accept: `$ref`s inlined, every property required,
+    no extra properties, no defaults or titles. Pydantic still validates the answer."""
+    raw = model_cls.model_json_schema()
+    defs = raw.pop("$defs", {})
+
+    def fix(node: Any) -> Any:
+        if isinstance(node, list):
+            return [fix(n) for n in node]
+        if not isinstance(node, dict):
+            return node
+        if "$ref" in node:
+            return fix(defs[node["$ref"].rsplit("/", 1)[-1]])
+        out = {k: fix(v) for k, v in node.items() if k not in ("default", "title")}
+        if out.get("type") == "object" and "properties" in out:
+            out["required"] = list(out["properties"])
+            out["additionalProperties"] = False
+        return out
+
+    return ResponseSchema(name=name or model_cls.__name__, schema=fix(raw))
 
 
 def parse_output[T: BaseModel](

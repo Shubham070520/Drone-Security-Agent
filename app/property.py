@@ -119,6 +119,20 @@ class PropertyConfig(BaseModel):
     thresholds: Thresholds = Thresholds()
     allow_list: tuple[AllowListEntry, ...] = ()
     schedules: tuple[dict, ...] = ()
+    # Object types routinely seen here. Anything else, seen for the first time in a run, is a
+    # novelty trigger for the decision agent (architecture §4.5). A category ("vehicle") covers
+    # all its types ("vehicle.van").
+    known_types: tuple[str, ...] = (
+        "person",
+        "vehicle",
+        "animal.dog",
+        "animal.cat",
+        "hazard",
+        "object.package",
+    )
+
+    def is_known_type(self, type_: str) -> bool:
+        return any(type_ == k or type_.startswith(k + ".") for k in self.known_types)
 
     @field_validator("timezone")
     @classmethod

@@ -20,7 +20,7 @@ from app.memory.tracker import Entity, EntityTracker, Observation
 from app.models import Decision, Detection, Severity
 from app.perception.parser_rules import Lexicon
 from app.property import PropertyConfig
-from app.reasoning.alerts import AlertManager, load_alerts
+from app.reasoning.alerts import AlertChange, AlertManager, load_alerts
 from app.reasoning.rules import RuleEngine
 from app.storage.index import FrameQuery, QueryError, query_frames
 from app.timeutil import from_db, to_db
@@ -39,6 +39,10 @@ class ToolContext:
     dwell: DwellTracker | None = None
     tracker: EntityTracker | None = None
     alerts: AlertManager | None = None
+    # Phase 4: alert changes made by `raise_alert` are reported here (to log and publish them),
+    # and one investigation may open at most this many new alerts (EC-INJ-02).
+    on_change: Callable[[AlertChange], None] | None = None
+    new_alerts_left: int = 1
 
     def local(self, t: datetime) -> str:
         return t.astimezone(self.prop.tz).isoformat(timespec="seconds")
@@ -244,7 +248,10 @@ def get_property_context(ctx: ToolContext, a: NoArgs) -> dict[str, Any]:
 def get_summaries(ctx: ToolContext, a: SummariesArgs) -> dict[str, Any]:
     start = ctx.parse_time(a.start)
     end = min(ctx.parse_time(a.end) or ctx.now, ctx.now)
-    sql = "SELECT start_t, end_t, text FROM summaries WHERE run_id = ? AND end_t <= ?"
+    sql = (
+        "SELECT start_t, end_t, text FROM summaries WHERE run_id = ? AND end_t <= ? "
+        "AND kind = 'window' AND status = 'ok'"
+    )
     params: list[Any] = [ctx.run_id, to_db(end)]
     if start:
         sql += " AND start_t >= ?"
@@ -298,21 +305,46 @@ def evaluate_rules(ctx: ToolContext, a: EntityArgs) -> dict[str, Any]:
     }
 
 
+def existing_frame_ids(ctx: ToolContext, frame_ids: list[int]) -> list[int]:
+    """Frame IDs that exist in this run and aren't in the future (EC-AGENT-12)."""
+    if not frame_ids:
+        return []
+    marks = ",".join("?" * len(frame_ids))
+    rows = ctx.conn.execute(
+        f"SELECT frame_id FROM frames WHERE run_id = ? AND t <= ? AND frame_id IN ({marks})",
+        (ctx.run_id, to_db(ctx.now), *frame_ids),
+    ).fetchall()
+    found = {r["frame_id"] for r in rows}
+    return [f for f in dict.fromkeys(frame_ids) if f in found]
+
+
 def raise_alert(ctx: ToolContext, a: RaiseAlertArgs) -> dict[str, Any]:
     if ctx.alerts is None:
         raise ToolError("alerts are not writable here")
+    evidence = existing_frame_ids(ctx, a.evidence_frame_ids)
     if a.related_alert_id is not None:
+        if a.related_alert_id not in ctx.alerts.alerts:
+            raise ToolError(f"no alert {a.related_alert_id} in this run")  # EC-AGENT-13
         decision = Decision(
             action="update_existing",
             severity=a.severity,
             message=a.message,
             rationale=a.rationale,
             recommendation=a.recommendation,
-            evidence_frame_ids=a.evidence_frame_ids,
+            evidence_frame_ids=evidence,
             related_alert_id=a.related_alert_id,
         )
         result = ctx.alerts.apply_decision(a.related_alert_id, decision)
+        if ctx.on_change is not None and result.alert is not None:
+            ctx.on_change(AlertChange("decision", result.alert, result.note))
         return {"outcome": result.outcome, "alert_id": a.related_alert_id, "note": result.note}
+    # A new alert must point at real frames, and an investigation may open only one, so text in
+    # a frame can't make the agent flood the operator with invented alerts (EC-INJ-02).
+    if not evidence:
+        raise ToolError("a new alert needs evidence_frame_ids of frames that exist in this run")
+    if ctx.new_alerts_left <= 0:
+        raise ToolError("this investigation has already opened an alert")
+    ctx.new_alerts_left -= 1
     change = ctx.alerts.open_agent_alert(
         t=ctx.now,
         severity=a.severity,
@@ -320,9 +352,11 @@ def raise_alert(ctx: ToolContext, a: RaiseAlertArgs) -> dict[str, Any]:
         rationale=a.rationale,
         recommendation=a.recommendation,
         zone=a.zone,
-        entity_id=a.entity_id,
-        evidence_frame_ids=a.evidence_frame_ids,
+        entity_id=a.entity_id if a.entity_id and ctx.entity(a.entity_id) else None,
+        evidence_frame_ids=evidence,
     )
+    if ctx.on_change is not None:
+        ctx.on_change(change)
     return {"outcome": "opened", "alert_id": change.alert.alert_id}
 
 

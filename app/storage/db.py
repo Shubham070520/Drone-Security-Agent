@@ -15,6 +15,7 @@ MIGRATIONS: list[tuple[int, str]] = [
     (1, "schema.sql"),
     (2, "migration_002_memory.sql"),
     (3, "migration_003_alert_drone.sql"),
+    (4, "migration_004_agents.sql"),
 ]
 
 

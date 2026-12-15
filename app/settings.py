@@ -43,6 +43,12 @@ class Settings(BaseSettings):
     llm_data_collection: Literal["allow", "deny"] = "deny"
     max_tool_rounds: int = Field(default=4, ge=1, le=10)
 
+    # Agents (Phase 4). Times are event time.
+    summary_window_s: int = Field(default=900, ge=60)  # rolling summary every 15 min
+    decision_triggers_per_min: int = Field(default=6, ge=1)  # EC-ALERT-08
+    novelty_triggers_per_window: int = Field(default=3, ge=0)  # EC-AGENT-15
+    agent_concurrency: int = Field(default=2, ge=1, le=8)
+
     # Public-demo limits (architecture §11)
     live_runs_per_client_per_day: int = Field(default=5, ge=0)
     ask_per_client_per_day: int = Field(default=20, ge=0)

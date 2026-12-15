@@ -51,3 +51,7 @@ allow_list:
 
 schedules:
   - {who: Gardener, days: [Tue, Fri], start: "10:00", end: "12:00", zones: [garden]}
+
+# Routinely seen object types. Anything else (a ladder, a snake, "something moving") seen for the
+# first time in a run triggers the decision agent as a novelty (architecture §4.5).
+known_types: [person, vehicle, animal.dog, animal.cat, hazard, object.package]

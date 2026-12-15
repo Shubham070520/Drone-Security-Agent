@@ -284,6 +284,12 @@ The model only *asks* for tool calls. Our `tool_executor` checks each requested 
 - **One model per investigation.** The model chosen at the start of an investigation is pinned for all of its tool rounds, and its tool-call history is kept intact. No mid-conversation model switch (§7.4).
 - **Invalid output is not trusted.** If the final JSON fails Pydantic validation, the agent retries once with the validation error; if it fails again, the template alert stands and the decision is logged as `invalid_output`.
 
+**As built (Phase 4):**
+- `app/reasoning/decision_agent.py` runs one investigation per trigger through a shared loop (`app/llm/agent_loop.py`). Triggers are an alert's *opening* (not its later updates) and the first sighting in a run of a type outside the property's `known_types` (novelty). A hard CRITICAL hit starts on `DECISION_ESCALATION_MODEL`; invalid output twice or the round cap start a second attempt there.
+- `app/reasoning/agent_runner.py` applies decisions through `AlertManager.apply_decision` (the guardrail), records every investigation in `decisions` (status, tool trace, usage, outcome, `parent_id` for escalations), caps triggers per minute and novelty per window, and runs either **in step** (instant replays, tests, recordings: deterministic) or **in the background** (paced live replays: the replay never waits).
+- The decision request sends tools *and* a strict JSON schema (`strict_schema_for`); Claude 5.5 accepts both through OpenRouter (checked live).
+- `raise_alert` may open at most one new alert per investigation, and only with evidence frames that exist in the run.
+
 ### 4.6 Alert manager
 
 - **De-duplication:** same `rule_id + entity_id + zone` within `cooldown_s` updates the open alert (new evidence, bumped `last_seen`) instead of creating a new one. "Same loiterer across many frames → one alert."
@@ -332,6 +338,8 @@ Indexes on `frames(t)`, `detections(type, t)`, `detections(zone, t)`, `detection
 - Answers follow-up questions ("What objects were in the video?", "When did the F150 leave?", "Was anything unusual after 22:00?") using the **same tools** as the decision agent, read-only.
 - Every answer cites frame IDs / timestamps; the dashboard turns them into links to the frame in the index view.
 - The one-sentence video summary [OPT] is produced from the stored rolling summaries, not from raw frames.
+
+**As built (Phase 4):** `app/reasoning/qa_agent.py` returns `{answer, frame_ids}` JSON (validated, unknown IDs stripped) plus citations with time, zone and text; each question is a `decisions` row (`workload = qa`). Summaries live in `app/memory/summaries.py`: windows aligned to the clock, consecutive empty windows stored as one "No activity." row with no LLM call, a faithfulness flag when a summary names an object category the window never detected, and a `video` row marked partial for a stopped run.
 
 ### 4.9 API and dashboard
 
@@ -587,6 +595,7 @@ One `property.yaml` per site: zones (polygons + display names), allow-list (vehi
 - The deployed link is public, so **LLM calls must be bounded**: pre-computed runs for each bundled scenario are stored and replayed by default; "live" runs are rate-limited per client and capped per day; Q&A has a per-session question limit.
 - `OPENROUTER_API_KEY` lives only in Railway's environment variables and is read only by the backend. It is never sent to React, never in a `VITE_*`/frontend env var, never in the frontend bundle or API responses, and never logged.
 - A dedicated OpenRouter key with its own credit limit is used for the demo, so a runaway loop or abuse has a hard spending ceiling.
+- **As built (Phase 4):** recordings live in `scenarios/precomputed/<scenario>.json`, made by `scripts/record_precomputed.py` (all five scenarios: 74 calls, about $0.64). They are matched to triggers by stable keys (rule, entity, zone, drone, event time), not alert IDs, and stamped with prompt versions; a stale recording is refused. Replay writes the recorded decisions, traces and summaries with `source = precomputed` and makes no LLM call.
 - Frame text is treated as untrusted data (§4.5 guardrails).
 - No real personal data; scenarios are synthetic, and any real video used is a public/licensed clip.
 

@@ -133,7 +133,7 @@ class OpenRouterProvider:
             "messages": req.messages,
             # `max_tokens`, not `max_completion_tokens`: with require_parameters, OpenRouter only
             # routes to providers that list every sent parameter, and for Claude 5.5 only Azure
-            # lists `max_completion_tokens` while all of them list `max_tokens` (live test, A12).
+            # lists `max_completion_tokens` while all of them list `max_tokens` (live test, A11).
             "max_tokens": req.max_output_tokens,
         }
         if req.temperature is not None:
@@ -229,7 +229,7 @@ def _total_cost(usage: dict[str, Any]) -> float | None:
     """USD actually spent on the call.
 
     With BYOK (`is_byok: true`) `usage.cost` is only OpenRouter's fee (often 0); the provider
-    bills `cost_details.upstream_inference_cost` to the user's own key (live finding, A12).
+    bills `cost_details.upstream_inference_cost` to the user's own key (live finding, A11).
     """
     cost = usage.get("cost")
     upstream = (usage.get("cost_details") or {}).get("upstream_inference_cost")

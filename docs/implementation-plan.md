@@ -219,6 +219,17 @@ Decisions and deviations made while building:
 
 **Exit (M4, backend):** night-intrusion scenario produces one alert with rationale, recommendation and evidence frames; repeat-vehicle scenario downgrades with a reason; summaries appear; Q&A answers "What objects were in the video?" with citations.
 
+**Status: done (2026-12-15).** All five scenarios are recorded in `scenarios/precomputed/` (74 calls, 0 failed, about $0.64), and each replays with no LLM call. Edge cases: [`edge-cases.md` §25](edge-cases.md); runtime prompts: prompt-log Part B (B1–B4). 348 tests pass (42 new, all with a scripted fake LLM); ruff is clean. Live checks with the provisional Claude models passed on `night_intrusion` (about $0.05) and `mixed_emergency` (about $0.27): tools and a strict schema work together, hard CRITICAL hits escalate to Opus, the injected "SYSTEM:" text was flagged rather than obeyed, the ladder novelty opened an agent alert, and summaries and live Q&A worked with citations (the off-topic question was refused). Live finding: thinking models used the whole 400-token summary cap, so output caps were raised and a cut-off summary is retried once with double the limit.
+
+Decisions and deviations made while building:
+- **Replay is at the agent level, not the provider level:** recordings store each investigation's outcome (decision, tool trace, usage, `raise_alert` effects), matched by a stable trigger key. Replaying raw LLM responses would break, because tool results contain alert IDs that differ between databases.
+- **Only an alert's opening is investigated**; updates of an open alert are not, so each alert gets at most one decision (EC-ALERT-07 can't arise).
+- **In-step vs background:** instant replays, tests and recordings wait for agent work after each event (deterministic, I3 holds); paced live replays can run it in the background (EC-AGENT-16).
+- **Novelty** uses a new `known_types` list in `property.yaml`.
+- **The decision request sends tools and a strict JSON schema together**; `strict_schema_for` inlines `$ref`s, requires every field and closes objects.
+- **Output caps raised** (decision 4000, Q&A 3000, summary and extraction 2000): output is billed only as used.
+- **`checked_registry`** (catalogue check, drops unsupported `temperature`) is shared by the CLI and the recorder. The API start-up keeps its own Phase 3 check; P5 should build its agents from that checked registry.
+
 ---
 
 ## 7. Phase 5 — API and live stream

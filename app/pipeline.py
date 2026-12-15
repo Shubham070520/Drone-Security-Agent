@@ -5,15 +5,18 @@ Per frame:  zone -> detections -> entity tracker -> dwell timers -> log lines ->
 Per telemetry sample: drone-safety rules, latched alerts resolve when readings recover, and a
 telemetry-gap alert resolves when telemetry resumes.
 
-Everything here is deterministic. Phase 4 plugs the decision agent into `decision_hook`.
+Everything here is deterministic. Phase 4 adds the agents through an optional `AgentRunner`
+(`agents=`): it is told about opened alerts, novel object types and event time, and supplies the
+LLM extractor fallback. Template alerts are stored and published before any agent runs, so no
+LLM outcome can delay or hide them (§4.5).
 """
 
 import bisect
 import sqlite3
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from app.ingest.bus import EventBus
 from app.ingest.clock import ReplayController, ReplayStatus
@@ -21,8 +24,8 @@ from app.ingest.scenario_loader import Scenario
 from app.memory import state
 from app.memory.dwell import DwellTimer, DwellTracker
 from app.memory.tracker import EntityTracker
-from app.models import Alert, RuleHit, TelemetryEvent
-from app.perception.parser_rules import DetectionParser, Lexicon
+from app.models import Alert, AlertStatus, RuleHit, TelemetryEvent
+from app.perception.parser_rules import DetectionParser, Lexicon, ParseResult
 from app.perception.sync import SyncedFrame, Synchroniser, SyncOutput
 from app.perception.zones import ZoneResolver
 from app.property import PropertyConfig
@@ -31,6 +34,9 @@ from app.reasoning.rules import DEFAULT_MIN_CONFIDENCE, Rule, RuleEngine, load_r
 from app.storage import db
 from app.storage.events import alert_line, detection_line, insert_event, resolved_line
 from app.timeutil import from_db, to_db
+
+if TYPE_CHECKING:
+    from app.reasoning.agent_runner import AgentRunner
 
 COMMIT_EVERY = 200
 
@@ -61,6 +67,7 @@ class Pipeline:
         *,
         bus: EventBus | None = None,
         decision_hook: DecisionHook | None = None,
+        agents: "AgentRunner | None" = None,
         resume: bool = False,
     ) -> None:
         self.conn = conn
@@ -68,6 +75,8 @@ class Pipeline:
         self.prop = prop
         self.bus = bus
         self.decision_hook = decision_hook
+        self.agents = agents
+        self.result: RunResult | None = None  # the run being filled (agent changes log into it)
         self.zones = ZoneResolver(prop.zones)
         self.parser = DetectionParser(lexicon, zone_aliases=prop.zone_aliases())
         self.engine = RuleEngine(rules, prop)
@@ -95,20 +104,41 @@ class Pipeline:
             )
             self._first_t = {r["drone_id"]: from_db(r["t"]) for r in firsts.fetchall()}
         self._since_commit = 0
+        if agents is not None:
+            agents.attach(self)
 
     # -- entry point -----------------------------------------------------------
 
-    def handle(self, result: RunResult, item: SyncOutput) -> None:
+    async def handle_async(self, result: RunResult, item: SyncOutput) -> None:
+        """`handle`, plus the agents: the LLM extractor fallback when the lexicon parser finds
+        nothing (EC-PARSE-12), and, in step mode, waiting for the agent work it queued."""
+        parsed = None
+        if self.agents is not None and isinstance(item, SyncedFrame):
+            parsed = self.parser.parse(item.frame.description)
+            if not parsed.detections:
+                found = await self.agents.extract(item.frame)
+                if found:
+                    parsed = replace(parsed, detections=tuple(found))
+        self.handle(result, item, parsed)
+        if self.agents is not None:
+            await self.agents.settle()
+
+    def handle(
+        self, result: RunResult, item: SyncOutput, parsed: ParseResult | None = None
+    ) -> None:
+        self.result = result
         event = item if isinstance(item, TelemetryEvent) else item.frame
         first = self._first_t.get(event.drone_id)
         if first is None or event.t < first:
             self._first_t[event.drone_id] = event.t
+        if self.agents is not None:
+            self.agents.on_event_time(event.t)  # closes summary windows before this event
         # Alerts with no new evidence for longer than their cooldown close themselves.
         self._apply_changes(result, [(c, None) for c in self.alerts.expire(event.t)])
         if isinstance(item, TelemetryEvent):
             self._handle_telemetry(result, item)
         else:
-            self._handle_frame(result, item)
+            self._handle_frame(result, item, parsed)
         self._since_commit += 1
         if self._since_commit >= COMMIT_EVERY:
             self.conn.commit()
@@ -116,10 +146,13 @@ class Pipeline:
 
     # -- frames ------------------------------------------------------------------
 
-    def _handle_frame(self, result: RunResult, synced: SyncedFrame) -> None:
+    def _handle_frame(
+        self, result: RunResult, synced: SyncedFrame, parsed: ParseResult | None = None
+    ) -> None:
         frame, t = synced.frame, synced.frame.t
         zone = self.zones.resolve(synced.telemetry)
-        parsed = self.parser.parse(frame.description)
+        if parsed is None:
+            parsed = self.parser.parse(frame.description)
         frame_pk = db.insert_frame(
             self.conn,
             self.run_id,
@@ -204,6 +237,8 @@ class Pipeline:
         for hit in sorted(hits, key=lambda h: (-h.severity.rank, h.rule_id)):
             changes.append((self.alerts.handle_hit(hit), hit))
         self._apply_changes(result, changes, frame_id=frame.frame_id)
+        if self.agents is not None:
+            self.agents.on_observations(observations, zone, t)  # novelty triggers
 
         state.save_entities(self.conn, self.run_id, [o.entity for o in observations])
         open_timers = [self.dwell.timers[(o.entity.entity_id, zone)] for o in confident]
@@ -276,6 +311,29 @@ class Pipeline:
             self._publish("alert", {"change": change.kind, **alert.model_dump(mode="json")})
             if hit is not None and change.kind in ("opened", "updated") and self.decision_hook:
                 self.decision_hook(change, hit, self)
+            if hit is not None and change.kind == "opened" and self.agents is not None:
+                self.agents.on_alert_opened(alert, hit)
+
+    def agent_change(self, change: AlertChange) -> None:
+        """An agent opened an alert or changed one: log and publish it like any other change."""
+        result = self.result or RunResult(self.run_id, "running")
+        alert = change.alert
+        if change.kind == "opened":
+            self._apply_changes(result, [(change, None)])
+            return
+        if alert.status == AlertStatus.RESOLVED and change.note == "suppressed":
+            self._log(
+                result,
+                alert.resolved_t or alert.last_t,
+                "alert_resolved",
+                resolved_line(alert.message, alert.note),
+                zone=alert.zone,
+                entity_id=alert.entity_id,
+            )
+        self._publish("alert", {"change": change.kind, **alert.model_dump(mode="json")})
+
+    def publish(self, topic: str, payload: Any) -> None:
+        self._publish(topic, payload)
 
     # -- helpers -----------------------------------------------------------------
 
@@ -318,30 +376,41 @@ async def run_scenario(
     controller: ReplayController | None = None,
     bus: EventBus | None = None,
     decision_hook: DecisionHook | None = None,
+    agents: "AgentRunner | None" = None,
     mode: str = "live",
 ) -> RunResult:
-    """Replay a scenario through the pipeline and return what was stored."""
+    """Replay a scenario through the pipeline and return what was stored.
+
+    With `agents`, the run ends by waiting for pending agent work and writing the last window
+    summary and the video summary (labelled partial if the replay was stopped, EC-SUM-04)."""
     controller = controller or ReplayController(speed=None)
     rules = load_rules(prop, lexicon) if rules is None else rules
     run_id = db.create_run(conn, scenario.id, scenario.title, mode, controller.speed)
-    pipeline = Pipeline(conn, run_id, prop, lexicon, rules, bus=bus, decision_hook=decision_hook)
+    pipeline = Pipeline(
+        conn, run_id, prop, lexicon, rules, bus=bus, decision_hook=decision_hook, agents=agents
+    )
     result = RunResult(run_id=run_id, status="running", rejected=len(scenario.rejected))
+    pipeline.result = result
     for rec in scenario.rejected:
         db.insert_rejected(conn, run_id, rec.index, rec.reason, rec.raw)
 
     sync = Synchroniser(prop.thresholds.sync_tolerance_s, prop.thresholds.reorder_buffer_s)
 
-    def emit(event: Any) -> None:
+    async def emit(event: Any) -> None:
         for item in sync.push(event):
-            pipeline.handle(result, item)
+            await pipeline.handle_async(result, item)
 
     try:
         status = await controller.replay(scenario.events, emit)
         for item in sync.flush():
-            pipeline.handle(result, item)
+            await pipeline.handle_async(result, item)
         result.status = status.value if status is ReplayStatus.STOPPED else "completed"
+        if agents is not None:
+            await agents.finish(result.status)
     except Exception:
         result.status = "failed"
+        if agents is not None:
+            agents.cancel()
         raise
     finally:
         db.finish_run(conn, run_id, result.status)

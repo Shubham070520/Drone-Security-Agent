@@ -395,6 +395,7 @@ Rows marked **(decision)** pick a behaviour the assignment and architecture leav
 | EC-LLM-01/02, EC-DEP-06 | Missing key or credits → app runs in deterministic-only mode with a banner | Fail to start |
 | EC-LLM-09 | Abort an investigation if OpenRouter answers with a different model than pinned | Accept any answering model |
 | EC-PARSE-14 | Drop LLM-extracted objects with no supporting word in the text | Keep them with low confidence |
+| Novelty (P4) | First sighting of a type outside the property's `known_types` triggers the agent | Investigate every new entity, or never investigate without a rule |
 | EC-API-08 | Live run in progress continues deterministic-only when the daily LLM cap is hit | Stop the run |
 | EC-ZONE-02 / 04 / 06 | Zone priority for overlaps; geofence beats `zone_hint`; telemetry beats text mention | Text or hint wins |
 
@@ -416,3 +417,19 @@ Rows marked **(decision)** pick a behaviour the assignment and architecture leav
 | P9 | EC-VID, EC-INJ-05 |
 
 If the cut list in the implementation plan (§13) drops a feature, its edge cases are dropped with it; edge cases for P1–P2, the guardrail (EC-GUARD, EC-INJ) and I1–I6 are never dropped.
+
+---
+
+## 25. As built in Phase 4 (2026-12-15)
+
+Covered with tests in `tests/agents/` (scripted fake LLM): EC-PARSE-12–14, EC-ALERT-05/06/08, EC-GUARD-01–06, EC-INJ-01–04, EC-AGENT-01/02/04/05/10/12/15/16, EC-ROUTE-03/05/06, EC-LLM-09, EC-SUM-01–04, EC-QA-02 (live), EC-QA-04, EC-QA-05 (agent level), EC-PRE-01/02, I1 and I6 under total LLM failure. EC-QA-01/03 are prompt behaviour, checked live and measured in P8.
+
+Changes and decisions made while building:
+- **EC-ALERT-07 can't happen:** only an alert's *opening* is investigated (later updates of the same alert are not), so each alert gets at most one decision. An escalation is a second attempt inside the same investigation, applied once.
+- **EC-AGENT-16 is a mode:** paced live replays can run the agent in the background (decisions applied when they arrive). Instant replays, tests and pre-computed recordings run it **in step** (each event's agent work finishes before the next event), which keeps them deterministic and keeps tools from seeing the future.
+- **EC-INJ-02, tightened:** `raise_alert` may open a new alert only if it cites frames that exist in the run, and at most one per investigation.
+- **EC-AGENT-14 for summaries:** a cut-off summary is retried once with twice the token limit. Live finding: thinking models used the whole 400-token cap, so output caps were also raised.
+- **EC-PARSE-12, narrowed (decision):** descriptions that only report an empty scene ("driveway clear", "garden quiet", "nobody visible") are not sent to the extractor; repeated identical text is extracted once per run.
+- **EC-PARSE-14:** an extracted object must quote words that occur in the description (`evidence`); its confidence is capped at 0.8 so it never outranks a lexicon match.
+- **Novelty (decision):** a type outside the property's `known_types` (in `property.yaml`), seen for the first time in a run, triggers an investigation; the agent decides whether it deserves an alert.
+- **EC-SUM-01:** consecutive empty windows are stored as one "No activity." row.

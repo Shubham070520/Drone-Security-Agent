@@ -233,12 +233,14 @@ class AlertManager:
             return DecisionResult("applied", alert, "suppressed")
 
         # raise / update_existing: add analysis; a hard alert's severity can only go up.
+        # Callers pass only evidence frames that exist in the run (EC-AGENT-12).
         if alert.hard:
             alert.severity = Severity.highest(alert.severity, decision.severity)
         else:
             alert.severity = decision.severity
         alert.rationale = decision.rationale
         alert.recommendation = decision.recommendation
+        alert.evidence_frame_ids = _merge(alert.evidence_frame_ids, decision.evidence_frame_ids)
         self._save(alert)
         return DecisionResult("applied", alert, "analysis added")
 

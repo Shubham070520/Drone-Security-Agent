@@ -4,15 +4,17 @@ FlytBase assignment: an agent that processes drone telemetry and video frames, l
 
 Design docs: [problem statement](docs/problemstatement.md) · [architecture](docs/architecture.md) · [implementation plan](docs/implementation-plan.md) · [edge cases](docs/edge-cases.md) · [prompt log](docs/prompt-log.md).
 
-**Status:** Phases 0–2 done: scenarios replay through ingestion, sync, zones and the detection parser into a queryable SQLite frame index; entity memory (visits, dwell) drives 15 security and safety rules and an alert manager with de-duplication, lifecycle and a hard-rule guardrail. Phase 3 adds the OpenRouter LLM layer (provider interface, client, model registry/router, tool executor with the seven agent tools, output validation, call logging); the agents that use it arrive in Phase 4.
+**Status:** Phases 0–2 done: scenarios replay through ingestion, sync, zones and the detection parser into a queryable SQLite frame index; entity memory (visits, dwell) drives 15 security and safety rules and an alert manager with de-duplication, lifecycle and a hard-rule guardrail. Phase 3 adds the OpenRouter LLM layer (provider interface, client, model registry/router, tool executor with the seven agent tools, output validation, call logging). Phase 4 adds the agents: a decision agent that investigates alerts with tools and adds rationale and recommendations (never able to hide a hard-rule alert), rolling and one-sentence video summaries, an LLM extractor fallback, a read-only Q&A agent with frame citations, and pre-computed recordings of every scenario for the demo.
 
-To check configured models against the live OpenRouter catalogue (no key needed): `python scripts/check_models.py`. To run the one live API test (needs a key): `pytest -m live`.
+To check configured models against the live OpenRouter catalogue (no key needed): `python scripts/check_models.py`. To run the one live API test (needs a key): `pytest -m live`. To re-record the pre-computed agent runs after a prompt change (needs a key, about $0.65): `python scripts/record_precomputed.py`.
 
 ## Try it
 
 ```bash
 python -m app.run scenarios/normal_day.yaml        # instant replay, prints the event log
 python -m app.run scenarios/night_intrusion.yaml --speed 60
+python -m app.run scenarios/mixed_emergency.yaml --agents replay   # recorded agent decisions, no LLM calls
+python -m app.run scenarios/mixed_emergency.yaml --agents live     # real models (needs OPENROUTER_API_KEY)
 ```
 
 Bundled scenarios: `normal_day`, `night_intrusion`, `repeat_vehicle`, `drone_low_battery`, `mixed_emergency`.
