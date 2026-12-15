@@ -68,4 +68,4 @@ docker build -t drone-agent .
 docker run -p 8000:8000 -v drone-data:/data --env-file .env drone-agent   # then open http://localhost:8000
 ```
 
-One image holds the API and the built dashboard; the SQLite database lives on the `/data` volume, and the server runs as a non-root user. Deploying (Render's free tier via `render.yaml`, or Railway), with smoke checks: [docs/deploy.md](docs/deploy.md).
+One image holds the API and the built dashboard; the SQLite database lives on the `/data` volume, and the server runs as a non-root user. **Live demo:** <https://drone-security-agent-production-77cd2473.up.railway.app/> (Railway, with a volume so data survives restarts). Deploying it yourself (Railway, or Render's free tier via `render.yaml`), with smoke checks: [docs/deploy.md](docs/deploy.md).

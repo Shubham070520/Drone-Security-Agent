@@ -685,7 +685,7 @@ flowchart LR
 | D3 | Model selection | **Benchmark first** | Configurable model ID per workload (§7.2); candidates benchmarked before choosing; escalation for hard investigations; model pinned per investigation. | Avoid hard-coding a vendor; choose on measured quality, cost and latency. |
 | D4 | Real video | **Decided** | Simulator stays primary. **One optional offline clip** turned into normal frame events, through the same pipeline; vision model via OpenRouter only if needed. No live streaming or full CV pipeline. | Innovation signal without risking the core. |
 | D5 | Semantic search | **Decided** | **SQLite + FTS5.** SQL for entities/events/alerts, FTS5 for text, metadata filters for time/zone/object/entity. Vector search (via OpenRouter embeddings) only if evaluation shows a retrieval problem. | Simplest thing that meets C4. |
-| D6 | Hosting | **Revised 2026-12-16** | ~~Railway + Docker + persistent volume~~ → **Render free web service + Docker** (`render.yaml`). The Railway trial had expired and Hugging Face Docker Spaces need a paid plan. No persistent disk on Render's free tier: the recorded runs re-seed at every start; visitor-created runs are lost on restart. Railway (Hobby, with a volume) remains documented in [`deploy.md`](deploy.md). | Free, Docker-native, builds from GitHub, env-var secrets. |
+| D6 | Hosting | **Decided, deployed 2026-12-16** | **Railway + Docker + persistent volume** at `/data`, built from `main`: <https://drone-security-agent-production-77cd2473.up.railway.app/>. Briefly switched to Render's free tier when the Railway trial expired, then back: Render has no persistent disk, so data and the daily LLM budget would reset on every restart. Render (`render.yaml`) stays documented in [`deploy.md`](deploy.md) as the free alternative. | Docker-native, builds from GitHub, env-var secrets, and the volume keeps data and the spend cap. |
 
 **What changed from the first draft:** Claude Messages API → OpenRouter API; Anthropic SDK → OpenRouter-compatible client behind our own interface; hard-coded Opus/Haiku → configurable model IDs; Claude-specific model choice → workload-based routing; Claude-only → provider-independent architecture (with OpenRouter as the gateway dependency). Unchanged: hard-rule guardrail, the seven application tools, event pipeline, memory, SQLite schema (plus `llm_calls`), alert lifecycle.
 
@@ -701,6 +701,7 @@ flowchart LR
 - **Secrets / config (Railway variables):** `OPENROUTER_API_KEY` (secret), `OPENROUTER_BASE_URL`, `EXTRACTION_MODEL`, `DECISION_MODEL`, `SUMMARY_MODEL`, `QA_MODEL`, optional `DECISION_ESCALATION_MODEL` / `VISION_MODEL`, `DATABASE_PATH`, rate-limit settings. None are exposed to the frontend.
 - Health check endpoint (`/healthz`) for Railway; service kept live for the review period [REQ].
 - Railway pricing, volume size limits and sleep behaviour are checked before deploying; if they don't fit, the same image runs on any Docker host with a volume.
+- **As built:** deployed 2026-12-16 from `main` (see D6). Railway rejects a `VOLUME` instruction, so the Dockerfile has none and the volume is attached in Railway; settings and the smoke-check results are in [`deploy.md`](deploy.md).
 
 ---
 

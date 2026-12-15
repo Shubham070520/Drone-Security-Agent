@@ -261,7 +261,26 @@ Evidence of how AI tools were directed while building the Drone Security Analyst
   and, from the AI's multiple-choice questions: "Hugging Face Spaces (Docker)", then "Render free web service".
 - **Output:** a multi-stage `Dockerfile` (dashboard build, then the Python runtime) with a non-root entrypoint, `.dockerignore`, `.gitattributes`, `render.yaml`, a configurable client-IP header, `docs/deploy.md`, and 5 deployment-file tests.
 - **What reading the docs changed:** Railway's config files turned out to be deprecated for new services, its volumes are mounted as root (hence the root-then-drop entrypoint), and its proxy sets `X-Real-IP` but doesn't document `X-Forwarded-For`. Hugging Face's docs showed Docker Spaces now need a paid plan, and the connected account was free, so that option was dropped before anything was created. Render's docs confirmed a free Docker web service with no persistent disk, which works only because the app re-seeds an empty database from its recordings.
-- **Not done:** a local image build (Docker Desktop's engine didn't start) and the deploy itself, which needs the account owner's Render login and key.
+- **Not done:** a local image build (Docker Desktop's engine didn't start) and the deploy itself, which needs the account owner's login and key.
+- **Kept / changed / rejected, and why:** _(fill in)_
+
+### A16. Deploy to Railway after all
+- **Date:** 2026-12-16
+- **Stage:** deployment
+- **Tool:** Claude Code (desktop app), Claude Opus 5.5; the built-in browser pane for the dashboard check
+- **What I did before prompting:** _(add notes)_
+- **Prompts (verbatim), in order:**
+  > so railway will retain the data?
+
+  > I deployed to railway
+
+  then pasted Railway's build log (Railpack found only `README.md`), then:
+  > merge development into main
+
+  then pasted the error "dockerfile invalid: docker VOLUME at Line 47 is not supported, use Railway Volumes", the start-up log, the public URL, and:
+  > update the docs for railway deployment
+- **Output:** the AI explained why Render's free tier would reset both data and the daily LLM budget, while a Railway volume keeps them. It traced the first failed build to `main` holding only the README and fast-forwarded `main` to `development`. It removed the Dockerfile's `VOLUME` line (and changed the test that required it), listed the Railway variables to paste, ran the smoke checks against the live URL (API, bundle scan for the key, an SSE replay, the dashboard in a browser), and updated these docs.
+- **Not done:** a live-model run and a question on the deployment (they spend from the key), and confirming a restart keeps data.
 - **Kept / changed / rejected, and why:** _(fill in)_
 
 ---
