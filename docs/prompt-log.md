@@ -219,6 +219,22 @@ Evidence of how AI tools were directed while building the Drone Security Analyst
 - **Found by the live checks, not by the stubs:** thinking models spent the whole 400-token summary cap, leaving two of three summaries empty. Caps were raised, and a cut-off summary is retried once with double the room (regression test added). Also: the CLI built its model registry without the catalogue check, so `temperature` would have been sent; fixed with a shared `checked_registry`.
 - **Kept / changed / rejected, and why:** _(fill in)_
 
+### A13. Implement Phase 5 (API and live stream)
+- **Date:** 2026-12-15
+- **Stage:** component
+- **Tool:** Claude Code (desktop app), Claude Opus 5.5
+- **What I did before prompting:** _(add notes)_
+- **Prompt (verbatim):**
+  > Implement phase 5 as per @docs/implementation-plan.md
+- **Output:**
+  - REST endpoints for runs (start, control, inspect), the frame index, events, alerts (with acknowledge/resolve), entities, Q&A, summaries and decision traces.
+  - An SSE stream per run with `Last-Event-ID` replay and heartbeats. Every event is stored, so a slow client has gaps filled instead of losing events.
+  - Per-client daily limits that can't be dodged with a forged `X-Forwarded-For`, and a global daily LLM budget that also stops calls in a live run already in progress.
+  - Start-up seeding from the pre-computed recordings.
+  - 18 new API tests (366 total), plus a real `uvicorn` smoke test.
+- **Caught while building:** an instant replay never yields, so one run would block the whole server; the controller now yields every 25 events. Also, `/status` reported live mode as available when the key was set but no models were configured; live mode now needs a usable decision model.
+- **Kept / changed / rejected, and why:** _(fill in)_
+
 ---
 
 ## Part B: Runtime prompts (agent's own prompts)

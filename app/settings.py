@@ -54,6 +54,16 @@ class Settings(BaseSettings):
     ask_per_client_per_day: int = Field(default=20, ge=0)
     daily_llm_budget_usd: float = Field(default=2.0, ge=0)
 
+    # API (Phase 5)
+    max_active_runs: int = Field(default=4, ge=1)  # replays running at the same time
+    ask_concurrency: int = Field(default=4, ge=1)  # questions answered at once (EC-QA-07)
+    max_question_chars: int = Field(default=2000, ge=10)  # EC-QA-06
+    # Proxies in front of the app whose X-Forwarded-For we trust (Railway: 1). 0 = use the
+    # socket address and ignore the header, so it can't be spoofed (EC-API-09).
+    trusted_proxy_hops: int = Field(default=0, ge=0, le=5)
+    sse_heartbeat_s: float = Field(default=15.0, gt=0)  # EC-API-05
+    seed_on_startup: bool = True  # replay every bundled scenario (pre-computed) into an empty DB
+
     log_level: str = "INFO"
 
     @field_validator(

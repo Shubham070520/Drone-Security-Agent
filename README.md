@@ -4,7 +4,7 @@ FlytBase assignment: an agent that processes drone telemetry and video frames, l
 
 Design docs: [problem statement](docs/problemstatement.md) · [architecture](docs/architecture.md) · [implementation plan](docs/implementation-plan.md) · [edge cases](docs/edge-cases.md) · [prompt log](docs/prompt-log.md).
 
-**Status:** Phases 0–2 done: scenarios replay through ingestion, sync, zones and the detection parser into a queryable SQLite frame index; entity memory (visits, dwell) drives 15 security and safety rules and an alert manager with de-duplication, lifecycle and a hard-rule guardrail. Phase 3 adds the OpenRouter LLM layer (provider interface, client, model registry/router, tool executor with the seven agent tools, output validation, call logging). Phase 4 adds the agents: a decision agent that investigates alerts with tools and adds rationale and recommendations (never able to hide a hard-rule alert), rolling and one-sentence video summaries, an LLM extractor fallback, a read-only Q&A agent with frame citations, and pre-computed recordings of every scenario for the demo.
+**Status:** Phases 0–2 done: scenarios replay through ingestion, sync, zones and the detection parser into a queryable SQLite frame index; entity memory (visits, dwell) drives 15 security and safety rules and an alert manager with de-duplication, lifecycle and a hard-rule guardrail. Phase 3 adds the OpenRouter LLM layer (provider interface, client, model registry/router, tool executor with the seven agent tools, output validation, call logging). Phase 4 adds the agents: a decision agent that investigates alerts with tools and adds rationale and recommendations (never able to hide a hard-rule alert), rolling and one-sentence video summaries, an LLM extractor fallback, a read-only Q&A agent with frame citations, and pre-computed recordings of every scenario for the demo. Phase 5 adds the HTTP API: start and control runs, a live SSE stream (with reconnect and catch-up), the frame index, alerts with acknowledge/resolve, entities, Q&A, summaries and agent traces, with per-client limits and a daily LLM budget.
 
 To check configured models against the live OpenRouter catalogue (no key needed): `python scripts/check_models.py`. To run the one live API test (needs a key): `pytest -m live`. To re-record the pre-computed agent runs after a prompt change (needs a key, about $0.65): `python scripts/record_precomputed.py`.
 
@@ -18,6 +18,20 @@ python -m app.run scenarios/mixed_emergency.yaml --agents live     # real models
 ```
 
 Bundled scenarios: `normal_day`, `night_intrusion`, `repeat_vehicle`, `drone_low_battery`, `mixed_emergency`.
+
+### HTTP API
+
+```bash
+uvicorn app.api.main:app --port 8000     # on an empty database, seeds every scenario from its recording
+curl -X POST localhost:8000/api/runs -H "Content-Type: application/json" \
+     -d '{"scenario_id": "night_intrusion", "mode": "precomputed", "speed": 60}'
+curl -N localhost:8000/api/runs/6/stream                 # live events (SSE)
+curl "localhost:8000/api/frames?object=truck"            # frame index (latest run)
+curl -X POST localhost:8000/api/ask -H "Content-Type: application/json" \
+     -d '{"question": "What objects were in the video?"}'
+```
+
+Interactive docs at `/docs`. Run modes: `precomputed` (default, no LLM calls), `live` (real models, rate-limited and capped by `DAILY_LLM_BUDGET_USD`), `rules` (no agents).
 
 ## Requirements
 

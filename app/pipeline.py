@@ -11,6 +11,7 @@ LLM extractor fallback. Template alerts are stored and published before any agen
 LLM outcome can delay or hide them (§4.5).
 """
 
+import asyncio
 import bisect
 import sqlite3
 from collections.abc import Callable
@@ -315,13 +316,16 @@ class Pipeline:
                 self.agents.on_alert_opened(alert, hit)
 
     def agent_change(self, change: AlertChange) -> None:
-        """An agent opened an alert or changed one: log and publish it like any other change."""
+        """An agent (or an operator, through the API) opened or changed an alert: log and
+        publish it like any other change."""
         result = self.result or RunResult(self.run_id, "running")
         alert = change.alert
         if change.kind == "opened":
             self._apply_changes(result, [(change, None)])
             return
-        if alert.status == AlertStatus.RESOLVED and change.note == "suppressed":
+        if alert.status == AlertStatus.RESOLVED and (
+            change.kind == "resolved" or change.note == "suppressed"
+        ):
             self._log(
                 result,
                 alert.resolved_t or alert.last_t,
@@ -378,19 +382,26 @@ async def run_scenario(
     decision_hook: DecisionHook | None = None,
     agents: "AgentRunner | None" = None,
     mode: str = "live",
+    run_id: int | None = None,
+    on_pipeline: Callable[[Pipeline], None] | None = None,
 ) -> RunResult:
     """Replay a scenario through the pipeline and return what was stored.
 
     With `agents`, the run ends by waiting for pending agent work and writing the last window
-    summary and the video summary (labelled partial if the replay was stopped, EC-SUM-04)."""
+    summary and the video summary (labelled partial if the replay was stopped, EC-SUM-04).
+    `run_id` reuses a run row created beforehand (the API answers before the replay starts);
+    `on_pipeline` receives the pipeline once it exists (the API acts on its live alerts)."""
     controller = controller or ReplayController(speed=None)
     rules = load_rules(prop, lexicon) if rules is None else rules
-    run_id = db.create_run(conn, scenario.id, scenario.title, mode, controller.speed)
+    if run_id is None:
+        run_id = db.create_run(conn, scenario.id, scenario.title, mode, controller.speed)
     pipeline = Pipeline(
         conn, run_id, prop, lexicon, rules, bus=bus, decision_hook=decision_hook, agents=agents
     )
     result = RunResult(run_id=run_id, status="running", rejected=len(scenario.rejected))
     pipeline.result = result
+    if on_pipeline is not None:
+        on_pipeline(pipeline)
     for rec in scenario.rejected:
         db.insert_rejected(conn, run_id, rec.index, rec.reason, rec.raw)
 
@@ -407,6 +418,11 @@ async def run_scenario(
         result.status = status.value if status is ReplayStatus.STOPPED else "completed"
         if agents is not None:
             await agents.finish(result.status)
+    except asyncio.CancelledError:  # e.g. server shutdown mid-replay
+        result.status = "stopped"
+        if agents is not None:
+            agents.cancel()
+        raise
     except Exception:
         result.status = "failed"
         if agents is not None:

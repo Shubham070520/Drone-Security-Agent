@@ -249,6 +249,20 @@ Decisions and deviations made while building:
 
 **Exit (M3/M4):** a full scenario can be driven and inspected using only HTTP.
 
+**Status: done (2026-12-15).** 366 tests pass (18 new API tests); ruff is clean. A real `uvicorn` smoke test seeded all five recordings at start-up and streamed a paced run (52 events in 6 s, ending with an `end` event).
+
+Endpoints (all under `/api`): `GET /scenarios`, `GET /status` (live available, today's LLM spend), `POST /runs`, `GET /runs`, `GET /runs/{id}`, `POST /runs/{id}/control` (pause / resume / stop / speed), `GET /runs/{id}/stream` (SSE), `GET /runs/{id}/decisions`, `GET /frames`, `GET /events`, `GET /alerts`, `GET|PATCH /alerts/{id}`, `GET /entities`, `GET /entities/{id}`, `POST /ask`, `GET /summary`, `GET /decisions/{id}`.
+
+Decisions and deviations made while building:
+- **One SQLite connection** shared by every run and request, all on the server's event loop: reads see live data at once and no two threads touch the database. Fine for one replica (D6); a multi-worker deployment would need per-worker connections.
+- **The stream is stored:** every bus message is written to `run_events` (migration 005) under a per-run `seq`, which is the SSE id. A reconnect with `Last-Event-ID` replays from there, and a client that falls behind has the gap filled from the table instead of being sent a "resync" event (EC-API-06): no event, alerts included, is ever lost.
+- **Modes:** `precomputed` (default; recorded agents, no LLM calls), `live` (paced runs run the agent in the background), and `rules` (deterministic only). `live` needs a key *and* a usable decision model, otherwise 409.
+- **Budget:** live runs and questions are refused with 429 once today's `llm_calls` cost reaches `DAILY_LLM_BUDGET_USD`. A live run already in progress keeps going rules-only, because its provider refuses further calls (logged with status `credits`).
+- **Client identity** is the socket address unless `TRUSTED_PROXY_HOPS` is set; then the proxy-added entry of `X-Forwarded-For` is used, so a client can't forge one. Per-client counters are in memory and reset on restart; the budget is the hard ceiling.
+- **Operator actions on a running run** go through that run's own alert manager (so they aren't overwritten) and are logged and streamed like any other change.
+- **Instant replays yield** to the event loop every 25 events, so one run can't block the server.
+- **Start-up** uses the catalogue-checked registry for every agent, which resolves the Phase 4 note.
+
 ---
 
 ## 8. Phase 6 — React dashboard [OPT]

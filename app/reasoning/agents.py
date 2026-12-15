@@ -10,11 +10,12 @@ pipeline runs alone (EC-DEP-06).
 
 import logging
 import sqlite3
+from collections.abc import Callable
 
-from app.llm.client import OpenRouterClient
+from app.llm.client import LLMError, OpenRouterClient
 from app.llm.model_registry import ModelRegistry
 from app.llm.model_router import ModelRouter
-from app.llm.provider import LLMProvider, OpenRouterProvider
+from app.llm.provider import LLMProvider, LLMRequest, LLMResponse, OpenRouterProvider
 from app.llm.recorder import RecordingProvider
 from app.memory.summaries import Summariser
 from app.perception.parser_llm import LLMExtractor
@@ -54,19 +55,42 @@ def runner_config(settings: Settings, *, background: bool = False) -> RunnerConf
     )
 
 
+Guard = Callable[[], str | None]  # returns a reason to refuse the call, or None
+
+
+class GuardedProvider:
+    """Refuses requests while `guard` gives a reason (e.g. the daily LLM budget is spent), as
+    an `LLMError("credits")`: agents fail cleanly and template alerts stand (EC-API-08)."""
+
+    def __init__(self, inner: LLMProvider, guard: Guard) -> None:
+        self.inner = inner
+        self.guard = guard
+
+    async def complete(self, request: LLMRequest) -> LLMResponse:
+        reason = self.guard()
+        if reason:
+            raise LLMError("credits", reason)
+        return await self.inner.complete(request)
+
+
 def _provider(
-    settings: Settings, conn: sqlite3.Connection, provider: LLMProvider | None
+    settings: Settings,
+    conn: sqlite3.Connection,
+    provider: LLMProvider | None,
+    guard: Guard | None = None,
 ) -> tuple[LLMProvider, OpenRouterClient | None]:
-    if provider is not None:
-        return RecordingProvider(provider, conn), None
-    client = OpenRouterClient(
-        settings.openrouter_api_key,
-        settings.openrouter_base_url,
-        timeout_s=settings.llm_timeout_s,
-        max_retries=settings.llm_max_retries,
-    )
-    inner = OpenRouterProvider(client, data_collection=settings.llm_data_collection)
-    return RecordingProvider(inner, conn), client
+    client = None
+    if provider is None:
+        client = OpenRouterClient(
+            settings.openrouter_api_key,
+            settings.openrouter_base_url,
+            timeout_s=settings.llm_timeout_s,
+            max_retries=settings.llm_max_retries,
+        )
+        provider = OpenRouterProvider(client, data_collection=settings.llm_data_collection)
+    if guard is not None:
+        provider = GuardedProvider(provider, guard)
+    return RecordingProvider(provider, conn), client  # a refused call is still logged (I6)
 
 
 def build_live_runner(
@@ -78,12 +102,13 @@ def build_live_runner(
     registry: ModelRegistry | None = None,
     record: PrecomputedStore | None = None,
     background: bool = False,
+    guard: Guard | None = None,
 ) -> AgentRunner | None:
     if provider is None and not settings.llm_enabled:
         return None
     registry = registry or ModelRegistry.from_settings(settings)
     router = ModelRouter(registry)
-    llm, client = _provider(settings, conn, provider)
+    llm, client = _provider(settings, conn, provider, guard)
     backend = LiveBackend(
         router,
         DecisionAgent(llm, router, max_rounds=settings.max_tool_rounds),
@@ -106,10 +131,11 @@ def build_qa_agent(
     *,
     provider: LLMProvider | None = None,
     registry: ModelRegistry | None = None,
+    guard: Guard | None = None,
 ) -> tuple[QAAgent, OpenRouterClient | None]:
     """Returns the agent and the HTTP client to close (None when a provider was given)."""
     if provider is None and not settings.llm_enabled:
         return QAAgent(None, None), None
     router = ModelRouter(registry or ModelRegistry.from_settings(settings))
-    llm, client = _provider(settings, conn, provider)
+    llm, client = _provider(settings, conn, provider, guard)
     return QAAgent(llm, router, max_rounds=settings.max_tool_rounds), client

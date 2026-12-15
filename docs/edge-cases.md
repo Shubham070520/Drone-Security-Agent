@@ -433,3 +433,16 @@ Changes and decisions made while building:
 - **EC-PARSE-14:** an extracted object must quote words that occur in the description (`evidence`); its confidence is capped at 0.8 so it never outranks a lexicon match.
 - **Novelty (decision):** a type outside the property's `known_types` (in `property.yaml`), seen for the first time in a run, triggers an investigation; the agent decides whether it deserves an alert.
 - **EC-SUM-01:** consecutive empty windows are stored as one "No activity." row.
+
+---
+
+## 26. As built in Phase 5 (2026-12-15)
+
+Covered with tests in `tests/api/`: EC-API-01/02/04/06/08/09/10, EC-API-03/05/07 by design (each client has its own subscription and heartbeat; ids come from the run's bus), EC-ALERT-09, EC-CLK-05, EC-DB-02/04/05 over HTTP, EC-QA-05/06/07, I5 across every endpoint and the SSE stream.
+
+Changes and decisions made while building:
+- **EC-API-06 (decision changed):** instead of a "resync" event, a client that falls behind has the gap filled from the stored stream (`run_events`), so it still receives every event in order.
+- **EC-QA-06:** an over-long question is a 413; an empty one is a 422.
+- **EC-QA-07:** at most `ASK_CONCURRENCY` questions are answered at once; more get 429 straight away rather than queueing.
+- **EC-API-08:** a live run already in progress keeps going rules-only once the budget is spent (its LLM calls are refused and logged as `credits`). `live` mode also needs a usable decision model, otherwise 409.
+- **Run limits:** at most `MAX_ACTIVE_RUNS` runs at once (429 beyond).

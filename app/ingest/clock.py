@@ -31,6 +31,7 @@ class ReplayController:
     """
 
     TICK_S = 0.1  # real seconds between checks for pause/stop/speed changes while waiting
+    YIELD_EVERY = 25  # instant replays yield to the event loop this often
 
     def __init__(
         self,
@@ -85,6 +86,8 @@ class ReplayController:
                 await result
             self.emitted += 1
             previous = event.t
+            if self._speed is None and self.emitted % self.YIELD_EVERY == 0:
+                await asyncio.sleep(0)  # instant replay: let the server serve other requests
         return ReplayStatus.COMPLETED
 
     async def _wait(self, event_seconds: float) -> None:
