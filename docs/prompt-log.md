@@ -175,21 +175,7 @@ Evidence of how AI tools were directed while building the Drone Security Analyst
   - The scenario crossed the 60 s loitering threshold at 00:00, not the assignment's 00:01 → gate sightings start at midnight.
 - **Kept / changed / rejected, and why:** _(fill in)_
 
-### A10. Review Phase 2 for issues, then fix them
-- **Date:** 2026-12-15
-- **Stage:** review / debugging
-- **Tool:** Claude Code (desktop app), Claude Opus 5.5
-- **What I did before prompting:** _(add notes)_
-- **Prompts (verbatim):**
-  > Are there any issues in phase 2 ?
-
-  then, choosing which findings to fix:
-  > 1-5
-- **Output:** the AI reviewed its own Phase 2 code and confirmed four of five issues with a probe script before reporting them (cross-drone alert resolution; alerts that never close; late frames rewinding memory; anonymous people merging; uncertain sightings feeding dwell). Writing the regression test for issue 1 exposed a sixth, related bug: the synchroniser paired frames with any drone's telemetry. All six fixed with tests (245 total).
-- **Why this entry matters:** shows the AI's first version passed its own tests but had real gaps; adversarial probes, not the happy-path tests, found them.
-- **Kept / changed / rejected, and why:** _(fill in)_
-
-### A11. Implement Phase 3 (LLM layer)
+### A10. Implement Phase 3 (LLM layer)
 - **Date:** 2026-12-15
 - **Stage:** component
 - **Tool:** Claude Code (desktop app), Claude Opus 5.5; a web-fetch sub-agent to read OpenRouter's docs
@@ -205,7 +191,7 @@ Evidence of how AI tools were directed while building the Drone Security Analyst
 - **Not done:** the live tool-calling round trip needs an OpenRouter key.
 - **Kept / changed / rejected, and why:** _(fill in)_
 
-### A12. Run the live round trip
+### A11. Run the live round trip
 - **Date:** 2026-12-15
 - **Stage:** testing
 - **Tool:** Claude Code (desktop app), Claude Opus 5.5
