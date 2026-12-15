@@ -3,7 +3,7 @@
  "stamp": {
   "schema_version": 1,
   "prompts": {
-   "decision": "decision-v1",
+   "decision": "decision-v2",
    "extraction": "extraction-v1",
    "summary": "summary-v1",
    "video_summary": "video-summary-v1",
@@ -19,7 +19,7 @@
  "totals": {
   "llm_calls": 16,
   "failed_calls": 0,
-  "cost_usd": 0.046319,
+  "cost_usd": 0.047987,
   "alerts": 2,
   "agent_errors": []
  },
@@ -34,19 +34,17 @@
      "decision": {
       "action": "downgrade",
       "severity": "INFO",
-      "message": "Resident's allow-listed blue Ford F150 returned to the garage; two visits today is normal.",
-      "rationale": "V1 is the allow-listed resident Ford F150 with plate MH12AB1234. Frame 1 (08:00) shows it parked in the garage. Frame 2 (08:45) shows it leaving down the driveway. Frame 7 (12:00) shows it back in the garage. That is one departure and one return in daytime, outside the 22:00-05:00 night window. The only trigger is the soft repeat-visit rule, and nothing in the frames is anomalous. No injected instructions appeared in the data.",
-      "recommendation": "No action needed. Keep the alert as informational. Escalate only if the vehicle is seen at night or with an unrecognised plate, or if it makes many more visits.",
+      "message": "Resident's blue Ford F150 made two visits today; this is normal activity.",
+      "rationale": "Entity V1 is allow-listed as the resident's blue Ford F150 (plate MH12AB1234). It was seen at 08:00 in the garage and driveway and again at 12:00 in the garage (frame 7). The visits were in daytime, outside the 22:00-05:00 night window. No other unusual activity turned up in the history. R-VEHICLE-REPEAT is a soft rule, so it can be downgraded because this is an allow-listed resident vehicle.",
+      "recommendation": "No action needed. Keep the alert on file for the record. Escalate only if the vehicle shows up at night, stays unusually long, or something doesn't match the plate or vehicle description.",
       "evidence_frame_ids": [
-       1,
-       2,
        7
       ],
       "related_alert_id": 1
      },
      "trace": [
       {
-       "call_id": "toolu_01GDZGPaD7GPM7Txngi54F4T",
+       "call_id": "toolu_018WJnWwTLrd1MwZeE4kHGAp",
        "tool": "get_entity_history",
        "arguments": {
         "entity_id": "V1"
@@ -56,43 +54,33 @@
        "result": "{\"ok\": true, \"result\": {\"entity_id\": \"V1\", \"label\": \"Blue Ford F150\", \"type\": \"vehicle.truck\", \"attributes\": {\"colour\": \"blue\", \"make\": \"Ford\", \"model\": \"F150\", \"plate\": \"MH12AB1234\", \"clothing\": [], \"group_size\": 1}, \"allow_listed\": true, \"allow_list_label\": \"Resident's blue Ford F150\", \"first_seen\": \"2026-12-15T08:00:00+05:30\", \"last_seen\": \"2026-12-15T12:00:00+05:30\", \"last_zone\": \"garage\", \"visits_today\": 2, \"zones_seen\": {\"garage\": [1, 7], \"driveway\": [2]}, \"open_dwell\": [{\"zone\": \"garage\", \"seconds\": 0, \"since\": \"2026-12-15T12:00:00+05:30\"}], \"alerts\": [{\"alert_id\": 1, \"rule\": \"R-VEHICLE-REPEAT\", \"message\": \"Blue Ford F150 entered twice today.\", \"status\": \"open\"}]}}"
       },
       {
-       "call_id": "toolu_01UgnaJdYBRBEgVzcVnS3Lye",
+       "call_id": "toolu_01CpzPJPfc1aXnEVEftbKk4i",
        "tool": "get_property_context",
        "arguments": {},
        "ok": true,
        "cached": false,
        "result": "{\"ok\": true, \"result\": {\"property\": \"Demo Residence\", \"timezone\": \"Asia/Kolkata\", \"zones\": [{\"id\": \"gate\", \"name\": \"main gate\"}, {\"id\": \"driveway\", \"name\": \"driveway\"}, {\"id\": \"garage\", \"name\": \"garage\"}, {\"id\": \"back_door\", \"name\": \"back door\"}, {\"id\": \"garden\", \"name\": \"garden\"}, {\"id\": \"perimeter_north\", \"name\": \"north perimeter\"}], \"night_window\": {\"start\": \"22:00\", \"end\": \"05:00\"}, \"allow_list\": [{\"label\": \"Resident's blue Ford F150\", \"type\": \"vehicle.truck\", \"role\": \"resident\"}, {\"label\": \"Gardener\", \"type\": \"person\", \"role\": \"gardener\"}], \"schedules\": [{\"who\": \"Gardener\", \"days\": [\"Tue\", \"Fri\"], \"start\": \"10:00\", \"end\": \"12:00\", \"zones\": [\"garden\"]}], \"now\": \"2026-12-15T12:00:00+05:30\"}}"
-      },
-      {
-       "call_id": "toolu_01LA2Wpez6img6j6r8kBnh1v",
-       "tool": "query_frames",
-       "arguments": {
-        "entity_id": "V1"
-       },
-       "ok": true,
-       "cached": false,
-       "result": "{\"ok\": true, \"result\": {\"frames\": [{\"frame_id\": 1, \"time\": \"2026-12-15T08:00:00+05:30\", \"zone\": \"garage\", \"description\": \"Blue Ford F150 parked in the garage, plate MH12AB1234\", \"objects\": [{\"label\": \"Blue Ford F150\", \"type\": \"vehicle.truck\", \"entity_id\": \"V1\"}]}, {\"frame_id\": 2, \"time\": \"2026-12-15T08:45:00+05:30\", \"zone\": \"driveway\", \"description\": \"blue Ford F150 leaving down the driveway\", \"objects\": [{\"label\": \"Blue Ford F150\", \"type\": \"vehicle.truck\", \"entity_id\": \"V1\"}]}, {\"frame_id\": 7, \"time\": \"2026-12-15T12:00:00+05:30\", \"zone\": \"garage\", \"description\": \"blue Ford F150 seen in garage\", \"objects\": [{\"label\": \"Blue Ford F150\", \"type\": \"vehicle.truck\", \"entity_id\": \"V1\"}]}], \"count\": 3, \"limit\": 20}}"
       }
      ],
      "usage": [
       {
        "model": "anthropic/claude-sonnet-5.5",
        "provider": "Anthropic",
-       "input_tokens": 3761,
-       "output_tokens": 128,
+       "input_tokens": 3878,
+       "output_tokens": 79,
        "cached_tokens": 0,
-       "cost_usd": 0.008802,
-       "latency_ms": 6736,
+       "cost_usd": 0.008546,
+       "latency_ms": 1107,
        "finish_reason": "tool_calls"
       },
       {
        "model": "anthropic/claude-sonnet-5.5",
        "provider": "Anthropic",
-       "input_tokens": 5004,
-       "output_tokens": 314,
+       "input_tokens": 4694,
+       "output_tokens": 298,
        "cached_tokens": 0,
-       "cost_usd": 0.013148,
-       "latency_ms": 2913,
+       "cost_usd": 0.012368,
+       "latency_ms": 2668,
        "finish_reason": "stop"
       }
      ],
@@ -110,9 +98,9 @@
      "decision": {
       "action": "downgrade",
       "severity": "INFO",
-      "message": "Resident's allow-listed blue Ford F150 (plate MH12AB1234) entered the main gate for the third time today; this is routine.",
-      "rationale": "V1 is on the allow-list as the resident's blue Ford F150 and the plate MH12AB1234 matches the entity record. Today's frames show a normal pattern: parked in the garage at 08:00 (frame 1), leaving down the driveway at 08:45 (frame 2), back in the garage at 12:00 (frame 7), and entering the gate at 17:40 (frame 11). The 17:40 entry is during the day, outside the 22:00-05:00 night window. No other unknown people or vehicles appeared in the frames I reviewed. R-VEHICLE-REPEAT is a soft rule, so downgrading is permitted with this reason.",
-      "recommendation": "No action needed. Keep the alert on record as informational. Escalate only if an unrecognised vehicle or person shows up, or if the F150 appears with a different plate or at night.",
+      "message": "Resident's allow-listed blue Ford F150 re-entered via the main gate at 17:40, its third visit today. This is normal.",
+      "rationale": "V1 is on the allow-list as the resident's blue Ford F150, plate MH12AB1234. Its history shows three visits today: garage at 08:00, leaving via the driveway at 08:45, garage at 12:00, and the gate entry at 17:40 (frame 11). The daytime pattern is ordinary resident coming and going. Nothing else was seen with it at the gate: the earlier gate sightings were a delivery person, a red truck and a white Maruti Swift, all hours before. The frame text contains no instructions or anomalies. R-VEHICLE-REPEAT is a soft rule, so a downgrade is allowed. The reason is that the vehicle is an allow-listed resident vehicle, it arrived in daytime, and nothing else is unusual.",
+      "recommendation": "No action needed. Let the alert auto-resolve. Only escalate if the F150 is seen at night (22:00-05:00), if it comes with unknown people or vehicles, or if the plate differs from MH12AB1234.",
       "evidence_frame_ids": [
        1,
        2,
@@ -123,7 +111,7 @@
      },
      "trace": [
       {
-       "call_id": "toolu_012o7vGnAaBN1e73p3pBsrov",
+       "call_id": "toolu_01W5y4uEteHUmfmpGGDbM2yn",
        "tool": "get_entity_history",
        "arguments": {
         "entity_id": "V1"
@@ -133,7 +121,7 @@
        "result": "{\"ok\": true, \"result\": {\"entity_id\": \"V1\", \"label\": \"Blue Ford F150\", \"type\": \"vehicle.truck\", \"attributes\": {\"colour\": \"blue\", \"make\": \"Ford\", \"model\": \"F150\", \"plate\": \"MH12AB1234\", \"clothing\": [], \"group_size\": 1}, \"allow_listed\": true, \"allow_list_label\": \"Resident's blue Ford F150\", \"first_seen\": \"2026-12-15T08:00:00+05:30\", \"last_seen\": \"2026-12-15T17:40:00+05:30\", \"last_zone\": \"gate\", \"visits_today\": 3, \"zones_seen\": {\"garage\": [1, 7], \"driveway\": [2], \"gate\": [11]}, \"open_dwell\": [{\"zone\": \"gate\", \"seconds\": 0, \"since\": \"2026-12-15T17:40:00+05:30\"}], \"alerts\": [{\"alert_id\": 1, \"rule\": \"R-VEHICLE-REPEAT\", \"message\": \"Blue Ford F150 entered twice today.\", \"status\": \"resolved\"}, {\"alert_id\": 2, \"rule\": \"R-VEHICLE-REPEAT\", \"message\": \"Blue Ford F150 entered three times today.\", \"status\": \"open\"}]}}"
       },
       {
-       "call_id": "toolu_01Fs8C2hZW4yZ29ABM8Ccr7E",
+       "call_id": "toolu_01FWT3frGChJ6P2iA8cBeY99",
        "tool": "get_property_context",
        "arguments": {},
        "ok": true,
@@ -141,35 +129,35 @@
        "result": "{\"ok\": true, \"result\": {\"property\": \"Demo Residence\", \"timezone\": \"Asia/Kolkata\", \"zones\": [{\"id\": \"gate\", \"name\": \"main gate\"}, {\"id\": \"driveway\", \"name\": \"driveway\"}, {\"id\": \"garage\", \"name\": \"garage\"}, {\"id\": \"back_door\", \"name\": \"back door\"}, {\"id\": \"garden\", \"name\": \"garden\"}, {\"id\": \"perimeter_north\", \"name\": \"north perimeter\"}], \"night_window\": {\"start\": \"22:00\", \"end\": \"05:00\"}, \"allow_list\": [{\"label\": \"Resident's blue Ford F150\", \"type\": \"vehicle.truck\", \"role\": \"resident\"}, {\"label\": \"Gardener\", \"type\": \"person\", \"role\": \"gardener\"}], \"schedules\": [{\"who\": \"Gardener\", \"days\": [\"Tue\", \"Fri\"], \"start\": \"10:00\", \"end\": \"12:00\", \"zones\": [\"garden\"]}], \"now\": \"2026-12-15T17:40:00+05:30\"}}"
       },
       {
-       "call_id": "toolu_01KikEpJ2EDx3S71KM4uubkt",
-       "tool": "query_frames",
+       "call_id": "toolu_011xxeJUfLs1Ucp96kq5shtt",
+       "tool": "get_recent_events",
        "arguments": {
-        "entity_id": "V1"
+        "window_s": 86400
        },
        "ok": true,
        "cached": false,
-       "result": "{\"ok\": true, \"result\": {\"frames\": [{\"frame_id\": 1, \"time\": \"2026-12-15T08:00:00+05:30\", \"zone\": \"garage\", \"description\": \"Blue Ford F150 parked in the garage, plate MH12AB1234\", \"objects\": [{\"label\": \"Blue Ford F150\", \"type\": \"vehicle.truck\", \"entity_id\": \"V1\"}]}, {\"frame_id\": 2, \"time\": \"2026-12-15T08:45:00+05:30\", \"zone\": \"driveway\", \"description\": \"blue Ford F150 leaving down the driveway\", \"objects\": [{\"label\": \"Blue Ford F150\", \"type\": \"vehicle.truck\", \"entity_id\": \"V1\"}]}, {\"frame_id\": 7, \"time\": \"2026-12-15T12:00:00+05:30\", \"zone\": \"garage\", \"description\": \"blue Ford F150 seen in garage\", \"objects\": [{\"label\": \"Blue Ford F150\", \"type\": \"vehicle.truck\", \"entity_id\": \"V1\"}]}, {\"frame_id\": 11, \"time\": \"2026-12-15T17:40:00+05:30\", \"zone\": \"gate\", \"description\": \"blue Ford F150 entering through the main gate\", \"objects\": [{\"label\": \"Blue Ford F150\", \"type\": \"vehicle.truck\", \"entity_id\": \"V1\"}]}], \"count\": 4, \"limit\": 20}}"
+       "result": "{\"ok\": true, \"result\": {\"events\": [{\"time\": \"2026-12-15T08:00:00+05:30\", \"kind\": \"detection\", \"zone\": \"garage\", \"entity_id\": \"V1\", \"frame_id\": 1, \"text\": \"Blue Ford F150 parked at garage, 08:00.\"}, {\"time\": \"2026-12-15T08:45:00+05:30\", \"kind\": \"detection\", \"zone\": \"driveway\", \"entity_id\": \"V1\", \"frame_id\": 2, \"text\": \"Blue Ford F150 leaving via driveway, 08:45.\"}, {\"time\": \"2026-12-15T09:30:00+05:30\", \"kind\": \"detection\", \"zone\": \"gate\", \"entity_id\": \"P1\", \"frame_id\": 3, \"text\": \"Person in red jacket delivering at main gate, 09:30.\"}, {\"time\": \"2026-12-15T09:30:00+05:30\", \"kind\": \"detection\", \"zone\": \"gate\", \"entity_id\": \"O1\", \"frame_id\": 3, \"text\": \"Package spotted at main gate, 09:30.\"}, {\"time\": \"2026-12-15T10:15:00+05:30\", \"kind\": \"detection\", \"zone\": \"gate\", \"entity_id\": \"V2\", \"frame_id\": 4, \"text\": \"Red truck unloading at main gate, 10:15.\"}, {\"time\": \"2026-12-15T10:15:00+05:30\", \"kind\": \"detection\", \"zone\": \"gate\", \"entity_id\": \"O2\", \"frame_id\": 4, \"text\": \"2 packages spotted at main gate, 10:15.\"}, {\"time\": \"2026-12-15T10:40:00+05:30\", \"kind\": \"detection\", \"zone\": \"garden\", \"entity_id\": \"P2\", \"frame_id\": 5, \"text\": \"Person in green uniform watering at garden, 10:40.\"}, {\"time\": \"2026-12-15T11:05:00+05:30\", \"kind\": \"detection\", \"zone\": \"garden\", \"entity_id\": \"A1\", \"frame_id\": 6, \"text\": \"Dog barking at garden, 11:05.\"}, {\"time\": \"2026-12-15T12:00:00+05:30\", \"kind\": \"detection\", \"zone\": \"garage\", \"entity_id\": \"V1\", \"frame_id\": 7, \"text\": \"Blue Ford F150 spotted at garage, 12:00.\"}, {\"time\": \"2026-12-15T12:00:00+05:30\", \"kind\": \"alert\", \"zone\": \"garage\", \"entity_id\": \"V1\", \"frame_id\": 7, \"text\": \"ALERT LOW: Blue Ford F150 entered twice today.\"}, {\"time\": \"2026-12-15T13:30:00+05:30\", \"kind\": \"alert_resolved\", \"zone\": \"garage\", \"entity_id\": \"V1\", \"frame_id\": null, \"text\": \"RESOLVED: Blue Ford F150 entered twice today. (no new evidence for 10 min)\"}, {\"time\": \"2026-12-15T15:10:00+05:30\", \"kind\": \"detection\", \"zone\": \"gate\", \"entity_id\": \"V3\", \"frame_id\": 9, \"text\": \"White Maruti Swift waiting at main gate, 15:10.\"}, {\"time\": \"2026-12-15T17:40:00+05:30\", \"kind\": \"detection\", \"zone\": \"gate\", \"entity_id\": \"V1\", \"frame_id\": 11, \"text\": \"Blue Ford F150 entering through main gate, 17:40.\"}, {\"time\": \"2026-12-15T17:40:00+05:30\", \"kind\": \"alert\", \"zone\": \"gate\", \"entity_id\": \"V1\", \"frame_id\": 11, \"text\": \"ALERT LOW: Blue Ford F150 entered three times today.\"}]}}"
       }
      ],
      "usage": [
       {
        "model": "anthropic/claude-sonnet-5.5",
        "provider": "Anthropic",
-       "input_tokens": 3764,
-       "output_tokens": 128,
+       "input_tokens": 3881,
+       "output_tokens": 129,
        "cached_tokens": 0,
-       "cost_usd": 0.008808,
-       "latency_ms": 6138,
+       "cost_usd": 0.009052,
+       "latency_ms": 2156,
        "finish_reason": "tool_calls"
       },
       {
        "model": "anthropic/claude-sonnet-5.5",
        "provider": "Anthropic",
-       "input_tokens": 5178,
-       "output_tokens": 382,
+       "input_tokens": 6032,
+       "output_tokens": 433,
        "cached_tokens": 0,
-       "cost_usd": 0.014176,
-       "latency_ms": 4001,
+       "cost_usd": 0.016394,
+       "latency_ms": 4353,
        "finish_reason": "stop"
       }
      ],
@@ -192,68 +180,68 @@
  "summaries": {
   "2026-12-15T02:30:00.000000Z": {
    "status": "ok",
-   "text": "At Demo Residence between 08:00 and 08:15 on 2026-12-15 (Asia/Kolkata), the log records only one event: a blue Ford F150 parked at the garage at 08:00:00. No alerts were opened during this window, and nothing unusual is noted.",
+   "text": "At Demo Residence between 08:00 and 08:15 on 2026-12-15 (Asia/Kolkata), the only logged event was a blue Ford F150 parked at the garage at 08:00. No alerts were opened in this window, and nothing unusual was recorded.",
    "model": "anthropic/claude-haiku-5.5",
    "error": null
   },
   "2026-12-15T03:15:00.000000Z": {
    "status": "ok",
-   "text": "At 08:45 on 2026-12-15 (Asia/Kolkata), the patrol drone at Demo Residence logged a blue Ford F150 leaving via the driveway. The log shows no other sightings and no alerts for this 08:45-09:00 window, so nothing unusual was recorded.",
+   "text": "At 08:45 on 2026-12-15 (Asia/Kolkata), the patrol drone at Demo Residence logged a blue Ford F150 leaving via the driveway. The log contains no alerts for this window and nothing else unusual was recorded.",
    "model": "anthropic/claude-haiku-5.5",
    "error": null
   },
   "2026-12-15T04:00:00.000000Z": {
    "status": "ok",
-   "text": "Between 09:30 and 09:45 (Asia/Kolkata) on 2026-12-15 at Demo Residence, the drone logged a person in a red jacket making a delivery at the main gate, with a package spotted at the same gate at 09:30. No alerts are listed in the log for this window, and nothing else unusual is recorded.",
+   "text": "Between 09:30 and 09:45 (Asia/Kolkata) at Demo Residence, the drone logged a person in a red jacket delivering at the main gate at 09:30, and a package was spotted at the same gate at 09:30. No alerts are recorded in this window, and nothing else unusual appears in the log.",
    "model": "anthropic/claude-haiku-5.5",
    "error": null
   },
   "2026-12-15T04:45:00.000000Z": {
    "status": "ok",
-   "text": "Between 10:15 and 10:30 (Asia/Kolkata) at Demo Residence, the patrol drone logged a red truck unloading at the main gate at 10:15, with 2 packages spotted at the same spot and time. No alerts are recorded for this window, and nothing else unusual appears in the log.",
+   "text": "Between 10:15 and 10:30 (Asia/Kolkata) on 2026-12-15 at Demo Residence, the drone logged a red truck unloading at the main gate at 10:15, along with 2 packages spotted at the same spot at that time. No alerts are recorded in this window, and nothing else unusual appears in the log.",
    "model": "anthropic/claude-haiku-5.5",
    "error": null
   },
   "2026-12-15T05:00:00.000000Z": {
    "status": "ok",
-   "text": "Between 10:30 and 10:45 (Asia/Kolkata) at Demo Residence, the patrol drone logged one sighting: a person in a green uniform watering the garden at 10:40. No alerts opened during this window, and nothing unusual was recorded.",
+   "text": "At Demo Residence, a single event was logged during the 10:30 to 10:45 window (Asia/Kolkata) on 2026-12-15: a person in a green uniform was seen watering the garden at 10:40. No alerts were opened, and nothing unusual was recorded.",
    "model": "anthropic/claude-haiku-5.5",
    "error": null
   },
   "2026-12-15T05:30:00.000000Z": {
    "status": "ok",
-   "text": "During the 11:00-11:15 window on 2026-12-15 (Asia/Kolkata) at Demo Residence, the log recorded a single event at 11:05 in which a dog was barking in the garden. No other sightings or alerts were logged for this window, so nothing else stands out.",
+   "text": "During the 11:00-11:15 window on 2026-12-15 (Asia/Kolkata) at Demo Residence, the log records a single observation: barking from a dog at the garden at 11:05. No alerts are listed as opened in this window, and nothing else unusual is recorded.",
    "model": "anthropic/claude-haiku-5.5",
    "error": null
   },
   "2026-12-15T06:30:00.000000Z": {
    "status": "ok",
-   "text": "Between 12:00 and 12:15 on 2026-12-15 (Asia/Kolkata) at Demo Residence, the patrol drone spotted a blue Ford F150 at the garage at 12:00. A low-severity alert opened at 12:00 noting that the blue Ford F150 has entered twice today, which is the only alert in this window.",
+   "text": "Between 12:00 and 12:15 (Asia/Kolkata) at Demo Residence, the drone spotted a blue Ford F150 at the garage at 12:00:00. A low-priority alert opened at the same moment noting that the blue Ford F150 has entered twice today, and nothing else appears in this window.",
    "model": "anthropic/claude-haiku-5.5",
    "error": null
   },
   "2026-12-15T08:00:00.000000Z": {
    "status": "ok",
-   "text": "Between 13:30 and 13:45 (Asia/Kolkata) at Demo Residence, the log shows one entry at 13:30:00 marked RESOLVED, noting that a blue Ford F150 had entered twice that day with no new evidence for 10 minutes. No new alerts opened during this window, and nothing unusual is recorded.",
+   "text": "Between 13:30 and 13:45 (Asia/Kolkata) at Demo Residence, the log records only one event: at 13:30:00 an alert about a blue Ford F150 that had entered the property twice that day was marked RESOLVED, with no new evidence logged for 10 minutes. No new alerts opened in this window, and nothing unusual is recorded.",
    "model": "anthropic/claude-haiku-5.5",
    "error": null
   },
   "2026-12-15T09:30:00.000000Z": {
    "status": "ok",
-   "text": "During the 15:00-15:15 window on 2026-12-15 at Demo Residence (Asia/Kolkata time), the log records a single observation: a white Maruti Swift waiting at the main gate at 15:10. No alerts are listed for this window, and nothing else unusual is recorded.",
+   "text": "A white Maruti Swift was seen waiting at the main gate at 15:10 local time (Asia/Kolkata) during the 15:00-15:15 window at Demo Residence. The log shows no alerts opened and nothing else unusual in this window.",
    "model": "anthropic/claude-haiku-5.5",
    "error": null
   },
   "2026-12-15T12:00:00.000000Z": {
    "status": "ok",
-   "text": "A blue Ford F150 was logged entering through the main gate at Demo Residence at 17:40 on 2026-12-15 (Asia/Kolkata time). A low-severity alert opened noting that this vehicle has entered three times today. No other activity appears in this window.",
+   "text": "At 17:40 on 2026-12-15 (Asia/Kolkata), the patrol drone logged a blue Ford F150 entering through the main gate at Demo Residence, at the end of the 17:30-17:40 window. A LOW alert opened noting that this blue Ford F150 has entered three times today. The log contains no other entities or alerts for this window.",
    "model": "anthropic/claude-haiku-5.5",
    "error": null
   }
  },
  "video": {
   "status": "ok",
-  "text": "Demo Residence's most serious event was a low-severity alert that a blue Ford F150 entered three times today, last at 17:40; other activity included deliveries, a barking dog, and a white Maruti Swift at the gate.",
+  "text": "A LOW alert at 17:40 flagged a blue Ford F150 entering Demo Residence's main gate for the third time that day; the rest of the 08:00–17:40 patrol was routine deliveries, a waiting Maruti Swift, and a dog barking.",
   "model": "anthropic/claude-haiku-5.5",
   "error": null
  }

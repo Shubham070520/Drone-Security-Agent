@@ -149,6 +149,7 @@ class DecisionAgent:
             executor,
             Decision,
             max_rounds=self.max_rounds,
+            last_round_note=prompt.LAST_ROUND_NOTE,
         )
         finish_decision(
             ctx.conn,
@@ -179,6 +180,18 @@ def build_messages(trigger: Trigger, ctx: ToolContext, max_rounds: int) -> list[
     return [system(stable), user(trigger_text(trigger, ctx))]
 
 
+def open_alerts_for(ctx: ToolContext, entity_id: str | None) -> list[dict]:
+    """Alerts not yet resolved for one entity in this run (v2 shows them on novelty triggers)."""
+    if not entity_id:
+        return []
+    rows = ctx.conn.execute(
+        "SELECT alert_id, rule_id, message FROM alerts "
+        "WHERE run_id = ? AND entity_id = ? AND status != 'resolved' ORDER BY alert_id",
+        (ctx.run_id, entity_id),
+    ).fetchall()
+    return [dict(r) for r in rows]
+
+
 def trigger_text(trigger: Trigger, ctx: ToolContext) -> str:
     lines: list[str] = []
     if trigger.kind == "rule":
@@ -193,9 +206,9 @@ def trigger_text(trigger: Trigger, ctx: ToolContext) -> str:
             lines.append(f"Rule meaning: {rule.description}.")
     else:
         lines.append(
-            f"Trigger: first sighting in this run of an object type this property doesn't "
-            f"usually see: {trigger.object_label} ({trigger.object_type}). No alert is open for "
-            "it. Decide whether it deserves an alert (action raise) or not (action suppress)."
+            prompt.novelty_line(
+                trigger.object_label, trigger.object_type, open_alerts_for(ctx, trigger.entity_id)
+            )
         )
     where = []
     if trigger.entity_id:

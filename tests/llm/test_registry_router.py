@@ -1,7 +1,7 @@
 import pytest
 
 from app.llm.model_registry import ModelRegistry, capabilities_of
-from app.llm.model_router import ModelRouter, model_matches
+from app.llm.model_router import Investigation, ModelRouter, model_matches
 from tests.llm import payloads
 
 HAIKU, SONNET, OPUS = (
@@ -70,6 +70,25 @@ def test_temperature_dropped_where_the_model_does_not_support_it(make_settings) 
     reg.apply_check(payloads.catalogue())
     assert reg.get("decision").temperature is None
     assert reg.get("summary").temperature == 0.3  # model lists temperature: kept
+
+
+def test_escalation_drops_temperature_the_stronger_model_does_not_accept(make_settings) -> None:
+    """Found while building the benchmark: a primary that accepts temperature, escalating to a
+    Claude 5.5 model that doesn't, sent temperature on the escalated call (no provider)."""
+    reg = ModelRegistry.from_settings(
+        make_settings(
+            openrouter_api_key="k",
+            decision_model="vendor/text-only",  # lists temperature (capabilities aside)
+            decision_escalation_model=OPUS,
+        )
+    )
+    reg.apply_check(payloads.catalogue())
+    router = ModelRouter(reg)
+    primary = reg.configured()["decision"]
+    assert primary.temperature == 0.2 and OPUS in reg.no_temperature
+    # The text-only primary fails the capability check, so start the investigation by hand.
+    inv = router.escalate(Investigation(1, "decision", primary.model, primary), "hard_critical")
+    assert inv.model == OPUS and inv.config.temperature is None
 
 
 def test_router_pins_and_escalates_as_a_new_investigation(settings) -> None:

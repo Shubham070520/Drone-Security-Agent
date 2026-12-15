@@ -51,11 +51,12 @@ class ModelRouter:
             raise ValueError(f"unknown escalation reason {reason!r}")
         if not self.can_escalate(inv):
             return None
+        target: str = inv.config.escalation_model  # type: ignore[assignment]
         return Investigation(
             next(_ids),
             inv.workload,
-            inv.config.escalation_model,  # type: ignore[arg-type]
-            inv.config,
+            target,
+            self.registry.config_for(inv.config, target),
             escalated=True,
             escalation_reason=reason,
         )
@@ -65,7 +66,13 @@ class ModelRouter:
         target = inv.config.fallback_model
         if inv.responses > 0 or not target or target == inv.model:
             return None
-        return Investigation(next(_ids), inv.workload, target, inv.config, inv.escalated)
+        return Investigation(
+            next(_ids),
+            inv.workload,
+            target,
+            self.registry.config_for(inv.config, target),
+            inv.escalated,
+        )
 
     @staticmethod
     def record_response(inv: Investigation, model: str) -> bool:

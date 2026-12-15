@@ -303,3 +303,42 @@ def test_strict_schema_is_self_contained_and_closed() -> None:
     assert schema["additionalProperties"] is False
     assert set(schema["required"]) == set(schema["properties"])
     assert schema["properties"]["severity"]["enum"] == ["INFO", "LOW", "MEDIUM", "HIGH", "CRITICAL"]
+
+
+def test_strict_schema_sends_no_value_bounds_but_pydantic_still_checks_them() -> None:
+    """Phase 8: Google rejected the extraction schema's bounds ("too many states")."""
+    from pydantic import BaseModel, Field
+
+    from app.perception.parser_llm import EXTRACTION_SCHEMA, ExtractionOutput
+
+    text = json.dumps(EXTRACTION_SCHEMA.schema)
+    for keyword in ("minimum", "maximum", "maxItems", "maxLength"):
+        assert f'"{keyword}"' not in text
+    item = EXTRACTION_SCHEMA.schema["properties"]["detections"]["items"]
+    assert {"count", "confidence", "evidence"} <= set(item["properties"])
+    with pytest.raises(ValueError):  # the bound is still enforced on the answer
+        ExtractionOutput.model_validate(
+            {
+                "detections": [
+                    {
+                        "type": "person",
+                        "colour": None,
+                        "make": None,
+                        "model": None,
+                        "plate": None,
+                        "clothing": [],
+                        "action": None,
+                        "count": 0,
+                        "confidence": 0.5,
+                        "evidence": "x",
+                    }
+                ]
+            }
+        )
+
+    class Titled(BaseModel):  # field names that look like keywords are kept
+        title: str
+        maximum: int = Field(ge=0)
+
+    props = strict_schema_for(Titled).schema["properties"]
+    assert set(props) == {"title", "maximum"} and "minimum" not in props["maximum"]

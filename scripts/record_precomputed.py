@@ -68,6 +68,14 @@ async def main(names: list[str]) -> int:
         print("error: OPENROUTER_API_KEY is not set", file=sys.stderr)
         return 2
     registry = await checked_registry(settings)  # also drops unsupported temperature
+    missing = [w for w in ("decision", "summary", "extraction") if not registry.enabled(w)]
+    if missing:  # without them the files would be saved with no agent output at all
+        print(
+            f"error: no usable model for {', '.join(missing)} "
+            "(set DECISION_MODEL, SUMMARY_MODEL and EXTRACTION_MODEL)",
+            file=sys.stderr,
+        )
+        return 2
     if registry.disabled:
         print(f"warning: disabled workloads: {registry.disabled}", file=sys.stderr)
     paths = sorted((ROOT / "scenarios").glob("*.yaml"))

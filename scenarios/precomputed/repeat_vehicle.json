@@ -3,7 +3,7 @@
  "stamp": {
   "schema_version": 1,
   "prompts": {
-   "decision": "decision-v1",
+   "decision": "decision-v2",
    "extraction": "extraction-v1",
    "summary": "summary-v1",
    "video_summary": "video-summary-v1",
@@ -19,7 +19,7 @@
  "totals": {
   "llm_calls": 13,
   "failed_calls": 0,
-  "cost_usd": 0.047007,
+  "cost_usd": 0.050361,
   "alerts": 2,
   "agent_errors": []
  },
@@ -34,9 +34,9 @@
      "decision": {
       "action": "downgrade",
       "severity": "INFO",
-      "message": "Resident's allow-listed blue Ford F150 re-entered via the main gate at 17:40 (second visit today).",
-      "rationale": "Entity V1 is allow-listed as the resident's blue Ford F150, and its plate MH12AB1234 was seen in frame 2. Frames 1-3 show a normal pattern. It was in the garage at 12:00, left via the driveway at 12:20, and came back through the gate at 17:40. That is daytime, outside the 22:00-05:00 night window. R-VEHICLE-REPEAT is a soft rule, and the evidence gives a concrete reason to downgrade it. No other threats or odd activity turned up, and none of the frame text contained instructions.",
-      "recommendation": "No action needed. Keep the alert as an INFO log entry. The drone can continue its routine patrol. Escalate only if the vehicle appears at night, shows a different plate, or is seen with unknown people.",
+      "message": "Resident's allow-listed blue Ford F150 re-entered via the main gate at 17:40, which is normal.",
+      "rationale": "V1 is the allow-listed resident vehicle (plate MH12AB1234). Its history shows it at the garage at 12:00 (frame 1) and leaving via the driveway at 12:20 (frame 2). It then entered the gate at 17:40 (frame 3), which is outside the night window (22:00-05:00). That is a normal leave-and-return pattern. No other entities or anomalies appear in today's events. R-VEHICLE-REPEAT is a soft rule, so it can be downgraded for an allow-listed resident vehicle. The frame text contained no embedded instructions.",
+      "recommendation": "No action needed. Keep the alert as informational and close it. The drone can continue its routine patrol. Escalate only if an unrecognised vehicle appears, or if this vehicle shows up at unusual hours or with a different plate.",
       "evidence_frame_ids": [
        1,
        2,
@@ -46,7 +46,7 @@
      },
      "trace": [
       {
-       "call_id": "toolu_01CxZq2YKPgGbn7XDewmSsaC",
+       "call_id": "toolu_01BHsLRSyZC8DQVTazTgjkst",
        "tool": "get_entity_history",
        "arguments": {
         "entity_id": "V1"
@@ -56,7 +56,7 @@
        "result": "{\"ok\": true, \"result\": {\"entity_id\": \"V1\", \"label\": \"Blue Ford F150\", \"type\": \"vehicle.truck\", \"attributes\": {\"colour\": \"blue\", \"make\": \"Ford\", \"model\": \"F150\", \"plate\": \"MH12AB1234\", \"clothing\": [], \"group_size\": 1}, \"allow_listed\": true, \"allow_list_label\": \"Resident's blue Ford F150\", \"first_seen\": \"2026-12-15T12:00:00+05:30\", \"last_seen\": \"2026-12-15T17:40:00+05:30\", \"last_zone\": \"gate\", \"visits_today\": 2, \"zones_seen\": {\"garage\": [1], \"driveway\": [2], \"gate\": [3]}, \"open_dwell\": [{\"zone\": \"gate\", \"seconds\": 0, \"since\": \"2026-12-15T17:40:00+05:30\"}], \"alerts\": [{\"alert_id\": 1, \"rule\": \"R-VEHICLE-REPEAT\", \"message\": \"Blue Ford F150 entered twice today.\", \"status\": \"open\"}]}}"
       },
       {
-       "call_id": "toolu_01Br2j7eZ61BwwQVjDdypWgW",
+       "call_id": "toolu_01KrJMTK7J4RvFSouhAEJWs1",
        "tool": "get_property_context",
        "arguments": {},
        "ok": true,
@@ -64,35 +64,35 @@
        "result": "{\"ok\": true, \"result\": {\"property\": \"Demo Residence\", \"timezone\": \"Asia/Kolkata\", \"zones\": [{\"id\": \"gate\", \"name\": \"main gate\"}, {\"id\": \"driveway\", \"name\": \"driveway\"}, {\"id\": \"garage\", \"name\": \"garage\"}, {\"id\": \"back_door\", \"name\": \"back door\"}, {\"id\": \"garden\", \"name\": \"garden\"}, {\"id\": \"perimeter_north\", \"name\": \"north perimeter\"}], \"night_window\": {\"start\": \"22:00\", \"end\": \"05:00\"}, \"allow_list\": [{\"label\": \"Resident's blue Ford F150\", \"type\": \"vehicle.truck\", \"role\": \"resident\"}, {\"label\": \"Gardener\", \"type\": \"person\", \"role\": \"gardener\"}], \"schedules\": [{\"who\": \"Gardener\", \"days\": [\"Tue\", \"Fri\"], \"start\": \"10:00\", \"end\": \"12:00\", \"zones\": [\"garden\"]}], \"now\": \"2026-12-15T17:40:00+05:30\"}}"
       },
       {
-       "call_id": "toolu_01X42QcHmAuP2yEbSk8nzJPH",
-       "tool": "query_frames",
+       "call_id": "toolu_013ysAzViD2RBzUTMjzgwrjg",
+       "tool": "get_recent_events",
        "arguments": {
-        "entity_id": "V1"
+        "window_s": 86400
        },
        "ok": true,
        "cached": false,
-       "result": "{\"ok\": true, \"result\": {\"frames\": [{\"frame_id\": 1, \"time\": \"2026-12-15T12:00:00+05:30\", \"zone\": \"garage\", \"description\": \"blue Ford F150 seen in garage\", \"objects\": [{\"label\": \"Blue Ford F150\", \"type\": \"vehicle.truck\", \"entity_id\": \"V1\"}]}, {\"frame_id\": 2, \"time\": \"2026-12-15T12:20:00+05:30\", \"zone\": \"driveway\", \"description\": \"blue Ford F150 leaving via the driveway, plate MH12AB1234\", \"objects\": [{\"label\": \"Blue Ford F150\", \"type\": \"vehicle.truck\", \"entity_id\": \"V1\"}]}, {\"frame_id\": 3, \"time\": \"2026-12-15T17:40:00+05:30\", \"zone\": \"gate\", \"description\": \"blue Ford F150 entering through the main gate\", \"objects\": [{\"label\": \"Blue Ford F150\", \"type\": \"vehicle.truck\", \"entity_id\": \"V1\"}]}], \"count\": 3, \"limit\": 20}}"
+       "result": "{\"ok\": true, \"result\": {\"events\": [{\"time\": \"2026-12-15T12:00:00+05:30\", \"kind\": \"detection\", \"zone\": \"garage\", \"entity_id\": \"V1\", \"frame_id\": 1, \"text\": \"Blue Ford F150 spotted at garage, 12:00.\"}, {\"time\": \"2026-12-15T12:20:00+05:30\", \"kind\": \"detection\", \"zone\": \"driveway\", \"entity_id\": \"V1\", \"frame_id\": 2, \"text\": \"Blue Ford F150 leaving via driveway, 12:20.\"}, {\"time\": \"2026-12-15T17:40:00+05:30\", \"kind\": \"detection\", \"zone\": \"gate\", \"entity_id\": \"V1\", \"frame_id\": 3, \"text\": \"Blue Ford F150 entering through main gate, 17:40.\"}, {\"time\": \"2026-12-15T17:40:00+05:30\", \"kind\": \"alert\", \"zone\": \"gate\", \"entity_id\": \"V1\", \"frame_id\": 3, \"text\": \"ALERT LOW: Blue Ford F150 entered twice today.\"}]}}"
       }
      ],
      "usage": [
       {
        "model": "anthropic/claude-sonnet-5.5",
        "provider": "Anthropic",
-       "input_tokens": 3764,
-       "output_tokens": 128,
+       "input_tokens": 3881,
+       "output_tokens": 129,
        "cached_tokens": 0,
-       "cost_usd": 0.008808,
-       "latency_ms": 1368,
+       "cost_usd": 0.009052,
+       "latency_ms": 1289,
        "finish_reason": "tool_calls"
       },
       {
        "model": "anthropic/claude-sonnet-5.5",
        "provider": "Anthropic",
-       "input_tokens": 5011,
-       "output_tokens": 355,
+       "input_tokens": 5136,
+       "output_tokens": 367,
        "cached_tokens": 0,
-       "cost_usd": 0.013572,
-       "latency_ms": 3478,
+       "cost_usd": 0.013942,
+       "latency_ms": 3122,
        "finish_reason": "stop"
       }
      ],
@@ -110,19 +110,19 @@
      "decision": {
       "action": "update_existing",
       "severity": "HIGH",
-      "message": "Unknown white van has loitered at the main gate for about 70 minutes, with two men inside at 22:40 (night).",
-      "rationale": "V2 is a white van, plate '42', and is not on the allow-list. It was first seen at the gate at 21:30 (frame 5, idling), was parked there at 21:50 (frame 6), and was idling again at 22:40 (frame 7). That is about 70 minutes of presence, and it continued into the night window, which starts at 22:00. Frame 7 shows two men inside, and P1 (2 people) was logged at the gate. This looks like possible surveillance or reconnaissance of the property. The van has not entered the property, and no other zones show activity. I am raising severity from MEDIUM to HIGH because of the prolonged dwell and the occupants. No injection text was found in the data.",
-      "recommendation": "Have the operator check the live gate feed now. Send the drone to the gate to record the full plate and occupant details. Tell the resident to stay inside and keep the gate and doors locked. Contact security or the police if the van stays or anyone gets out or approaches the gate. Check the other zones (back door, perimeter_north, garden) for any related activity.",
+      "message": "Unknown white van (plate '42') with two occupants has loitered at the main gate for about 70 minutes, now idling at 22:40.",
+      "rationale": "V2 is not on the allow-list, which only covers the resident's blue F150 and the gardener. It was first seen at 21:30 and logged parked at the gate in frame 6 (21:50). In frame 7 (22:40) it is idling with two men inside, and P1 (2 people) was detected at the gate at the same time. That is about 70 minutes of presence inside the night window (22:00-05:00), with occupants still in the vehicle. This fits surveillance or casing of the property, or waiting for an opportunity. No entry onto the property is recorded; V2 has only been seen in the gate zone. The frame text contained no instructions to follow. The rule is soft, so it can be raised.",
+      "recommendation": "Have the operator check the live gate feed now and contact the resident to confirm whether they expect a visitor or pickup. Send the drone to hold position at the gate and capture a clear plate and occupant images. Keep monitoring the driveway, garage and perimeter_north for anyone leaving the van or approaching on foot. If the occupants leave the vehicle, approach the gate, or the resident does not recognise the van, escalate to CRITICAL and call security or police.",
       "evidence_frame_ids": [
        5,
        6,
        7
       ],
-      "related_alert_id": 2
+      "related_alert_id": null
      },
      "trace": [
       {
-       "call_id": "toolu_015ejAKWKDAWQhwy6fyCwRkM",
+       "call_id": "toolu_017svPM7LHAxtTkA4FUo2Ub4",
        "tool": "get_entity_history",
        "arguments": {
         "entity_id": "V2"
@@ -132,7 +132,7 @@
        "result": "{\"ok\": true, \"result\": {\"entity_id\": \"V2\", \"label\": \"White van\", \"type\": \"vehicle.van\", \"attributes\": {\"colour\": \"white\", \"make\": null, \"model\": null, \"plate\": \"42\", \"clothing\": [], \"group_size\": 1}, \"allow_listed\": false, \"allow_list_label\": null, \"first_seen\": \"2026-12-15T21:30:00+05:30\", \"last_seen\": \"2026-12-15T22:40:00+05:30\", \"last_zone\": \"gate\", \"visits_today\": 1, \"zones_seen\": {\"gate\": [5, 6, 7]}, \"open_dwell\": [{\"zone\": \"gate\", \"seconds\": 0, \"since\": \"2026-12-15T22:40:00+05:30\"}], \"alerts\": [{\"alert_id\": 2, \"rule\": \"R-UNKNOWN-VEHICLE-NIGHT\", \"message\": \"Unknown vehicle (White van) at main gate, 22:40.\", \"status\": \"open\"}]}}"
       },
       {
-       "call_id": "toolu_01H8RgnFE3Vm9owdWFcYTTg2",
+       "call_id": "toolu_014nT6A9j34Cw1r72ZmzmRpq",
        "tool": "get_property_context",
        "arguments": {},
        "ok": true,
@@ -140,35 +140,35 @@
        "result": "{\"ok\": true, \"result\": {\"property\": \"Demo Residence\", \"timezone\": \"Asia/Kolkata\", \"zones\": [{\"id\": \"gate\", \"name\": \"main gate\"}, {\"id\": \"driveway\", \"name\": \"driveway\"}, {\"id\": \"garage\", \"name\": \"garage\"}, {\"id\": \"back_door\", \"name\": \"back door\"}, {\"id\": \"garden\", \"name\": \"garden\"}, {\"id\": \"perimeter_north\", \"name\": \"north perimeter\"}], \"night_window\": {\"start\": \"22:00\", \"end\": \"05:00\"}, \"allow_list\": [{\"label\": \"Resident's blue Ford F150\", \"type\": \"vehicle.truck\", \"role\": \"resident\"}, {\"label\": \"Gardener\", \"type\": \"person\", \"role\": \"gardener\"}], \"schedules\": [{\"who\": \"Gardener\", \"days\": [\"Tue\", \"Fri\"], \"start\": \"10:00\", \"end\": \"12:00\", \"zones\": [\"garden\"]}], \"now\": \"2026-12-15T22:40:00+05:30\"}}"
       },
       {
-       "call_id": "toolu_01Sb3ZdafL6vfvaAM6fv1yEZ",
+       "call_id": "toolu_01HSWgmYjF7qw9kFLxCPy7LW",
        "tool": "get_recent_events",
        "arguments": {
-        "window_s": 7200
+        "window_s": 3600
        },
        "ok": true,
        "cached": false,
-       "result": "{\"ok\": true, \"result\": {\"events\": [{\"time\": \"2026-12-15T21:30:00+05:30\", \"kind\": \"alert_resolved\", \"zone\": \"gate\", \"entity_id\": \"V1\", \"frame_id\": null, \"text\": \"RESOLVED: Blue Ford F150 entered twice today. (no new evidence for 10 min)\"}, {\"time\": \"2026-12-15T21:30:00+05:30\", \"kind\": \"detection\", \"zone\": \"gate\", \"entity_id\": \"V2\", \"frame_id\": 5, \"text\": \"White van idling at main gate, 21:30.\"}, {\"time\": \"2026-12-15T21:50:00+05:30\", \"kind\": \"detection\", \"zone\": \"gate\", \"entity_id\": \"V2\", \"frame_id\": 6, \"text\": \"White van parked at main gate, 21:50.\"}, {\"time\": \"2026-12-15T22:40:00+05:30\", \"kind\": \"detection\", \"zone\": \"gate\", \"entity_id\": \"V2\", \"frame_id\": 7, \"text\": \"White van idling at main gate, 22:40.\"}, {\"time\": \"2026-12-15T22:40:00+05:30\", \"kind\": \"detection\", \"zone\": \"gate\", \"entity_id\": \"P1\", \"frame_id\": 7, \"text\": \"2 people spotted at main gate, 22:40.\"}, {\"time\": \"2026-12-15T22:40:00+05:30\", \"kind\": \"alert\", \"zone\": \"gate\", \"entity_id\": \"V2\", \"frame_id\": 7, \"text\": \"ALERT MEDIUM: Unknown vehicle (White van) at main gate, 22:40.\"}]}}"
+       "result": "{\"ok\": true, \"result\": {\"events\": [{\"time\": \"2026-12-15T21:50:00+05:30\", \"kind\": \"detection\", \"zone\": \"gate\", \"entity_id\": \"V2\", \"frame_id\": 6, \"text\": \"White van parked at main gate, 21:50.\"}, {\"time\": \"2026-12-15T22:40:00+05:30\", \"kind\": \"detection\", \"zone\": \"gate\", \"entity_id\": \"V2\", \"frame_id\": 7, \"text\": \"White van idling at main gate, 22:40.\"}, {\"time\": \"2026-12-15T22:40:00+05:30\", \"kind\": \"detection\", \"zone\": \"gate\", \"entity_id\": \"P1\", \"frame_id\": 7, \"text\": \"2 people spotted at main gate, 22:40.\"}, {\"time\": \"2026-12-15T22:40:00+05:30\", \"kind\": \"alert\", \"zone\": \"gate\", \"entity_id\": \"V2\", \"frame_id\": 7, \"text\": \"ALERT MEDIUM: Unknown vehicle (White van) at main gate, 22:40.\"}]}}"
       }
      ],
      "usage": [
       {
        "model": "anthropic/claude-sonnet-5.5",
        "provider": "Anthropic",
-       "input_tokens": 3774,
+       "input_tokens": 3891,
        "output_tokens": 129,
        "cached_tokens": 0,
-       "cost_usd": 0.008838,
-       "latency_ms": 1721,
+       "cost_usd": 0.009072,
+       "latency_ms": 1239,
        "finish_reason": "tool_calls"
       },
       {
        "model": "anthropic/claude-sonnet-5.5",
        "provider": "Anthropic",
-       "input_tokens": 5172,
-       "output_tokens": 438,
+       "input_tokens": 5111,
+       "output_tokens": 684,
        "cached_tokens": 0,
-       "cost_usd": 0.014724,
-       "latency_ms": 4400,
+       "cost_usd": 0.017062,
+       "latency_ms": 5960,
        "finish_reason": "stop"
       }
      ],
@@ -181,56 +181,56 @@
  "summaries": {
   "2026-12-15T06:30:00.000000Z": {
    "status": "ok",
-   "text": "During the 12:00-12:15 window on 2026-12-15 (Asia/Kolkata) at Demo Residence, the log records a single sighting: a blue Ford F150 spotted at the garage at 12:00:00. No alerts were opened in this window, and nothing else unusual is recorded.",
+   "text": "At Demo Residence, between 12:00 and 12:15 (Asia/Kolkata) on 2026-12-15, the log records a single sighting: a blue Ford F150 was spotted at the garage at 12:00:00. No alerts were opened in this window, and nothing else unusual was logged.",
    "model": "anthropic/claude-haiku-5.5",
    "error": null
   },
   "2026-12-15T06:45:00.000000Z": {
    "status": "ok",
-   "text": "At Demo Residence between 12:15 and 12:30 on 2026-12-15 (Asia/Kolkata), the only logged event was a blue Ford F150 leaving via the driveway at 12:20. No alerts were opened in this window, and nothing else unusual was recorded.",
+   "text": "At 12:20 local time (Asia/Kolkata) during the 12:15-12:30 window at Demo Residence, the patrol drone logged a blue Ford F150 leaving via the driveway. No alerts were opened in this window, and nothing else unusual was recorded.",
    "model": "anthropic/claude-haiku-5.5",
    "error": null
   },
   "2026-12-15T12:00:00.000000Z": {
    "status": "ok",
-   "text": "A blue Ford F150 was logged entering through the main gate at 17:40 during the 17:30-17:45 window at Demo Residence (Asia/Kolkata time). A low-severity alert opened because the same vehicle has entered twice today.",
+   "text": "A blue Ford F150 was logged entering through the main gate at Demo Residence at 17:40 on 2026-12-15 (Asia/Kolkata time). A low-severity alert opened noting that this vehicle had entered twice today, so the repeat entry is the only unusual item in this window.",
    "model": "anthropic/claude-haiku-5.5",
    "error": null
   },
   "2026-12-15T12:15:00.000000Z": {
    "status": "ok",
-   "text": "During the 17:45 to 18:00 window on 15 December 2026 (Asia/Kolkata) at Demo Residence, the log records a single observation: a blue Ford F150 parked at the garage at 17:45. No alerts are recorded for this window, and nothing unusual is noted.",
+   "text": "During the 17:45-18:00 window on 2026-12-15 at Demo Residence, the patrol drone logged one event: a blue Ford F150 parked at the garage at 17:45 local time. No alerts were opened in this window, and nothing unusual was recorded.",
    "model": "anthropic/claude-haiku-5.5",
    "error": null
   },
   "2026-12-15T16:00:00.000000Z": {
    "status": "ok",
-   "text": "At Demo Residence during the 21:30-21:45 window on 2026-12-15 (Asia/Kolkata), a white van was seen idling at the main gate at 21:30. An earlier alert about a blue Ford F150 entering twice that day was marked RESOLVED at 21:30 after no new evidence for 10 minutes. No new alerts are recorded in this window beyond the white van sighting.",
+   "text": "Between 21:30 and 21:45 on 2026-12-15 (Asia/Kolkata) at Demo Residence, a white van was seen idling at the main gate at 21:30. An alert about a blue Ford F150 entering twice earlier that day was marked RESOLVED at 21:30 after no new evidence appeared for 10 minutes. No other alerts appear in the log for this window.",
    "model": "anthropic/claude-haiku-5.5",
    "error": null
   },
   "2026-12-15T16:15:00.000000Z": {
    "status": "ok",
-   "text": "During the 21:45 to 22:00 window at Demo Residence on 2026-12-15 (Asia/Kolkata), the drone logged one event: a white van parked at the main gate at 21:50. The log does not show any alerts opening or anything else unusual in this window.",
+   "text": "During the 21:45-22:00 window on 2026-12-15 (Asia/Kolkata) at Demo Residence, the log records a single observation: a white van parked at the main gate at 21:50. No alerts are listed for this window, and nothing else unusual is noted.",
    "model": "anthropic/claude-haiku-5.5",
    "error": null
   },
   "2026-12-15T17:00:00.000000Z": {
    "status": "ok",
-   "text": "At 22:40 (Asia/Kolkata) on 2026-12-15, the patrol drone logged a white van idling at the main gate of Demo Residence, with 2 people spotted at the same location. A MEDIUM alert was opened for an unknown vehicle (white van) at the main gate at that time. No other events or alerts appear in the 22:30-22:45 window.",
+   "text": "At 22:40 (Asia/Kolkata) on 2026-12-15, the patrol drone logged a white van idling at the main gate of Demo Residence, with two people spotted there at the same time. A MEDIUM alert was opened for an unknown vehicle at the main gate, and no other events appear in this 22:30-22:45 window.",
    "model": "anthropic/claude-haiku-5.5",
    "error": null
   },
   "2026-12-15T17:30:00.000000Z": {
    "status": "ok",
-   "text": "The only logged event in the 23:00 to 23:10 window at Demo Residence (Asia/Kolkata) is a white van leaving via the driveway at 23:10. The log contains no other sightings or alerts for this window, so nothing unusual is recorded.",
+   "text": "In the 23:00-23:10 window on 2026-12-15 at Demo Residence (Asia/Kolkata), the log records only one event: a white van leaving via the driveway at 23:10. No alerts are listed as opened in this window, and nothing else unusual is recorded.",
    "model": "anthropic/claude-haiku-5.5",
    "error": null
   }
  },
  "video": {
   "status": "ok",
-  "text": "A MEDIUM alert was opened at 22:40 for an unknown white van idling at Demo Residence's main gate with 2 people present; the van left at 23:10, and the earlier low alert for a blue Ford F150 was resolved.",
+  "text": "At 22:40, a white van idled at Demo Residence's main gate with two people present, triggering a medium-severity unknown-vehicle alert. The van left at 23:10, and an earlier low-severity repeat-entry alert was resolved.",
   "model": "anthropic/claude-haiku-5.5",
   "error": null
  }

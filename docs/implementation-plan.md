@@ -336,6 +336,19 @@ Decisions and deviations made while building:
 
 **Output:** `bench/results/*.json` + a short `docs/evaluation.md` table; final model IDs set in Railway variables.
 
+**Status: done (2026-12-16).** Results and method in [`evaluation.md`](evaluation.md). 389 tests pass (18 new); ruff is clean. Benchmark spend about $2.96, plus $0.61 of it for re-recording.
+- **8.1/8.3:** 6 decision models from three families on 21 labelled triggers (labels set before any run): 81–95 % agreement on prompt v1, $0.0004–$0.026 per decision. GPT-6.1-sol matched Sonnet at a quarter of its cost.
+- **8.4:** Opus escalation lifts Haiku from 90 % to 95 % (it removes its only failed decision) and adds nothing measurable to Sonnet.
+- **8.6:** prompt v2 (open alerts listed on new-object triggers, last-round warning): Sonnet + Opus and Haiku + Opus both reach 21/21. v2 is shipped and the five demo recordings were redone with it (21/21 again).
+- **8.2:** on 43 held-out frames, the lexicon reaches 88 % recall and the LLM extractors 96–98 %. The deployed hybrid reaches 92–94 %, because the fallback only runs when the lexicon finds nothing.
+- **8.5:** 600 randomised variants: no crashes, no I1 or I3 violations, 97 % identical alerts (the rest are threshold timing).
+- **Usefulness rating (8.3):** not done; left to the author. Recommendations are kept in the result files.
+
+Decisions and deviations made while building:
+- **Bugs found and fixed:** camera numbers parsed as head counts; Gemini rejecting schemas with value bounds (bounds are now validated only by Pydantic); escalation sending `temperature` to models that don't accept it; the recorder saving empty files when no models were set. Each has a regression test. Two benchmark-only issues were caught by tests too (trigger keys repeat across scenarios; frame labels missing repeated frames).
+- **Labels and held-out frames** were written by the AI assistant and are for the author to review. They live in `bench/labels/`.
+- **Final models unchanged:** Sonnet + Opus for decisions, Haiku elsewhere. Haiku + Opus is as accurate on this set at 3.6× lower cost; switching is left to the author (a Railway variable plus a re-recording).
+
 ---
 
 ## 11. Phase 9 — Optional: one real video clip (D4) [ASSUME A7]

@@ -61,7 +61,10 @@ async def run_tool_loop[T: BaseModel](
     model_cls: type[T],
     *,
     max_rounds: int,
+    last_round_note: str | None = None,
 ) -> LoopOutcome[T]:
+    """`last_round_note`, if given, is sent with the results of the last allowed tool round,
+    so the model answers instead of asking for more tools and ending as `round_cap`."""
     out: LoopOutcome[T] = LoopOutcome("running", None, inv, trace=executor.trace)
     repaired = False
     while True:
@@ -88,11 +91,13 @@ async def run_tool_loop[T: BaseModel](
                 return _end(out, "round_cap", f"still calling tools after {max_rounds} rounds")
             out.rounds += 1
             results = executor.execute_all(response.tool_calls)
+            note = [user(last_round_note)] if last_round_note and out.rounds >= max_rounds else []
             request = request.with_messages(
                 [
                     *request.messages,
                     assistant(response),
                     *(tool_result(r.call_id, r.content) for r in results),
+                    *note,
                 ]
             )
             continue

@@ -69,6 +69,8 @@ class ModelRegistry:
     def __init__(self, configs: dict[str, WorkloadConfig]) -> None:
         self._configs = dict(configs)
         self.disabled: dict[str, str] = {}  # workload -> reason
+        # Models (primary, escalation or fallback) that don't accept `temperature`.
+        self.no_temperature: set[str] = set()
 
     @classmethod
     def from_settings(cls, settings: Settings) -> "ModelRegistry":
@@ -138,7 +140,17 @@ class ModelRegistry:
                 self.disable(p.workload, f"{p.model}: {p.problem}")
         by_id = {entry.get("id"): entry for entry in catalogue}
         for workload, cfg in self._configs.items():
-            entry = by_id.get(cfg.model)
-            if entry is not None and "temperature" not in (entry.get("supported_parameters") or []):
+            for model in {cfg.model, cfg.escalation_model, cfg.fallback_model} - {None}:
+                entry = by_id.get(model)
+                if entry is not None and "temperature" not in (
+                    entry.get("supported_parameters") or []
+                ):
+                    self.no_temperature.add(model)  # type: ignore[arg-type]
+            if cfg.model in self.no_temperature:
                 self._configs[workload] = replace(cfg, temperature=None)
         return problems
+
+    def config_for(self, cfg: WorkloadConfig, model: str) -> WorkloadConfig:
+        """`cfg` as used with another model (escalation, fallback): drops `temperature` when
+        that model doesn't accept it, so an escalated request still finds a provider."""
+        return replace(cfg, temperature=None) if model in self.no_temperature else cfg

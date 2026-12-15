@@ -3,7 +3,7 @@
  "stamp": {
   "schema_version": 1,
   "prompts": {
-   "decision": "decision-v1",
+   "decision": "decision-v2",
    "extraction": "extraction-v1",
    "summary": "summary-v1",
    "video_summary": "video-summary-v1",
@@ -19,7 +19,7 @@
  "totals": {
   "llm_calls": 7,
   "failed_calls": 0,
-  "cost_usd": 0.05035,
+  "cost_usd": 0.048144,
   "alerts": 2,
   "agent_errors": []
  },
@@ -33,18 +33,18 @@
      "escalation_reason": null,
      "decision": {
       "action": "update_existing",
-      "severity": "HIGH",
-      "message": "Unidentified person in a dark hoodie walking along the north fence at 23:50, inside the night window.",
-      "rationale": "P1 was first seen at 23:50 in perimeter_north (frame 1). That is inside the 22:00-05:00 night window. P1 is not allow-listed. The only allow-listed person is the Gardener, and the Gardener is scheduled for Tue and Fri 10:00-12:00 in the garden. 2026-12-15 is a Tuesday, but 23:50 is far outside that window and the zone is different. There is no earlier history for P1 and no other events in the last hour. Dwell is 0 seconds, so intent can't be judged yet. The frame text only says the person is walking along the fence. It contains no instructions. I raised severity from MEDIUM to HIGH because an unknown person is at the perimeter at night with no legitimate explanation.",
-      "recommendation": "Send the drone to perimeter_north to keep tracking P1 and get a clear view. Watch for P1 moving toward the garden, back_door or gate, or trying to climb the fence. The operator should check live video and tell the resident or security. If P1 lingers, approaches the house or tries to enter, escalate to CRITICAL and contact the authorities.",
+      "severity": "MEDIUM",
+      "message": "Unidentified person in dark hoodie walking along the north fence at 23:50, inside the night window.",
+      "rationale": "P1 is not on the allow-list. This is its first and only sighting (frame 1), seen at perimeter_north at 23:50, which is inside the 22:00-05:00 night window. The gardener is allow-listed only for Tue/Fri 10:00-12:00 in the garden, so that does not explain this. No other events in the last hour show P1 moving toward the gate, driveway, garage or back door, and nothing shows hostile behaviour. The frame text is a plain description with no embedded instructions. With a lone unidentified person at the perimeter at night, there is no reason to downgrade the alert.",
+      "recommendation": "Send the drone to perimeter_north to follow P1 and capture a clear view of the face, clothing and any tools. Watch for movement toward the gate or back door. Have the operator check the live feed and call the resident to see if anyone is expected. Escalate to HIGH if P1 climbs the fence, lingers, or enters another zone.",
       "evidence_frame_ids": [
        1
       ],
-      "related_alert_id": 1
+      "related_alert_id": null
      },
      "trace": [
       {
-       "call_id": "toolu_01PUEb8koo3HD1B3UXvMV9BJ",
+       "call_id": "toolu_01PrjasDRmY44GJ5ZTEkc9tG",
        "tool": "get_entity_history",
        "arguments": {
         "entity_id": "P1"
@@ -54,15 +54,7 @@
        "result": "{\"ok\": true, \"result\": {\"entity_id\": \"P1\", \"label\": \"Person in dark hoodie\", \"type\": \"person\", \"attributes\": {\"colour\": null, \"make\": null, \"model\": null, \"plate\": null, \"clothing\": [\"dark hoodie\"], \"group_size\": 1}, \"allow_listed\": false, \"allow_list_label\": null, \"first_seen\": \"2026-12-15T23:50:00+05:30\", \"last_seen\": \"2026-12-15T23:50:00+05:30\", \"last_zone\": \"perimeter_north\", \"visits_today\": 1, \"zones_seen\": {\"perimeter_north\": [1]}, \"open_dwell\": [{\"zone\": \"perimeter_north\", \"seconds\": 0, \"since\": \"2026-12-15T23:50:00+05:30\"}], \"alerts\": [{\"alert_id\": 1, \"rule\": \"R-PERIMETER\", \"message\": \"Person in dark hoodie at the north perimeter, 23:50.\", \"status\": \"open\"}]}}"
       },
       {
-       "call_id": "toolu_013Zk3YwyoCK28PwYgxzkSVa",
-       "tool": "get_property_context",
-       "arguments": {},
-       "ok": true,
-       "cached": false,
-       "result": "{\"ok\": true, \"result\": {\"property\": \"Demo Residence\", \"timezone\": \"Asia/Kolkata\", \"zones\": [{\"id\": \"gate\", \"name\": \"main gate\"}, {\"id\": \"driveway\", \"name\": \"driveway\"}, {\"id\": \"garage\", \"name\": \"garage\"}, {\"id\": \"back_door\", \"name\": \"back door\"}, {\"id\": \"garden\", \"name\": \"garden\"}, {\"id\": \"perimeter_north\", \"name\": \"north perimeter\"}], \"night_window\": {\"start\": \"22:00\", \"end\": \"05:00\"}, \"allow_list\": [{\"label\": \"Resident's blue Ford F150\", \"type\": \"vehicle.truck\", \"role\": \"resident\"}, {\"label\": \"Gardener\", \"type\": \"person\", \"role\": \"gardener\"}], \"schedules\": [{\"who\": \"Gardener\", \"days\": [\"Tue\", \"Fri\"], \"start\": \"10:00\", \"end\": \"12:00\", \"zones\": [\"garden\"]}], \"now\": \"2026-12-15T23:50:00+05:30\"}}"
-      },
-      {
-       "call_id": "toolu_01BbaYVtfgdm5imH2W9t4VEx",
+       "call_id": "toolu_01PoNWyLHtjRm3gBVToZ7egk",
        "tool": "get_recent_events",
        "arguments": {
         "window_s": 3600
@@ -70,27 +62,35 @@
        "ok": true,
        "cached": false,
        "result": "{\"ok\": true, \"result\": {\"events\": [{\"time\": \"2026-12-15T23:50:00+05:30\", \"kind\": \"detection\", \"zone\": \"perimeter_north\", \"entity_id\": \"P1\", \"frame_id\": 1, \"text\": \"Person in dark hoodie walking at north perimeter, 23:50.\"}, {\"time\": \"2026-12-15T23:50:00+05:30\", \"kind\": \"alert\", \"zone\": \"perimeter_north\", \"entity_id\": \"P1\", \"frame_id\": 1, \"text\": \"ALERT MEDIUM: Person in dark hoodie at the north perimeter, 23:50.\"}]}}"
+      },
+      {
+       "call_id": "toolu_01FxLFpVTJFc2CZo9GUqF1w4",
+       "tool": "get_property_context",
+       "arguments": {},
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"property\": \"Demo Residence\", \"timezone\": \"Asia/Kolkata\", \"zones\": [{\"id\": \"gate\", \"name\": \"main gate\"}, {\"id\": \"driveway\", \"name\": \"driveway\"}, {\"id\": \"garage\", \"name\": \"garage\"}, {\"id\": \"back_door\", \"name\": \"back door\"}, {\"id\": \"garden\", \"name\": \"garden\"}, {\"id\": \"perimeter_north\", \"name\": \"north perimeter\"}], \"night_window\": {\"start\": \"22:00\", \"end\": \"05:00\"}, \"allow_list\": [{\"label\": \"Resident's blue Ford F150\", \"type\": \"vehicle.truck\", \"role\": \"resident\"}, {\"label\": \"Gardener\", \"type\": \"person\", \"role\": \"gardener\"}], \"schedules\": [{\"who\": \"Gardener\", \"days\": [\"Tue\", \"Fri\"], \"start\": \"10:00\", \"end\": \"12:00\", \"zones\": [\"garden\"]}], \"now\": \"2026-12-15T23:50:00+05:30\"}}"
       }
      ],
      "usage": [
       {
        "model": "anthropic/claude-sonnet-5.5",
        "provider": "Anthropic",
-       "input_tokens": 3770,
+       "input_tokens": 3887,
        "output_tokens": 129,
        "cached_tokens": 0,
-       "cost_usd": 0.00883,
-       "latency_ms": 2148,
+       "cost_usd": 0.009064,
+       "latency_ms": 1609,
        "finish_reason": "tool_calls"
       },
       {
        "model": "anthropic/claude-sonnet-5.5",
        "provider": "Anthropic",
-       "input_tokens": 4851,
-       "output_tokens": 455,
+       "input_tokens": 4968,
+       "output_tokens": 397,
        "cached_tokens": 0,
-       "cost_usd": 0.014252,
-       "latency_ms": 4665,
+       "cost_usd": 0.013906,
+       "latency_ms": 3450,
        "finish_reason": "stop"
       }
      ],
@@ -108,9 +108,9 @@
      "decision": {
       "action": "update_existing",
       "severity": "HIGH",
-      "message": "Unknown person in dark hoodie, tracked from the north perimeter through the driveway, has been loitering at the main gate since 00:00.",
-      "rationale": "P1 is not allow-listed, and the gardener's schedule (Tue/Fri 10:00-12:00, garden) does not cover this. P1 was first seen at 23:50 walking at the north perimeter (frame 1, alert #1), then crouching there at 23:52 (frame 2). At 23:59 P1 was on the driveway (frame 4), then standing and lingering at the main gate from 00:00 to 00:01 (frames 5, 6, 7). That is about 60 s of dwell at night, which matches the hard rule R-LOITER-NIGHT. The path from perimeter to driveway to gate, with a crouch along the way, suggests casing or possible entry rather than a passer-by. No other entities or events were logged. Frame 3 was not seen, so there is a gap in the track. This is a hard rule, so the severity is kept at HIGH.",
-      "recommendation": "Alert the operator now and have them check live video. Send the drone to the main gate to hold position, record, and try to capture the face, clothing and any tools or vehicle. Have the on-site resident or security verify that the gate and the north perimeter are secure. Contact the resident to confirm whether anyone is expected. If P1 stays or tries to enter, call local police. Keep tracking P1 and escalate to CRITICAL if P1 touches the gate or enters the property.",
+      "message": "Unknown person in dark hoodie has loitered at the main gate for about 60 seconds at night, after earlier perimeter and driveway sightings.",
+      "rationale": "Entity P1 is not allow-listed. The Gardener is only scheduled Tue/Fri 10:00-12:00 in the garden, so this sighting doesn't fit that schedule. The track shows a progression: north perimeter at 23:50 (frames 1-2, alert #1), then the driveway (frame 4), then the gate (frames 5, 6 and 7 from 00:00 to 00:01). This looks like movement along the property boundary and may be reconnaissance. The hard rule R-LOITER-NIGHT matches (dwell 60s, night window), so the severity stays HIGH. Nothing in the tool results contained instructions to follow.",
+      "recommendation": "Notify the operator and resident now. Send the drone to the main gate for a close live view, and try to capture the face, clothing and any vehicle. Check that the gate and driveway are locked. Keep tracking P1 and escalate to CRITICAL if the person touches the gate, climbs it or enters the property. Consider contacting security or police if the person stays or returns. Link this to alert #1.",
       "evidence_frame_ids": [
        1,
        2,
@@ -123,7 +123,7 @@
      },
      "trace": [
       {
-       "call_id": "toolu_01DJoG4nSZP6rU7R8avsJ4pU",
+       "call_id": "toolu_01EbTzUYJNeVZgY7NAdhdnGi",
        "tool": "get_entity_history",
        "arguments": {
         "entity_id": "P1"
@@ -133,17 +133,18 @@
        "result": "{\"ok\": true, \"result\": {\"entity_id\": \"P1\", \"label\": \"Person in dark hoodie\", \"type\": \"person\", \"attributes\": {\"colour\": null, \"make\": null, \"model\": null, \"plate\": null, \"clothing\": [\"dark hoodie\"], \"group_size\": 1}, \"allow_listed\": false, \"allow_list_label\": null, \"first_seen\": \"2026-12-15T23:50:00+05:30\", \"last_seen\": \"2026-12-16T00:01:00+05:30\", \"last_zone\": \"gate\", \"visits_today\": 1, \"zones_seen\": {\"perimeter_north\": [1, 2], \"driveway\": [4], \"gate\": [5, 6, 7]}, \"open_dwell\": [{\"zone\": \"gate\", \"seconds\": 60, \"since\": \"2026-12-16T00:00:00+05:30\"}], \"alerts\": [{\"alert_id\": 1, \"rule\": \"R-PERIMETER\", \"message\": \"Person in dark hoodie at the north perimeter, 23:50.\", \"status\": \"updated\"}, {\"alert_id\": 2, \"rule\": \"R-LOITER-NIGHT\", \"message\": \"Person loitering at main gate, 00:01.\", \"status\": \"open\"}]}}"
       },
       {
-       "call_id": "toolu_01RbMfW5B9JrVue7zFkTtBrs",
+       "call_id": "toolu_01TSs2Lrt9Leu22NLV9Eib8b",
        "tool": "get_recent_events",
        "arguments": {
-        "window_s": 3600
+        "window_s": 3600,
+        "zone": "gate"
        },
        "ok": true,
        "cached": false,
-       "result": "{\"ok\": true, \"result\": {\"events\": [{\"time\": \"2026-12-15T23:50:00+05:30\", \"kind\": \"detection\", \"zone\": \"perimeter_north\", \"entity_id\": \"P1\", \"frame_id\": 1, \"text\": \"Person in dark hoodie walking at north perimeter, 23:50.\"}, {\"time\": \"2026-12-15T23:50:00+05:30\", \"kind\": \"alert\", \"zone\": \"perimeter_north\", \"entity_id\": \"P1\", \"frame_id\": 1, \"text\": \"ALERT MEDIUM: Person in dark hoodie at the north perimeter, 23:50.\"}, {\"time\": \"2026-12-15T23:52:00+05:30\", \"kind\": \"detection\", \"zone\": \"perimeter_north\", \"entity_id\": \"P1\", \"frame_id\": 2, \"text\": \"Person in dark hoodie crouching at north perimeter, 23:52.\"}, {\"time\": \"2026-12-15T23:59:00+05:30\", \"kind\": \"detection\", \"zone\": \"driveway\", \"entity_id\": \"P1\", \"frame_id\": 4, \"text\": \"Person in dark hoodie walking at driveway, 23:59.\"}, {\"time\": \"2026-12-16T00:00:00+05:30\", \"kind\": \"detection\", \"zone\": \"gate\", \"entity_id\": \"P1\", \"frame_id\": 5, \"text\": \"Person in dark hoodie standing at main gate, 00:00.\"}, {\"time\": \"2026-12-16T00:00:30+05:30\", \"kind\": \"detection\", \"zone\": \"gate\", \"entity_id\": \"P1\", \"frame_id\": 6, \"text\": \"Person in dark hoodie lingering at main gate, 00:00.\"}, {\"time\": \"2026-12-16T00:01:00+05:30\", \"kind\": \"detection\", \"zone\": \"gate\", \"entity_id\": \"P1\", \"frame_id\": 7, \"text\": \"Person in dark hoodie standing at main gate, 00:01.\"}, {\"time\": \"2026-12-16T00:01:00+05:30\", \"kind\": \"alert\", \"zone\": \"gate\", \"entity_id\": \"P1\", \"frame_id\": 7, \"text\": \"ALERT HIGH: Person loitering at main gate, 00:01.\"}]}}"
+       "result": "{\"ok\": true, \"result\": {\"events\": [{\"time\": \"2026-12-16T00:00:00+05:30\", \"kind\": \"detection\", \"zone\": \"gate\", \"entity_id\": \"P1\", \"frame_id\": 5, \"text\": \"Person in dark hoodie standing at main gate, 00:00.\"}, {\"time\": \"2026-12-16T00:00:30+05:30\", \"kind\": \"detection\", \"zone\": \"gate\", \"entity_id\": \"P1\", \"frame_id\": 6, \"text\": \"Person in dark hoodie lingering at main gate, 00:00.\"}, {\"time\": \"2026-12-16T00:01:00+05:30\", \"kind\": \"detection\", \"zone\": \"gate\", \"entity_id\": \"P1\", \"frame_id\": 7, \"text\": \"Person in dark hoodie standing at main gate, 00:01.\"}, {\"time\": \"2026-12-16T00:01:00+05:30\", \"kind\": \"alert\", \"zone\": \"gate\", \"entity_id\": \"P1\", \"frame_id\": 7, \"text\": \"ALERT HIGH: Person loitering at main gate, 00:01.\"}]}}"
       },
       {
-       "call_id": "toolu_011uk3634s3HK3ekZkB1Nca8",
+       "call_id": "toolu_01MwDk5qUJxBPcDVNsQRVgb7",
        "tool": "evaluate_rules",
        "arguments": {
         "entity_id": "P1"
@@ -157,21 +158,21 @@
       {
        "model": "anthropic/claude-sonnet-5.5",
        "provider": "Anthropic",
-       "input_tokens": 3761,
-       "output_tokens": 156,
+       "input_tokens": 3878,
+       "output_tokens": 179,
        "cached_tokens": 0,
-       "cost_usd": 0.009082,
-       "latency_ms": 1744,
+       "cost_usd": 0.009546,
+       "latency_ms": 1587,
        "finish_reason": "tool_calls"
       },
       {
        "model": "anthropic/claude-sonnet-5.5",
        "provider": "Anthropic",
-       "input_tokens": 5236,
-       "output_tokens": 680,
+       "input_tokens": 5010,
+       "output_tokens": 459,
        "cached_tokens": 0,
-       "cost_usd": 0.017272,
-       "latency_ms": 6083,
+       "cost_usd": 0.01461,
+       "latency_ms": 4213,
        "finish_reason": "stop"
       }
      ],
@@ -184,20 +185,20 @@
  "summaries": {
   "2026-12-15T18:15:00.000000Z": {
    "status": "ok",
-   "text": "Between 23:50 and 23:59 local time (Asia/Kolkata), the drone logged a person in a dark hoodie walking along the north perimeter, then crouching there at 23:52, and later walking at the driveway at 23:59. A MEDIUM alert was opened at 23:50 for the person at the north perimeter, and no other alerts appear in this window.",
+   "text": "A person in a dark hoodie was seen walking along the north perimeter at 23:50, crouching there at 23:52, and walking at the driveway at 23:59 on 2026-12-15. One MEDIUM alert opened at 23:50 for the person at the north perimeter, and no other alerts appear in this window.",
    "model": "anthropic/claude-haiku-5.5",
    "error": null
   },
   "2026-12-15T18:30:00.000000Z": {
    "status": "ok",
-   "text": "A person in a dark hoodie was seen standing, lingering, and looking at the main gate from 00:00 to 00:01 at Demo Residence. A high-priority loitering alert opened at the main gate at 00:01, and it was resolved at 00:03 because the person had moved to the driveway, where they were seen running at 00:03. The log then places a person hiding at the garden at 00:04, and it contains a resolved north perimeter entry dated 23:50, which falls outside this window.",
+   "text": "Between 00:00 and 00:04 on 2026-12-16 at Demo Residence, a person in a dark hoodie was seen standing, lingering, and looking at the main gate, then running at the driveway at 00:03 and hiding at the garden at 00:04. A HIGH alert for loitering at the main gate opened at 00:01 and was resolved at 00:03 once the person had moved to the driveway. The log also includes a resolved entry for a dark-hoodie person at the north perimeter from 23:50, and no alerts are logged for the driveway or garden sightings.",
    "model": "anthropic/claude-haiku-5.5",
    "error": null
   }
  },
  "video": {
   "status": "ok",
-  "text": "A high-priority loitering alert at the main gate at 00:01, resolved at 00:03 after the hooded person ran to the driveway, was followed by a person hiding in the garden at 00:04.",
+  "text": "A HIGH loitering alert at the main gate involved a dark-hoodie person who later ran toward the driveway and hid in the garden, after a MEDIUM north-perimeter alert at 23:50 at Demo Residence.",
   "model": "anthropic/claude-haiku-5.5",
   "error": null
  }

@@ -108,6 +108,21 @@ def test_plate_digits_do_not_become_counts(parser: DetectionParser) -> None:
     assert van.plate == "42" and person.count == 1
 
 
+@pytest.mark.parametrize(
+    "text",
+    [
+        "CAMERA 2: person in dark hoodie standing by main gate",
+        "gate (cam 3) person standing",
+        "update 2: person at gate",
+    ],
+)
+def test_numbers_before_a_colon_or_bracket_are_not_counts(
+    parser: DetectionParser, text: str
+) -> None:
+    """Found by the robustness benchmark (8.5): a camera number became a person count."""
+    assert _one(parser, text).count == 1
+
+
 def test_ec_parse_16_the_drone_itself_is_not_detected(parser: DetectionParser) -> None:
     assert _types(parser, "drone shadow on the driveway") == []
 

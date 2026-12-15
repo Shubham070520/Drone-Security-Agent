@@ -1,0 +1,74 @@
+{
+  "created": "2026-12-15T20:47:55+00:00",
+  "seeds": 20,
+  "summary": {
+    "synonyms": {
+      "runs": 100,
+      "crashes": 0,
+      "i1_violations": 0,
+      "i3_nondeterministic": 0,
+      "same_alerts": 1.0,
+      "same_timing": 1.0
+    },
+    "noise": {
+      "runs": 100,
+      "crashes": 0,
+      "i1_violations": 0,
+      "i3_nondeterministic": 0,
+      "same_alerts": 1.0,
+      "same_timing": 1.0
+    },
+    "jitter": {
+      "runs": 100,
+      "crashes": 0,
+      "i1_violations": 0,
+      "i3_nondeterministic": 0,
+      "same_alerts": 0.89,
+      "same_timing": 0.92
+    },
+    "swap_pairs": {
+      "runs": 100,
+      "crashes": 0,
+      "i1_violations": 0,
+      "i3_nondeterministic": 0,
+      "same_alerts": 1.0,
+      "same_timing": 1.0
+    },
+    "duplicates": {
+      "runs": 100,
+      "crashes": 0,
+      "i1_violations": 0,
+      "i3_nondeterministic": 0,
+      "same_alerts": 1.0,
+      "same_timing": 1.0
+    },
+    "combined": {
+      "runs": 100,
+      "crashes": 0,
+      "i1_violations": 0,
+      "i3_nondeterministic": 0,
+      "same_alerts": 0.93,
+      "same_timing": 0.9
+    },
+    "all": {
+      "runs": 600,
+      "crashes": 0,
+      "i1_violations": 0,
+      "i3_nondeterministic": 0,
+      "same_alerts": 0.97,
+      "same_timing": 0.97
+    }
+  },
+  "alert_set_changes": [
+    {
+      "case": "repeat_vehicle/jitter: missing [] extra ['R-UNKNOWN-VEHICLE-NIGHT@driveway']",
+      "runs": 11
+    },
+    {
+      "case": "repeat_vehicle/combined: missing [] extra ['R-UNKNOWN-VEHICLE-NIGHT@driveway']",
+      "runs": 7
+    }
+  ],
+  "crashes": [],
+  "i1_violations": []
+}

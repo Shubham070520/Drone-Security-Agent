@@ -1,0 +1,726 @@
+{
+  "created": "2026-12-15T20:39:35+00:00",
+  "frames": 90,
+  "systems": {
+    "llm:anthropic/claude-haiku-5.5": {
+      "scores": {
+        "scenario": {
+          "frames": 47,
+          "tp": 41,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "attribute_accuracy": 0.925,
+          "frames_exactly_right": 0.915,
+          "empty_scene_false_alarms": "0/11"
+        },
+        "heldout": {
+          "frames": 43,
+          "tp": 46,
+          "fp": 5,
+          "fn": 2,
+          "precision": 0.902,
+          "recall": 0.958,
+          "f1": 0.929,
+          "attribute_accuracy": 1.0,
+          "frames_exactly_right": 0.86,
+          "empty_scene_false_alarms": "1/6"
+        },
+        "all": {
+          "frames": 90,
+          "tp": 87,
+          "fp": 5,
+          "fn": 2,
+          "precision": 0.946,
+          "recall": 0.978,
+          "f1": 0.962,
+          "attribute_accuracy": 0.951,
+          "frames_exactly_right": 0.889,
+          "empty_scene_false_alarms": "1/17"
+        },
+        "errors": [
+          {
+            "set": "scenario",
+            "text": "two men in masks crouching at the back door",
+            "wrong_attrs": [
+              "clothing=['mask'] got ['masks']"
+            ]
+          },
+          {
+            "set": "scenario",
+            "text": "two men in masks trying the back door handle",
+            "wrong_attrs": [
+              "clothing=['mask'] got ['masks']"
+            ]
+          },
+          {
+            "set": "scenario",
+            "text": "white van with plate ending 42 idling outside the main gate",
+            "wrong_attrs": [
+              "plate='42' got 'ending 42'"
+            ]
+          },
+          {
+            "set": "scenario",
+            "text": "white van with plate ending 42 parked at the main gate",
+            "wrong_attrs": [
+              "plate='42' got 'ending 42'"
+            ]
+          },
+          {
+            "set": "heldout",
+            "text": "delivery rider on a scooter waiting at the gate",
+            "missed": [
+              "vehicle.motorcycle"
+            ],
+            "extra": [
+              "vehicle.unknown"
+            ]
+          },
+          {
+            "set": "heldout",
+            "text": "smoke alarm sounding, no visible smoke or fire",
+            "extra": [
+              "unknown"
+            ]
+          },
+          {
+            "set": "heldout",
+            "text": "intruder with a crowbar at the back door",
+            "extra": [
+              "unknown"
+            ]
+          },
+          {
+            "set": "heldout",
+            "text": "woman with a stroller passing on the road",
+            "extra": [
+              "unknown"
+            ]
+          },
+          {
+            "set": "heldout",
+            "text": "cyclist in a neon vest stopping at the gate",
+            "missed": [
+              "vehicle.bicycle"
+            ]
+          },
+          {
+            "set": "heldout",
+            "text": "masked man carrying a bag towards the garage",
+            "extra": [
+              "unknown"
+            ]
+          }
+        ]
+      },
+      "usage": {
+        "calls": 90,
+        "failed_calls": 0,
+        "invalid_outputs": 0,
+        "cost_usd": 0.01701,
+        "cost_per_1000_frames_usd": 0.189,
+        "mean_latency_ms": 1924
+      }
+    },
+    "hybrid:anthropic/claude-haiku-5.5": {
+      "scores": {
+        "scenario": {
+          "frames": 47,
+          "tp": 41,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "attribute_accuracy": 1.0,
+          "frames_exactly_right": 1.0,
+          "empty_scene_false_alarms": "0/11"
+        },
+        "heldout": {
+          "frames": 43,
+          "tp": 44,
+          "fp": 3,
+          "fn": 4,
+          "precision": 0.936,
+          "recall": 0.917,
+          "f1": 0.926,
+          "attribute_accuracy": 0.963,
+          "frames_exactly_right": 0.837,
+          "empty_scene_false_alarms": "1/6"
+        },
+        "all": {
+          "frames": 90,
+          "tp": 85,
+          "fp": 3,
+          "fn": 4,
+          "precision": 0.966,
+          "recall": 0.955,
+          "f1": 0.96,
+          "attribute_accuracy": 0.988,
+          "frames_exactly_right": 0.922,
+          "empty_scene_false_alarms": "1/17"
+        },
+        "errors": [
+          {
+            "set": "heldout",
+            "text": "delivery rider on a scooter waiting at the gate",
+            "missed": [
+              "person"
+            ]
+          },
+          {
+            "set": "heldout",
+            "text": "lady in a yellow saree walking her dog in the garden",
+            "missed": [
+              "person"
+            ]
+          },
+          {
+            "set": "heldout",
+            "text": "auto-rickshaw dropping someone off at the gate",
+            "missed": [
+              "vehicle.unknown/vehicle.car/vehicle.motorcycle"
+            ]
+          },
+          {
+            "set": "heldout",
+            "text": "smoke alarm sounding, no visible smoke or fire",
+            "extra": [
+              "hazard.smoke",
+              "hazard.fire"
+            ]
+          },
+          {
+            "set": "heldout",
+            "text": "white Tata Nexon, registration MH14XY4321, entering through the main gate",
+            "wrong_attrs": [
+              "plate='MH14XY4321' got None"
+            ]
+          },
+          {
+            "set": "heldout",
+            "text": "cyclist in a neon vest stopping at the gate",
+            "missed": [
+              "vehicle.bicycle"
+            ]
+          },
+          {
+            "set": "heldout",
+            "text": "kid's bicycle lying on the lawn",
+            "extra": [
+              "person"
+            ]
+          }
+        ]
+      },
+      "usage": {
+        "llm_calls_needed": 5,
+        "of_frames": 90
+      }
+    },
+    "llm:openai/gpt-6-luna": {
+      "scores": {
+        "scenario": {
+          "frames": 47,
+          "tp": 41,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "attribute_accuracy": 0.925,
+          "frames_exactly_right": 0.915,
+          "empty_scene_false_alarms": "0/11"
+        },
+        "heldout": {
+          "frames": 43,
+          "tp": 47,
+          "fp": 5,
+          "fn": 1,
+          "precision": 0.904,
+          "recall": 0.979,
+          "f1": 0.94,
+          "attribute_accuracy": 1.0,
+          "frames_exactly_right": 0.86,
+          "empty_scene_false_alarms": "1/6"
+        },
+        "all": {
+          "frames": 90,
+          "tp": 88,
+          "fp": 5,
+          "fn": 1,
+          "precision": 0.946,
+          "recall": 0.989,
+          "f1": 0.967,
+          "attribute_accuracy": 0.951,
+          "frames_exactly_right": 0.889,
+          "empty_scene_false_alarms": "1/17"
+        },
+        "errors": [
+          {
+            "set": "scenario",
+            "text": "two men in masks crouching at the back door",
+            "wrong_attrs": [
+              "clothing=['mask'] got ['masks']"
+            ]
+          },
+          {
+            "set": "scenario",
+            "text": "two men in masks trying the back door handle",
+            "wrong_attrs": [
+              "clothing=['mask'] got ['masks']"
+            ]
+          },
+          {
+            "set": "scenario",
+            "text": "white van with plate ending 42 idling outside the main gate",
+            "wrong_attrs": [
+              "plate='42' got 'ending 42'"
+            ]
+          },
+          {
+            "set": "scenario",
+            "text": "white van with plate ending 42 parked at the main gate",
+            "wrong_attrs": [
+              "plate='42' got 'ending 42'"
+            ]
+          },
+          {
+            "set": "heldout",
+            "text": "smoke alarm sounding, no visible smoke or fire",
+            "extra": [
+              "unknown"
+            ]
+          },
+          {
+            "set": "heldout",
+            "text": "intruder with a crowbar at the back door",
+            "extra": [
+              "unknown"
+            ]
+          },
+          {
+            "set": "heldout",
+            "text": "woman with a stroller passing on the road",
+            "extra": [
+              "unknown"
+            ]
+          },
+          {
+            "set": "heldout",
+            "text": "cyclist in a neon vest stopping at the gate",
+            "missed": [
+              "vehicle.bicycle"
+            ]
+          },
+          {
+            "set": "heldout",
+            "text": "worker on a ladder fixing the garage light",
+            "extra": [
+              "unknown"
+            ]
+          },
+          {
+            "set": "heldout",
+            "text": "masked man carrying a bag towards the garage",
+            "extra": [
+              "unknown"
+            ]
+          }
+        ]
+      },
+      "usage": {
+        "calls": 90,
+        "failed_calls": 0,
+        "invalid_outputs": 0,
+        "cost_usd": 0.01089,
+        "cost_per_1000_frames_usd": 0.121,
+        "mean_latency_ms": 2343
+      }
+    },
+    "hybrid:openai/gpt-6-luna": {
+      "scores": {
+        "scenario": {
+          "frames": 47,
+          "tp": 41,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "attribute_accuracy": 1.0,
+          "frames_exactly_right": 1.0,
+          "empty_scene_false_alarms": "0/11"
+        },
+        "heldout": {
+          "frames": 43,
+          "tp": 44,
+          "fp": 3,
+          "fn": 4,
+          "precision": 0.936,
+          "recall": 0.917,
+          "f1": 0.926,
+          "attribute_accuracy": 0.963,
+          "frames_exactly_right": 0.837,
+          "empty_scene_false_alarms": "1/6"
+        },
+        "all": {
+          "frames": 90,
+          "tp": 85,
+          "fp": 3,
+          "fn": 4,
+          "precision": 0.966,
+          "recall": 0.955,
+          "f1": 0.96,
+          "attribute_accuracy": 0.988,
+          "frames_exactly_right": 0.922,
+          "empty_scene_false_alarms": "1/17"
+        },
+        "errors": [
+          {
+            "set": "heldout",
+            "text": "delivery rider on a scooter waiting at the gate",
+            "missed": [
+              "person"
+            ]
+          },
+          {
+            "set": "heldout",
+            "text": "lady in a yellow saree walking her dog in the garden",
+            "missed": [
+              "person"
+            ]
+          },
+          {
+            "set": "heldout",
+            "text": "auto-rickshaw dropping someone off at the gate",
+            "missed": [
+              "vehicle.unknown/vehicle.car/vehicle.motorcycle"
+            ]
+          },
+          {
+            "set": "heldout",
+            "text": "smoke alarm sounding, no visible smoke or fire",
+            "extra": [
+              "hazard.smoke",
+              "hazard.fire"
+            ]
+          },
+          {
+            "set": "heldout",
+            "text": "white Tata Nexon, registration MH14XY4321, entering through the main gate",
+            "wrong_attrs": [
+              "plate='MH14XY4321' got None"
+            ]
+          },
+          {
+            "set": "heldout",
+            "text": "cyclist in a neon vest stopping at the gate",
+            "missed": [
+              "vehicle.bicycle"
+            ]
+          },
+          {
+            "set": "heldout",
+            "text": "kid's bicycle lying on the lawn",
+            "extra": [
+              "person"
+            ]
+          }
+        ]
+      },
+      "usage": {
+        "llm_calls_needed": 5,
+        "of_frames": 90
+      }
+    },
+    "llm:google/gemini-3.5-flash-lite": {
+      "scores": {
+        "scenario": {
+          "frames": 47,
+          "tp": 39,
+          "fp": 0,
+          "fn": 2,
+          "precision": 1.0,
+          "recall": 0.951,
+          "f1": 0.975,
+          "attribute_accuracy": 0.957,
+          "frames_exactly_right": 0.915,
+          "empty_scene_false_alarms": "0/11"
+        },
+        "heldout": {
+          "frames": 43,
+          "tp": 47,
+          "fp": 1,
+          "fn": 1,
+          "precision": 0.979,
+          "recall": 0.979,
+          "f1": 0.979,
+          "attribute_accuracy": 1.0,
+          "frames_exactly_right": 0.953,
+          "empty_scene_false_alarms": "0/6"
+        },
+        "all": {
+          "frames": 90,
+          "tp": 86,
+          "fp": 1,
+          "fn": 3,
+          "precision": 0.989,
+          "recall": 0.966,
+          "f1": 0.977,
+          "attribute_accuracy": 0.973,
+          "frames_exactly_right": 0.933,
+          "empty_scene_false_alarms": "0/17"
+        },
+        "errors": [
+          {
+            "set": "scenario",
+            "text": "two men in masks crouching at the back door",
+            "wrong_attrs": [
+              "clothing=['mask'] got ['masks']"
+            ]
+          },
+          {
+            "set": "scenario",
+            "text": "two men in masks trying the back door handle",
+            "wrong_attrs": [
+              "clothing=['mask'] got ['masks']"
+            ]
+          },
+          {
+            "set": "scenario",
+            "text": "Blue Ford F150 parked in the garage, plate MH12AB1234",
+            "missed": [
+              "vehicle.truck"
+            ]
+          },
+          {
+            "set": "scenario",
+            "text": "blue Ford F150 seen in garage",
+            "missed": [
+              "vehicle.truck"
+            ]
+          },
+          {
+            "set": "heldout",
+            "text": "silhouette moving behind the garage",
+            "missed": [
+              "unknown"
+            ]
+          },
+          {
+            "set": "heldout",
+            "text": "woman with a stroller passing on the road",
+            "extra": [
+              "unknown"
+            ]
+          }
+        ]
+      },
+      "usage": {
+        "calls": 90,
+        "failed_calls": 0,
+        "invalid_outputs": 0,
+        "cost_usd": 0.02927,
+        "cost_per_1000_frames_usd": 0.325,
+        "mean_latency_ms": 746
+      }
+    },
+    "hybrid:google/gemini-3.5-flash-lite": {
+      "scores": {
+        "scenario": {
+          "frames": 47,
+          "tp": 41,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "attribute_accuracy": 1.0,
+          "frames_exactly_right": 1.0,
+          "empty_scene_false_alarms": "0/11"
+        },
+        "heldout": {
+          "frames": 43,
+          "tp": 45,
+          "fp": 3,
+          "fn": 3,
+          "precision": 0.938,
+          "recall": 0.938,
+          "f1": 0.938,
+          "attribute_accuracy": 0.963,
+          "frames_exactly_right": 0.86,
+          "empty_scene_false_alarms": "1/6"
+        },
+        "all": {
+          "frames": 90,
+          "tp": 86,
+          "fp": 3,
+          "fn": 3,
+          "precision": 0.966,
+          "recall": 0.966,
+          "f1": 0.966,
+          "attribute_accuracy": 0.988,
+          "frames_exactly_right": 0.933,
+          "empty_scene_false_alarms": "1/17"
+        },
+        "errors": [
+          {
+            "set": "heldout",
+            "text": "delivery rider on a scooter waiting at the gate",
+            "missed": [
+              "person"
+            ]
+          },
+          {
+            "set": "heldout",
+            "text": "lady in a yellow saree walking her dog in the garden",
+            "missed": [
+              "person"
+            ]
+          },
+          {
+            "set": "heldout",
+            "text": "auto-rickshaw dropping someone off at the gate",
+            "missed": [
+              "vehicle.unknown/vehicle.car/vehicle.motorcycle"
+            ]
+          },
+          {
+            "set": "heldout",
+            "text": "smoke alarm sounding, no visible smoke or fire",
+            "extra": [
+              "hazard.smoke",
+              "hazard.fire"
+            ]
+          },
+          {
+            "set": "heldout",
+            "text": "white Tata Nexon, registration MH14XY4321, entering through the main gate",
+            "wrong_attrs": [
+              "plate='MH14XY4321' got None"
+            ]
+          },
+          {
+            "set": "heldout",
+            "text": "kid's bicycle lying on the lawn",
+            "extra": [
+              "person"
+            ]
+          }
+        ]
+      },
+      "usage": {
+        "llm_calls_needed": 5,
+        "of_frames": 90
+      }
+    },
+    "lexicon": {
+      "scores": {
+        "scenario": {
+          "frames": 47,
+          "tp": 41,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "attribute_accuracy": 1.0,
+          "frames_exactly_right": 1.0,
+          "empty_scene_false_alarms": "0/11"
+        },
+        "heldout": {
+          "frames": 43,
+          "tp": 42,
+          "fp": 3,
+          "fn": 6,
+          "precision": 0.933,
+          "recall": 0.875,
+          "f1": 0.903,
+          "attribute_accuracy": 0.96,
+          "frames_exactly_right": 0.814,
+          "empty_scene_false_alarms": "1/6"
+        },
+        "all": {
+          "frames": 90,
+          "tp": 83,
+          "fp": 3,
+          "fn": 6,
+          "precision": 0.965,
+          "recall": 0.933,
+          "f1": 0.949,
+          "attribute_accuracy": 0.987,
+          "frames_exactly_right": 0.911,
+          "empty_scene_false_alarms": "1/17"
+        },
+        "errors": [
+          {
+            "set": "heldout",
+            "text": "bloke in a balaclava climbing over the side wall",
+            "missed": [
+              "person"
+            ]
+          },
+          {
+            "set": "heldout",
+            "text": "delivery rider on a scooter waiting at the gate",
+            "missed": [
+              "person"
+            ]
+          },
+          {
+            "set": "heldout",
+            "text": "lady in a yellow saree walking her dog in the garden",
+            "missed": [
+              "person"
+            ]
+          },
+          {
+            "set": "heldout",
+            "text": "auto-rickshaw dropping someone off at the gate",
+            "missed": [
+              "vehicle.unknown/vehicle.car/vehicle.motorcycle"
+            ]
+          },
+          {
+            "set": "heldout",
+            "text": "smoke alarm sounding, no visible smoke or fire",
+            "extra": [
+              "hazard.smoke",
+              "hazard.fire"
+            ]
+          },
+          {
+            "set": "heldout",
+            "text": "white Tata Nexon, registration MH14XY4321, entering through the main gate",
+            "wrong_attrs": [
+              "plate='MH14XY4321' got None"
+            ]
+          },
+          {
+            "set": "heldout",
+            "text": "cyclist in a neon vest stopping at the gate",
+            "missed": [
+              "person",
+              "vehicle.bicycle"
+            ]
+          },
+          {
+            "set": "heldout",
+            "text": "kid's bicycle lying on the lawn",
+            "extra": [
+              "person"
+            ]
+          }
+        ]
+      },
+      "usage": {
+        "cost_usd": 0,
+        "mean_latency_ms": 0.092
+      }
+    }
+  }
+}

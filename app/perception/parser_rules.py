@@ -39,7 +39,9 @@ _PLATE_FULL = re.compile(
     r"([a-z]{2}\s?\d{1,2}\s?[a-z]{0,3}\s?\d{1,4}|(?=[a-z\d]*\d)[a-z\d]{4,12})\b"
 )
 _PLATE_PARTIAL = re.compile(r"\bplate\s+(?:number\s+)?ending\s+(?:in\s+|with\s+)?([a-z0-9]{1,6})\b")
-_TOKEN = re.compile(r"[a-z0-9]+|[.;!?,]")
+_TOKEN = re.compile(r"[a-z0-9]+|[.;!?,:()]")
+# Clause boundaries that stop a modifier walk: "camera 2: person" is one person, not two (8.5).
+_CLAUSE_BREAK = {",", ":", "(", ")"}
 
 
 def normalise(text: str) -> str:
@@ -116,7 +118,7 @@ class _Token:
 
     @property
     def is_boundary(self) -> bool:
-        return self.text in _SENTENCE_END or self.text == ","
+        return self.text in _SENTENCE_END or self.text in _CLAUSE_BREAK
 
     @property
     def is_sentence_end(self) -> bool:

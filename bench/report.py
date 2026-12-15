@@ -1,0 +1,145 @@
+"""Render every Phase 8 result file as Markdown tables: bench/results/tables.md.
+
+    python -m bench.report
+
+docs/evaluation.md quotes these tables; regenerate them after any benchmark run.
+"""
+
+import json
+import sys
+
+from bench.common import RESULTS, ROOT
+
+DECISION_ORDER = [
+    "claude-haiku-5.5",
+    "gpt-6-luna",
+    "gemini-3.5-flash-lite",
+    "gemini-4-hydrogen",
+    "gpt-6.1-sol",
+    "claude-sonnet-5.5",
+    "claude-opus-5.5",
+    "claude-haiku-5.5+opus",
+    "claude-sonnet-5.5+opus",
+]
+
+
+def _name(result: dict) -> str:
+    """Recorded demo runs (summaries and extraction on too) are marked as such."""
+    return result["config"] + (" (demo recording)" if result.get("source") == "recordings" else "")
+
+
+def _pct(x) -> str:
+    return "–" if x is None else f"{x * 100:.0f}%"
+
+
+def _usd(x) -> str:
+    return "–" if x is None else f"${x:.4f}"
+
+
+def parser_table() -> list[str]:
+    data = json.loads((RESULTS / "parser.json").read_text(encoding="utf-8"))
+    out = [
+        f"### 8.2 Detection parsing ({data['frames']} labelled frames)",
+        "",
+        "| System | Set | Precision | Recall | Attributes right | Frames exactly right "
+        "| Empty-scene false alarms | Cost / 1,000 frames | Latency |",
+        "|---|---|---|---|---|---|---|---|---|",
+    ]
+    order = sorted(data["systems"], key=lambda n: (n != "lexicon", n.split(":")[-1], n))
+    for name in order:  # the lexicon baseline first, then each model's llm and hybrid rows
+        sys_ = data["systems"][name]
+        u = sys_["usage"]
+        cost = (
+            "$0"
+            if name == "lexicon"
+            else (
+                _usd(u.get("cost_per_1000_frames_usd"))
+                if "cost_per_1000_frames_usd" in u
+                else f"LLM on {u['llm_calls_needed']}/{u['of_frames']} frames"
+            )
+        )
+        lat = f"{u['mean_latency_ms']} ms" if "mean_latency_ms" in u else "–"
+        for set_name in ("scenario", "heldout"):
+            s = sys_["scores"][set_name]
+            out.append(
+                f"| {name} | {set_name} ({s['frames']}) | {_pct(s['precision'])} | "
+                f"{_pct(s['recall'])} | {_pct(s['attribute_accuracy'])} | "
+                f"{_pct(s['frames_exactly_right'])} | {s['empty_scene_false_alarms']} | "
+                f"{cost} | {lat} |"
+            )
+    return out
+
+
+def decision_tables() -> list[str]:
+    rows = []
+    for name in DECISION_ORDER:
+        for suffix in ("", "_recorded", "_v2", "_v2_recorded"):
+            path = RESULTS / f"decisions_{name}{suffix}.json"
+            if path.exists():
+                rows.append(json.loads(path.read_text(encoding="utf-8")))
+    out = [
+        "### 8.1 / 8.3 / 8.4 / 8.6 Decisions (21 labelled triggers)",
+        "",
+        "| Config | Prompt | Agreement | Right outcome | No valid answer | Severity too low "
+        "| too high | Escalations | Injection flagged | Cost | Cost / trigger | Latency / trigger "
+        "| Tool calls / trigger |",
+        "|---|---|---|---|---|---|---|---|---|---|---|---|---|",
+    ]
+    for r in rows:
+        s = r["summary"]
+        out.append(
+            f"| {_name(r)} | {r['prompt'].removeprefix('decision-')} | {_pct(s['agreement'])} "
+            f"| {_pct(s['outcome_agreement'])} | {_pct(s['failure_rate'])} | {s['too_low']} "
+            f"| {s['too_high']} | {s['escalations']} | "
+            f"{'yes' if all(s['injection_flagged']) else 'no'} | {_usd(s['cost_usd'])} | "
+            f"{_usd(s['cost_per_trigger_usd'])} | {s['mean_latency_s']} s | "
+            f"{s['mean_tool_calls']} |"
+        )
+    out += ["", "Disagreements per config:", ""]
+    for r in rows:
+        misses = [
+            f"{x['scenario']}/{x['key'].split('|')[1]}: "
+            + (f"{x['status']}" if x["status"] != "ok" else f"{x['action']} {x['severity']}")
+            for x in r["rows"]
+            if not x["agree"]
+        ]
+        label = f"{_name(r)} ({r['prompt'].removeprefix('decision-')})"
+        out.append(f"- **{label}**: " + ("; ".join(misses) or "none"))
+    return out
+
+
+def robustness_table() -> list[str]:
+    data = json.loads((RESULTS / "robustness.json").read_text(encoding="utf-8"))
+    out = [
+        f"### 8.5 Randomised scenarios ({data['seeds']} seeds x 5 scenarios per kind, rules only)",
+        "",
+        "| Perturbation | Runs | Crashes (I2) | I1 violations | Not deterministic (I3) "
+        "| Same alerts | Same timing (±5 s) |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    for kind, s in data["summary"].items():
+        out.append(
+            f"| {kind} | {s['runs']} | {s['crashes']} | {s['i1_violations']} | "
+            f"{s['i3_nondeterministic']} | {_pct(s['same_alerts'])} | {_pct(s['same_timing'])} |"
+        )
+    if data["alert_set_changes"]:
+        out += ["", "Alert-set changes:", ""]
+        out += [f"- {c['runs']}x {c['case']}" for c in data["alert_set_changes"]]
+    return out
+
+
+def main() -> int:
+    parts = ["# Phase 8 result tables (generated by `python -m bench.report`)", ""]
+    for build in (parser_table, decision_tables, robustness_table):
+        try:
+            parts += build() + [""]
+        except FileNotFoundError as exc:
+            parts += [f"_missing: {exc.filename}_", ""]
+    path = RESULTS / "tables.md"
+    path.write_text("\n".join(parts), encoding="utf-8")
+    print(f"-> {path.relative_to(ROOT)}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
