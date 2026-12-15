@@ -1,0 +1,2 @@
+-- SQLite schema (frames, detections, entities, events, alerts, decisions, llm_calls, frames_fts).
+-- Written in Phase 1 (task 1.9).

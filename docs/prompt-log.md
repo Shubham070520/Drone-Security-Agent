@@ -1,0 +1,151 @@
+# Prompt Log
+
+Evidence of how AI tools were directed while building the Drone Security Analyst Agent. It feeds the report's "AI tool usage" section and the ~20% "process" part of the walkthrough video (see [problemstatement.md §10](problemstatement.md#10-prompt-engineering-as-a-development-artifact)).
+
+**Rules for this log**
+- Record prompts **verbatim**, as actually sent. Do not tidy them up afterwards.
+- For each entry, record what came back and **what was kept, changed or rejected, and why**. The "why" is what evaluators care about.
+- Development prompts (building the system) go in Part A. Runtime prompts (prompts the agent itself uses) go in Part B, versioned.
+
+---
+
+## Part A: Development prompts
+
+### Entry template
+
+```
+### A<n>. <short title>
+- Date:
+- Stage: spec | architecture | component | tests | debugging | deployment | report
+- Tool: (e.g. Claude Code, Opus 5.5)
+- What I did before prompting:
+- Prompt (verbatim):
+  > ...
+- Output (summary + file paths):
+- Kept / changed / rejected, and why:
+```
+
+### A1. Analyse the assignment and write the problem statement (first prompt)
+- **Date:** 2026-12-15
+- **Stage:** spec / problem framing
+- **Tool:** Claude Code (desktop app), Claude Opus 5.5
+- **What I did before prompting:** _(fill in: e.g. read the PDF myself, noted the key questions)_
+- **Prompt (verbatim):**
+  > Analyse @"FlytBase Agentic AI Assignment (1).pdf" and create detailed @docs/problemstatement.md so that proper context of this project and problem that we are solving is stored there.
+- **Output:** first version of `docs/problemstatement.md`: assignment restated by section, an interpretation section with a pipeline sketch, example scenarios and a success checklist.
+- **Kept / changed / rejected, and why:** kept the structure. On review, the interpretation mixed the assignment's own requirements with the AI's assumptions (e.g. SQLite, rules + LLM). See A2.
+
+### A2. Review and revise the problem statement
+- **Date:** 2026-12-15
+- **Stage:** spec / problem framing
+- **Tool:** Claude Code (desktop app), Claude Opus 5.5
+- **What I did before prompting:** reviewed the A1 output and wrote three critiques.
+- **Prompt (verbatim):**
+  > Three things I would improve
+  > A. Separate original requirements from your assumptions
+  > For example, your document mentions:
+  > * Recommendations alongside alerts.
+  > * Rule-based + LLM reasoning.
+  > * SQLite and vector search.
+  > * Cross-video context.
+  > These are useful engineering decisions or interpretations, but not all are explicitly mandatory in the original assignment.
+  > Keep distinguishing:
+  > * Mandatory requirements
+  > * Your engineering assumptions
+  > * Optional enhancements
+  >
+  > B. Define what makes this an Agentic AI system
+  > Don't build just a video-description application with an LLM.
+  > Your architecture should demonstrate:
+  > * Stateful memory.
+  > * Context retrieval.
+  > * Decision-making.
+  > * Tool usage.
+  > * Rule evaluation.
+  > * Action recommendations.
+  >
+  > C. Include prompt engineering as a development artifact
+  > Your current document explains what needs to be built, but it doesn't yet contain your actual AI development prompts.
+- **Output:**
+  - `docs/problemstatement.md` rewritten with source tags: **[REQ]** mandatory, **[EVAL]** required only by the scoring criteria, **[OPT]** FlytBase's optional items, **[ASSUME]** our decisions.
+  - New §7 defining the six agentic properties and the agent loop; new §8 listing assumptions A1–A10 with justification; new §10 on prompts as an artifact.
+  - This prompt log created.
+- **Kept / changed / rejected, and why:**
+  - Split agreed. One nuance the AI pointed out: *recommendations* and *context across the whole video* are not in the "system should" list, but they **are** named in the evaluation criteria. They are tagged [EVAL] (effectively required) rather than [ASSUME]. *Rule-based + LLM* and *SQLite / vector search* are genuine assumptions and are tagged [ASSUME].
+  - _(add your own verdict here)_
+
+### A3. Generate the architecture
+- **Date:** 2026-12-15
+- **Stage:** architecture
+- **Tool:** Claude Code (desktop app), Claude Opus 5.5 (also loaded its bundled Claude API guidance to check current model, tool-use and caching behaviour)
+- **What I did before prompting:** _(fill in)_
+- **Prompt (verbatim):**
+  > generate detailed architecture for this project using @docs/problemstatement.md
+- **Output:** `docs/architecture.md`: design goals, six-layer architecture (ingestion → fusion/perception → memory → reasoning → storage/index → interfaces), component specs, input contract, rule DSL, decision-agent tools and output schema, guardrails (LLM cannot suppress hard-rule alerts), DB schema, flows, LLM usage table, testing and scalability design, traceability matrix, open decisions D1–D6.
+- **Kept / changed / rejected, and why:** kept the layered design, hard-rule guardrail, tools, memory and schema. **Changed** the LLM layer and the open decisions, see A4.
+
+### A4. Decide D1–D6: switch to OpenRouter, React, Railway
+- **Date:** 2026-12-15
+- **Stage:** architecture
+- **Tool:** Claude Code (desktop app), Claude Opus 5.5
+- **What I did before prompting:** reviewed the open decisions D1–D6 in `architecture.md §15` and decided each one myself, including rejecting the AI's Claude-only / Anthropic SDK lean in favour of a provider-independent gateway.
+- **Prompt (summary; full text in the session transcript):** a decision record covering:
+  - **D1 Decided:** OpenRouter API (`https://openrouter.ai/api/v1`, `/chat/completions`, `OPENROUTER_API_KEY`) as the single gateway + custom Python agent loop in FastAPI; our app executes its own seven tools; OpenRouter does not own the control loop. Reasons: one key for many providers, swap/compare models without changing business logic, keep control of tool permissions and hard rules, use OpenRouter routing/fallback where appropriate.
+  - **D2 Decided:** React + FastAPI (live feed, alerts + lifecycle, entity history, frame explorer, Q&A, agent trace; REST + SSE).
+  - **D3 Benchmark first:** no hard-coded Opus/Haiku; candidate families per workload (extraction / investigation / summary / Q&A across Claude, GPT, Gemini); economical model by default, stronger model for complex investigations; record model, provider, tokens, latency, cost per request; pin the model per investigation, no mid-conversation switching unless verified.
+  - **D4 Decided:** one optional offline video clip through the same pipeline; no live streaming / full CV.
+  - **D5 Decided:** SQLite + FTS5; vector search (OpenRouter embeddings) only if evaluation shows a retrieval problem.
+  - **D6 Decided:** Railway + Docker + persistent volume; key as a backend-only secret, never in React.
+  - Required `app/llm/` layout (`client`, `provider`, `model_registry`, `model_router`, `tool_executor`, `response_validator`, `prompts/`), env vars per workload, capability checks per model endpoint, mandatory Pydantic validation, and an internal `LLMResponse` so OpenRouter objects don't leak into business logic.
+- **Output:** `architecture.md` updated: tech-stack table; system context with OpenRouter; §7 rewritten (layering diagram, file responsibilities, `LLMResponse`, workloads + candidate families, capability checks, pinning/escalation/fallback, `llm_calls` observability, failure handling); new `llm_calls` table; React dashboard views; Railway deployment (multi-stage Docker, volume, env vars); tests for the LLM boundary, agent loop and model benchmark; §15 converted to a decision record. `problemstatement.md` assumptions A5, A7, A10 updated, A11–A12 added.
+- **Kept / changed / rejected, and why:** _(fill in your verdict)_
+
+### A5. Generate the phase-wise implementation plan
+- **Date:** 2026-12-15
+- **Stage:** planning
+- **Tool:** Claude Code (desktop app), Claude Opus 5.5
+- **What I did before prompting:** reviewed the updated `architecture.md` _(add notes)_
+- **Prompt (verbatim):**
+  > generate phase-wise @docs/implementation-plan.md using @docs/architecture.md
+- **Output (A5):** `docs/implementation-plan.md`: principles (LLM-free core first, deploy early, stub-first agents), phase dependency diagram and critical path, 2-day schedule with milestones M1–M6, phases P0–P10 with tasks mapped to architecture sections, files, tests and exit criteria, cut list, risks, definition of done mapped to [REQ]/[EVAL]/[OPT].
+- **Kept / changed / rejected, and why:** _(fill in)_
+
+### A6. Generate the edge-case catalogue
+- **Date:** 2026-12-15
+- **Stage:** planning / test design
+- **Tool:** Claude Code (desktop app), Claude Opus 5.5
+- **What I did before prompting:** reviewed `implementation-plan.md` _(add notes)_
+- **Prompt (verbatim):**
+  > generate @docs/edge-cases.md file covering all the corner scenarios using @docs/implementation-plan.md
+- **Output:** `docs/edge-cases.md`: six global invariants (I1–I6, e.g. "a hard-rule hit always yields exactly one open alert"); ~190 edge cases in 22 areas (input, clock, sync, zones, parser, entities, dwell, rules, alerts, guardrail and prompt injection, agent loop, OpenRouter boundary, routing/pinning, summaries/Q&A, storage, API/SSE, pre-computed runs, drone safety, time, UI, deployment, real video), each with expected behaviour, test type and phase; a sign-off table of behaviours the AI chose where the spec was silent; coverage by phase.
+- **Kept / changed / rejected, and why:** _(fill in, especially the §23 decisions)_
+
+### A7. Implement Phase 0 (project setup)
+- **Date:** 2026-12-15
+- **Stage:** component (setup)
+- **Tool:** Claude Code (desktop app), Claude Opus 5.5
+- **What I did before prompting:** reviewed `implementation-plan.md` and `edge-cases.md` _(add notes)_
+- **Prompt (verbatim):**
+  > Implement phase 0 as per @docs/implementation-plan.md
+- **Output:**
+  - `pyproject.toml` (FastAPI, Pydantic v2, pydantic-settings, httpx, PyYAML; dev: pytest, pytest-asyncio, respx, ruff), module skeleton for every package in architecture §17 (docstrings name the phase/task that fills each one).
+  - `app/settings.py` (env-driven; `DATABASE_PATH` required; key as `SecretStr`; blank values treated as unset), `app/storage/db.py` (FTS5 and DB-path start-up checks), `app/api/main.py` (`create_app()`, `/healthz`, `/api` router, React build served from `/`).
+  - React + Vite + TypeScript shell in `web/` that shows backend status.
+  - `tasks.py` cross-platform task runner, GitHub Actions CI, `.gitignore`, `.env.example`, `README.md`; git initialised (nothing committed).
+  - 10 tests: EC-DEP-05, EC-DEP-06, EC-DB-03, I5 (key not in repr or `/healthz`), DB directory creation, API routes beat the static catch-all.
+- **Deviations from the plan, made by the AI:** settings in `app/settings.py` instead of `config/settings.py`; `tasks.py` instead of a Makefile (no `make` on Windows); all API routes under `/api`; EC-ZONE-07 moved to Phase 1.
+- **Kept / changed / rejected, and why:** _(fill in)_
+
+---
+
+## Part B: Runtime prompts (agent's own prompts)
+
+_None yet. Add each prompt the agent uses at runtime (system prompt, tool descriptions, summary prompt, Q&A prompt) with a version number, the change made and the reason._
+
+```
+### B<n>. <prompt name> v<k>
+- Used by: (component / tool)
+- Prompt:
+- Change from previous version and why:
+- Observed effect (example input → output):
+```

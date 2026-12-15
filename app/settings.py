@@ -1,0 +1,73 @@
+"""Environment-driven settings (architecture §7.2, §16).
+
+Values come from environment variables, or from a local `.env` file in development.
+`DATABASE_PATH` is required (edge case EC-DEP-05). The OpenRouter key is optional: without it
+the app runs the deterministic, rule-based path only (EC-DEP-06). The key is a `SecretStr`,
+so it never appears in reprs or logs (invariant I5).
+"""
+
+from functools import lru_cache
+from pathlib import Path
+
+from pydantic import Field, SecretStr, field_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+WORKLOADS = ("extraction", "decision", "summary", "qa")
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+
+    # Storage
+    database_path: Path
+    property_config_path: Path = Path("config/property.yaml")
+
+    # LLM gateway (OpenRouter)
+    openrouter_api_key: SecretStr | None = None
+    openrouter_base_url: str = "https://openrouter.ai/api/v1"
+
+    # Model ID per workload, chosen from the live OpenRouter catalogue (D3: benchmark first)
+    extraction_model: str | None = None
+    decision_model: str | None = None
+    summary_model: str | None = None
+    qa_model: str | None = None
+    decision_escalation_model: str | None = None
+    vision_model: str | None = None
+
+    # Public-demo limits (architecture §11)
+    live_runs_per_client_per_day: int = Field(default=5, ge=0)
+    ask_per_client_per_day: int = Field(default=20, ge=0)
+    daily_llm_budget_usd: float = Field(default=2.0, ge=0)
+
+    log_level: str = "INFO"
+
+    @field_validator(
+        "openrouter_api_key",
+        "extraction_model",
+        "decision_model",
+        "summary_model",
+        "qa_model",
+        "decision_escalation_model",
+        "vision_model",
+        mode="before",
+    )
+    @classmethod
+    def _blank_is_none(cls, value: object) -> object:
+        """Treat empty strings (e.g. `OPENROUTER_API_KEY=` in .env) as unset."""
+        if isinstance(value, str) and not value.strip():
+            return None
+        return value
+
+    @property
+    def llm_enabled(self) -> bool:
+        return self.openrouter_api_key is not None
+
+    def workload_model(self, workload: str) -> str | None:
+        if workload not in WORKLOADS:
+            raise ValueError(f"unknown workload: {workload}")
+        return getattr(self, f"{workload}_model")
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()  # type: ignore[call-arg]  # values come from the environment

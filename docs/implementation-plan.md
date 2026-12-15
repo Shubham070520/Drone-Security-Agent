@@ -1,0 +1,315 @@
+# Implementation Plan — Drone Security Analyst Agent
+
+> Built from [`architecture.md`](architecture.md) (section numbers below, e.g. §4.4, refer to it) and [`problemstatement.md`](problemstatement.md). Tags: **[REQ]** mandatory, **[EVAL]** scored, **[OPT]** brownie point, **[ASSUME]** our decision.
+> Time box: **2 days** (assignment window). Status: **plan, no code yet.**
+
+---
+
+## 0. How this plan is built
+
+**Principles**
+1. **LLM-free core first.** Phases 1–2 produce every [REQ] capability (C1–C4) with no LLM at all. If everything after that slips, the submission still meets the mandatory bar and the tests still pass.
+2. **Vertical slices, always runnable.** Each phase ends with something that runs end to end and is covered by tests.
+3. **Deploy early.** A skeleton goes to Railway at the end of Day 1 so hosting problems surface while there is time to fix them.
+4. **The LLM sits behind interfaces.** Agents are built and tested against `StubProvider` first; real OpenRouter calls are added after.
+5. **Evidence as we go.** Every significant AI-assisted step gets a [`prompt-log.md`](prompt-log.md) entry when it happens, not at the end. Benchmark numbers come from the `llm_calls` table, not estimates.
+
+**Phase map**
+
+```mermaid
+flowchart LR
+    P0["P0 Setup"] --> P1["P1 Ingest + index<br/>C1 · C2 · C4"]
+    P1 --> P2["P2 Memory · rules · alerts<br/>C3"]
+    P0 --> P3["P3 LLM layer<br/>OpenRouter · stub"]
+    P2 --> P4["P4 Agents<br/>decision · summary · Q&A"]
+    P3 --> P4
+    P2 --> P5["P5 API + SSE"]
+    P4 --> P5
+    P5 --> P6["P6 React dashboard"]
+    P5 --> P7["P7 Deploy (Railway)"]
+    P6 --> P7
+    P4 --> P8["P8 Benchmark + evaluation"]
+    P7 --> P9["P9 Optional: real video"]
+    P8 --> P10["P10 Report + video"]
+    P9 --> P10
+```
+
+**Critical path:** P0 → P1 → P2 → P4 → P5 → P6 → P7 → P10. P3 can be built alongside P1–P2; P8 and P9 are off the critical path.
+
+---
+
+## 1. Schedule
+
+| Slot | Phases | Milestone at end |
+|---|---|---|
+| Day 1, morning | P0, P1 | **M1:** scenario replays into SQLite; frames queryable by time / object / text |
+| Day 1, afternoon | P2, P3 (in parallel where possible) | **M2:** all [REQ] logs and alerts fire deterministically; golden tests green. LLM layer works against the stub and one real OpenRouter call |
+| Day 1, evening | P5 (skeleton), P7 (first deploy) | **M3:** API + SSE live on Railway with pre-computed scenario data |
+| Day 2, morning | P4, P6 | **M4:** decision agent, summaries and Q&A working; dashboard shows feed, alerts, trace |
+| Day 2, midday | P8, P7 (final deploy) | **M5:** model benchmark run; models chosen; deployed with real LLM decisions |
+| Day 2, afternoon | P9 (only if M5 is on time), P10 | **M6:** report, walkthrough video, submission |
+
+If a milestone slips by more than ~2 hours, apply the cut list (§13) before moving on.
+
+---
+
+## 2. Phase 0 — Project setup
+
+**Goal:** a repo that installs, lints, tests and builds in one command each.
+
+| Task | Output |
+|---|---|
+| Init git; Python project (`pyproject.toml`, Python 3.12, FastAPI, Pydantic v2, httpx, PyYAML, pytest, respx, ruff) | Repo root |
+| Create the layout from §17 with empty modules | `app/…`, `tests/…`, `scenarios/`, `config/`, `scripts/`, `bench/` |
+| `app/settings.py` with Pydantic settings: `OPENROUTER_API_KEY`, `OPENROUTER_BASE_URL`, workload model IDs, `DATABASE_PATH`, rate limits (moved from `config/` so `config/` holds only data files) | Env-driven config |
+| `.env.example` (no secrets), `.gitignore` (includes `.env`, `*.db`, `web/node_modules`, `web/dist`) | Safe defaults |
+| React app scaffold with Vite in `web/` | `web/` builds to `web/dist` |
+| Task script `tasks.py` (cross-platform; no `make` on Windows): `install`, `lint`, `format`, `test`, `run`, `web`, `build`, `check` | One-command workflow |
+| Minimal CI (GitHub Actions): ruff + pytest + web build | Green pipeline |
+
+**Exit criteria:** `pytest` runs (0 tests OK), `uvicorn app.api.main:app` serves `/healthz`, `npm run build` succeeds.
+**Prompt log:** A5 (this plan) and the setup prompt.
+
+**Status: done (2026-12-15).** 10 tests green (settings, start-up checks EC-DB-03 / EC-DEP-05 / EC-DEP-06, I5 key not leaked, static dashboard served behind API routes); ruff clean; web build OK. Decision taken here: all API routes live under `/api` (only `/healthz` stays at the root), so the dashboard can be served from `/` and proxied cleanly in development. EC-ZONE-07 (polygon validation) moves to P1 with the property config.
+
+---
+
+## 3. Phase 1 — Ingestion, perception and the frame index (C1, C2, C4) [REQ]
+
+**Goal:** a scenario file plays through the pipeline and every frame, detection and log line lands in a queryable SQLite index. No LLM.
+
+| # | Task | Arch ref | Output |
+|---|---|---|---|
+| 1.1 | Pydantic models for `FrameEvent`, `TelemetryEvent`, `Detection`, `RuleHit`, `Decision`, `Alert` | §4.1, §4.5 | `app/models.py` |
+| 1.2 | Scenario format + loader (YAML), validated on load | §4.1 | `app/ingest/scenario_loader.py` |
+| 1.3 | Write the first scenarios: `normal_day`, `night_intrusion`, `repeat_vehicle`, `drone_low_battery`, `mixed_emergency` (AI-drafted, hand-reviewed) | §4.1, problem §9 | `scenarios/*.yaml` |
+| 1.4 | Simulated clock + replay controller (instant / 1× / 10×; event time only) | §4.1, §8 | `app/ingest/clock.py` |
+| 1.5 | In-process event bus (`asyncio.Queue`) | §4.1 | `app/ingest/bus.py` |
+| 1.6 | Synchroniser (nearest telemetry within ±2 s; `telemetry_missing` flag; small reorder buffer) | §4.2, §10 | `app/perception/sync.py` |
+| 1.7 | Property config + zone resolver (polygons, fallback to `zone_hint`) | §4.2, §9 | `config/property.yaml`, `app/perception/zones.py` |
+| 1.8 | **Rule/lexicon detection parser** (object types, colours, makes/models, clothing, actions, counts) — **the AI-generated component [REQ]**: lexicon and patterns generated with Claude Code, then reviewed and tested | §4.2 | `app/perception/parser_rules.py`, `app/perception/lexicon.yaml` |
+| 1.9 | SQLite schema incl. `frames_fts` (FTS5), indexes, `decisions`, `llm_calls`; migration on start | §4.7 | `app/storage/schema.sql`, `db.py` |
+| 1.10 | Index query functions: by time range, object type, zone, entity, full text | §4.7 | `app/storage/index.py` |
+| 1.11 | Event log writer producing PDF-style lines ("Blue Ford F150 spotted at garage, 12:00.") | §4.6, §5.1 | `app/storage/events.py` |
+| 1.12 | CLI: `python -m app.run scenarios/normal_day.yaml` prints the log | — | Demo-able without UI |
+
+**Tests**
+- Unit: parser (colour/make/type/plate extraction, synonyms such as truck/pickup, negatives), zone resolver, synchroniser tolerance and reordering, clock ordering.
+- Scenario: "truck logged correctly" [REQ example]; frames between 00:00–01:00 return the right IDs; `frames_fts MATCH 'hoodie'` finds the hoodie frame.
+
+**Exit (M1):** replaying any bundled scenario fills the DB; every query in §4.7's table returns the expected rows; tests green.
+
+---
+
+## 4. Phase 2 — Memory, rules and alerts (C3) [REQ] + context across the video [EVAL]
+
+**Goal:** deterministic security and safety alerts with de-duplication and lifecycle, built on stateful memory. Still no LLM.
+
+| # | Task | Arch ref | Output |
+|---|---|---|---|
+| 2.1 | Entity tracker: attribute signature, compatible-match, visits with `visit_gap`, `today` counters | §4.3 | `app/memory/tracker.py` |
+| 2.2 | Dwell timers per (entity, zone) with `max_gap` | §4.3 | `app/memory/dwell.py` |
+| 2.3 | Working memory persistence + reload on restart | §4.3, §10 | `app/memory/state.py` |
+| 2.4 | Rule DSL loader + evaluator (object, zone_in, time_window incl. across midnight, dwell, visits, telemetry thresholds, hard/soft, cooldown, template) | §4.4 | `app/reasoning/rules.py` |
+| 2.5 | Rule set: night loitering, restricted zone, unknown vehicle at night, repeat vehicle, perimeter crossing, battery low, GPS loss, altitude band, telemetry gap, geofence, fire/smoke, gate open at night (AI-drafted, reviewed) | §4.4 | `app/reasoning/rules.yaml` |
+| 2.6 | Alert manager: template alert on every hard hit, de-dup by `rule_id+entity_id+zone` within cooldown, lifecycle `open → updated → acknowledged → resolved`, auto-resolve | §4.6 | `app/reasoning/alerts.py` |
+| 2.7 | Guardrail in code: `apply_decision()` refuses `suppress`/`downgrade` on hard hits | §4.5 | `app/reasoning/alerts.py` |
+| 2.8 | Pipeline orchestrator wiring ingest → perception → memory → rules → alerts → storage, with a hook where the decision agent will plug in (no-op for now) | §3 | `app/pipeline.py` |
+
+**Tests**
+- Unit: each rule (inside/outside window, midnight wrap, thresholds at the boundary), tracker matching and visit counting, dwell open/extend/close, de-dup and cooldown, lifecycle transitions.
+- Golden scenarios: "alert raised at 00:01" for night loitering [REQ example]; "Blue Ford F150 entered twice today"; battery alert fires once; one loiterer across many frames → **one** alert.
+- Emergency scenarios: battery low + intrusion at the same time; GPS loss; telemetry gap; fire mentioned in a frame.
+- Guardrail: a decision of `suppress` on a hard hit leaves the alert open.
+
+**Exit (M2, part 1):** every [REQ] capability works and is tested without any LLM.
+
+---
+
+## 5. Phase 3 — LLM layer (OpenRouter behind our interface)
+
+**Goal:** a provider-independent LLM layer that is tested without network calls and verified with one real call. Can run in parallel with P1–P2.
+
+| # | Task | Arch ref | Output |
+|---|---|---|---|
+| 3.1 | Read OpenRouter's current docs; record the exact request/response fields we rely on (tools, response format, provider preferences, usage/cost, error codes) | §7.3 | Notes in `app/llm/README.md` |
+| 3.2 | `LLMProvider` protocol, `LLMResponse`, `ToolCall`; `StubProvider` (scripted responses) | §7.1 | `app/llm/provider.py` |
+| 3.3 | OpenRouter `client.py`: httpx async, auth header from settings, timeouts, bounded retry on 429/5xx, error mapping (auth, credits, rate limit, content filter), key never logged | §7.1, §7.7 | `app/llm/client.py` |
+| 3.4 | OpenRouter → `LLMResponse` mapping (content, tool calls, model, provider, tokens, cost, latency, generation id) | §7.1 | `app/llm/provider.py` |
+| 3.5 | `model_registry.py`: workload → model ID from env, required capabilities, settings, escalation target | §7.2 | `app/llm/model_registry.py` |
+| 3.6 | `model_router.py`: choose model, pin per investigation, escalation as a *new* investigation | §7.4 | `app/llm/model_router.py` |
+| 3.7 | `tool_executor.py`: registry of the seven tools with Pydantic arg models, per-workload allow-list, timeouts, errors returned as tool results | §4.5 | `app/llm/tool_executor.py`, `app/reasoning/tools.py` |
+| 3.8 | `response_validator.py`: Pydantic validation, one repair retry with the error | §4.5, §7.7 | `app/llm/response_validator.py` |
+| 3.9 | `llm_calls` logging on every request | §7.5 | Storage hook |
+| 3.10 | `scripts/check_models.py`: query the OpenRouter models API, verify each configured ID has the needed capabilities | §7.3 | Script, also run at start-up |
+| 3.11 | Pick **provisional** model IDs per workload from the live catalogue (one per candidate family) so P4 can run; final choice in P8 | §7.2 | `.env` (local), notes |
+
+**Tests:** recorded OpenRouter responses replayed with `respx` (plain text, tool calls, JSON output, 429, 402, 5xx, malformed); mapping to `LLMResponse`; retry/backoff bounds; key absent from logs; tool allow-list; argument validation; validator repair path. One opt-in live smoke test (`pytest -m live`), excluded from CI.
+
+**Exit (M2, part 2):** stub-based tests green; `check_models.py` passes for the provisional models; one real tool-calling round trip succeeds and writes an `llm_calls` row.
+
+---
+
+## 6. Phase 4 — Agents: decision, summaries, extractor fallback, Q&A
+
+**Goal:** the agentic behaviour on top of the deterministic core: retrieval, decisions, recommendations, summaries, Q&A.
+
+| # | Task | Arch ref | Output |
+|---|---|---|---|
+| 4.1 | Runtime prompts v1: decision agent, extraction, summarisation, Q&A; stable-prefix-first layout; frame text in marked data blocks | §7.6 | `app/llm/prompts/*.py`, prompt-log Part B (B1–B4) |
+| 4.2 | Decision agent loop: triggers (rule hit, novelty), bounded tool rounds, pinned model, final `Decision` JSON, validation + repair, escalation | §4.5, §7.4 | `app/reasoning/decision_agent.py` |
+| 4.3 | Wire decisions into the alert manager (escalate, merge, add rationale/recommendation; soft downgrades with reason; guardrail enforced) and write `decisions` rows with tool trace | §4.5, §4.6 | Pipeline hook from 2.8 |
+| 4.4 | Run the agent **asynchronously** so template alerts appear immediately and are updated when the decision arrives | §5.2 | Background task queue |
+| 4.5 | Rolling summaries on event time (every 15 min) + end-of-video one-sentence summary [OPT] | §4.3, §4.8 | `app/memory/summaries.py` |
+| 4.6 | LLM extractor fallback when the lexicon parser finds nothing | §4.2 | `app/perception/parser_llm.py` |
+| 4.7 | Q&A agent: same tools, read-only allow-list, answers cite frame IDs/timestamps | §4.8 | `app/reasoning/qa_agent.py` |
+| 4.8 | **Pre-computed runs:** record LLM decisions for each bundled scenario so the public demo replays them without new calls | §11 | `scenarios/precomputed/` + replay provider |
+
+**Tests:** with `StubProvider` — decision updates the template alert, does not create a second one; `suppress` on hard hit is ignored; forbidden tool is rejected; round cap reached → template stands; invalid JSON twice → `invalid_output`; escalation starts a new investigation with the stronger model; prompt-injection text in a frame does not change the outcome; Q&A cannot call `raise_alert`.
+
+**Exit (M4, backend):** night-intrusion scenario produces one alert with rationale, recommendation and evidence frames; repeat-vehicle scenario downgrades with a reason; summaries appear; Q&A answers "What objects were in the video?" with citations.
+
+---
+
+## 7. Phase 5 — API and live stream
+
+**Goal:** everything the dashboard and reviewers need, over REST + SSE.
+
+| # | Task | Arch ref |
+|---|---|---|
+| 5.1 | `POST /runs` (scenario, speed, mode: `precomputed` default / `live`), `GET /runs/{id}/stream` (SSE: frames, log lines, alerts, decisions, summaries) | §4.9 |
+| 5.2 | `GET /frames` (time, object, zone, entity, `q`), `GET /alerts`, `PATCH /alerts/{id}` (acknowledge/resolve), `GET /events`, `GET /entities`, `GET /entities/{id}` | §4.9 |
+| 5.3 | `POST /ask`, `GET /summary`, `GET /decisions/{id}` (trace incl. `llm_calls`), `GET /scenarios` | §4.9 |
+| 5.4 | Rate limiting for `live` runs and `/ask` (per client, per day); daily LLM spend cap from `llm_calls` | §11 |
+| 5.5 | Serve `web/dist` as static files; `/healthz` | §16 |
+| 5.6 | Start-up: migrate DB, capability check, seed pre-computed runs if empty | §16 |
+
+**Tests:** FastAPI `TestClient` for each endpoint; SSE stream emits events in order for an instant replay; rate limit returns 429; no response contains the API key or settings.
+
+**Exit (M3/M4):** a full scenario can be driven and inspected using only HTTP.
+
+---
+
+## 8. Phase 6 — React dashboard [OPT]
+
+**Goal:** make the agent's behaviour visible to evaluators who will not read code (G7).
+
+| # | View | Content |
+|---|---|---|
+| 6.1 | Shell | Scenario picker, play/pause/speed, mode (pre-computed/live), SSE connection |
+| 6.2 | Live event feed | Frame text (or image for the video clip), telemetry (battery, altitude, zone), log lines |
+| 6.3 | Alerts | Severity, message, rule ID, recommendation, rationale, evidence links, lifecycle buttons |
+| 6.4 | Entity history | Visits, zones, dwell, previous alerts |
+| 6.5 | Frame explorer | Filters for time / object / zone / entity + text search; click-through to a frame |
+| 6.6 | Q&A | Chat box; answers with clickable frame citations; one-sentence summary |
+| 6.7 | Agent execution trace | Per decision: trigger, tool calls with arguments and results, model, provider, tokens, cost, latency, guardrail notes |
+
+Keep it plain and readable: one page with tabs or panels, no design system work. API client typed from the backend's Pydantic schemas (OpenAPI) if time allows.
+
+**Exit (M4):** a reviewer can run the night-intrusion scenario and see the alert open, get enriched by the agent, and inspect the trace that produced it.
+
+---
+
+## 9. Phase 7 — Deployment (Railway)
+
+| # | Task | Arch ref |
+|---|---|---|
+| 7.1 | Multi-stage Dockerfile (Node build → Python runtime), non-root user, `uvicorn` entrypoint | §16 |
+| 7.2 | Check current Railway pricing, volume limits and sleep behaviour; pick plan | §16, D6 |
+| 7.3 | Railway service + volume at `/data`; variables (`OPENROUTER_API_KEY` as secret, model IDs, `DATABASE_PATH`, limits); single replica; health check `/healthz` | §16 |
+| 7.4 | Dedicated OpenRouter key with a credit limit for the demo | §11 |
+| 7.5 | **First deploy at end of Day 1** (pre-computed data only); final deploy on Day 2 | §1 schedule |
+| 7.6 | Post-deploy smoke checks: health, scenario replay, frame query, alerts, Q&A, frontend bundle contains no key | — |
+
+**Exit (M5):** public link works from a fresh browser; restart keeps data; spend is capped.
+
+---
+
+## 10. Phase 8 — Benchmark and evaluation [EVAL: Experimentation 30%]
+
+**Goal:** turn "we tried things" into numbers for the report.
+
+| # | Experiment | Measure |
+|---|---|---|
+| 8.1 | Model benchmark per workload (D3): 2–3 candidates from different families, same scenarios and prompts | Accuracy vs labels, validation-failure rate, tool-call correctness, latency, cost (from `llm_calls`) |
+| 8.2 | Lexicon parser vs LLM extractor | Precision/recall on labelled frames, cost, latency |
+| 8.3 | Decision quality: labelled set of rule hits with expected action/severity | Agreement rate; usefulness of recommendations (manual 1–5 rating) |
+| 8.4 | Escalation: cheap-only vs cheap + escalation | Quality gained vs extra cost |
+| 8.5 | Dynamic inputs: randomised scenario generator (synonyms, noise, jitter, reordering) | Invariants hold ("hard hit → exactly one open alert") |
+| 8.6 | Prompt iterations (v1 → v2) for the decision agent | Before/after on 8.3; recorded in prompt-log Part B |
+
+**Output:** `bench/results/*.json` + a short `docs/evaluation.md` table; final model IDs set in Railway variables.
+
+---
+
+## 11. Phase 9 — Optional: one real video clip (D4) [ASSUME A7]
+
+Only if M5 is on time.
+
+| Task | Output |
+|---|---|
+| Choose one public/licensed short clip (e.g. a parking lot or gate) | Source + licence noted |
+| Offline script: OpenCV sample at 1 fps → vision model via OpenRouter → caption in frame format → synthetic telemetry → scenario file | `app/ingest/video_adapter.py`, `scenarios/real_clip.yaml` |
+| Cache captions and keyframe thumbnails; replay through the normal pipeline | Shows in dashboard with images |
+
+**Exit:** the clip plays through the same pipeline and produces at least one log line and alert.
+
+---
+
+## 12. Phase 10 — Report, walkthrough video, submission [REQ]
+
+| Item | Content | Source |
+|---|---|---|
+| Report (1–2 pages) | Design decisions, architecture diagram, AI tool usage with specific examples, what worked / what didn't, evaluation numbers, scalability | `architecture.md`, `prompt-log.md`, `docs/evaluation.md` |
+| README | Run locally, env vars, tests, deploy, scenario list | Repo root |
+| Walkthrough video (5–8 min, own voice) | ~20% process (prompts, decisions, what changed), ~80% demo (scenarios, alerts, trace, Q&A, frame queries, tests) | Problem statement §6 |
+| Submission | Deployed link, repo, report, video | — |
+
+Final checks against the checklist in problem statement §11; complete the "kept / changed" fields in `prompt-log.md`.
+
+---
+
+## 13. Cut list (apply in this order if behind)
+
+1. P9 real video.
+2. Benchmark breadth (P8): one candidate per workload family pair instead of three; keep parser-vs-LLM comparison.
+3. Escalation model (keep single decision model).
+4. Dashboard extras: entity history and frame explorer become simple tables; keep alerts, feed and agent trace.
+5. LLM extractor fallback (lexicon parser only).
+6. Q&A [OPT] (keep summaries).
+
+**Never cut:** P1–P2 ([REQ] core and tests), hard-rule guardrail, deployment, report and video.
+
+---
+
+## 14. Risks and mitigations
+
+| Risk | Mitigation |
+|---|---|
+| Model on OpenRouter lacks reliable tool calling / JSON schema on the routed provider | `check_models.py` at start-up; provider routing restricted to endpoints with required parameters; Pydantic validation + repair; template alerts never depend on the LLM |
+| OpenRouter parameter names differ from assumptions | P3.1 reads current docs first; recorded-response tests pin behaviour |
+| LLM cost from public demo traffic | Pre-computed runs by default; rate limits; daily cap; key with credit limit |
+| Railway volume / sleep / pricing surprises | First deploy on Day 1; DB can be re-seeded from bundled scenarios; image is portable |
+| SQLite FTS5 missing in the runtime image | Check `sqlite3` compile options in the Docker image during P0/P7; use an image with FTS5 (standard CPython builds include it) |
+| Time overrun | Milestones + cut list (§13); critical path is LLM-free |
+| Non-determinism makes tests flaky | All golden tests use `StubProvider` and event time; live LLM tests opt-in only |
+
+---
+
+## 15. Definition of done (mapped to requirements)
+
+| Requirement | Done when | Phase |
+|---|---|---|
+| C1 Process telemetry + frames [REQ] | Bundled scenarios replay at any speed | P1 |
+| C2 Identify, log with context [REQ] | PDF-style log lines with entity context ("entered twice today") | P1, P2 |
+| C3 Security + safety alerts [REQ] | All rules tested; one alert per incident; guardrail enforced | P2, P4 |
+| C4 Frame index by time/object [REQ] | API + UI queries by time, object, zone, entity, text | P1, P5, P6 |
+| AI-generated component [REQ] | Lexicon parser (and rule set) generated with AI, reviewed, tested; logged in prompt-log | P1, P2 |
+| Tests [REQ] | Unit, golden, emergency, guardrail, LLM-boundary tests green in CI | P1–P5 |
+| Recommendations [EVAL] | Every agent-reviewed alert has a recommendation | P4 |
+| Context across video [EVAL] | Memory, summaries, retrieval tools visible in trace | P2, P4, P6 |
+| Experimentation [EVAL] | Benchmark and comparison numbers in the report | P8 |
+| Scalability [EVAL] | Report section from §13 with measured numbers | P10 |
+| Dashboard, summary, Q&A [OPT] | Working in the deployed app | P4, P6 |
+| Deployed link [REQ] | Public Railway URL, live through review | P7 |
+| Report + video [REQ] | Submitted | P10 |
