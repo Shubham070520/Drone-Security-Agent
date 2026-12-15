@@ -58,6 +58,20 @@ def test_ec_route_02_check_and_disable(make_settings) -> None:
     assert not reg.enabled("decision") and not reg.enabled("qa") and reg.enabled("summary")
 
 
+def test_temperature_dropped_where_the_model_does_not_support_it(make_settings) -> None:
+    # Live finding: with require_parameters, a sent-but-unsupported parameter matches no provider,
+    # and Claude 5.5 models don't list `temperature` on OpenRouter.
+    reg = ModelRegistry.from_settings(
+        make_settings(
+            openrouter_api_key="k", decision_model=SONNET, summary_model="vendor/text-only"
+        )
+    )
+    assert reg.get("decision").temperature == 0.2  # before the catalogue check
+    reg.apply_check(payloads.catalogue())
+    assert reg.get("decision").temperature is None
+    assert reg.get("summary").temperature == 0.3  # model lists temperature: kept
+
+
 def test_router_pins_and_escalates_as_a_new_investigation(settings) -> None:
     router = ModelRouter(ModelRegistry.from_settings(settings))
     inv = router.start("decision")

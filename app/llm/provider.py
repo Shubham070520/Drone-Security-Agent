@@ -131,7 +131,10 @@ class OpenRouterProvider:
         body: dict[str, Any] = {
             "model": req.model,
             "messages": req.messages,
-            "max_completion_tokens": req.max_output_tokens,
+            # `max_tokens`, not `max_completion_tokens`: with require_parameters, OpenRouter only
+            # routes to providers that list every sent parameter, and for Claude 5.5 only Azure
+            # lists `max_completion_tokens` while all of them list `max_tokens` (live test, A12).
+            "max_tokens": req.max_output_tokens,
         }
         if req.temperature is not None:
             body["temperature"] = req.temperature
@@ -148,7 +151,8 @@ class OpenRouterProvider:
                 for t in req.tools
             ]
             body["tool_choice"] = "auto"
-            body["parallel_tool_calls"] = True
+            # No `parallel_tool_calls`: no Claude 5.5 provider lists it, so with
+            # require_parameters it matches no endpoint. Parallel calls are the default anyway.
         if req.response_schema is not None:
             body["response_format"] = {
                 "type": "json_schema",
@@ -214,11 +218,24 @@ def parse_chat_response(data: dict[str, Any], latency_ms: int = 0) -> LLMRespons
         input_tokens=int(usage.get("prompt_tokens") or 0),
         output_tokens=int(usage.get("completion_tokens") or 0),
         cached_tokens=details.get("cached_tokens"),
-        cost=usage.get("cost"),
+        cost=_total_cost(usage),
         latency_ms=latency_ms,
         generation_id=data.get("id"),
         refusal=message.get("refusal") or None,
     )
+
+
+def _total_cost(usage: dict[str, Any]) -> float | None:
+    """USD actually spent on the call.
+
+    With BYOK (`is_byok: true`) `usage.cost` is only OpenRouter's fee (often 0); the provider
+    bills `cost_details.upstream_inference_cost` to the user's own key (live finding, A12).
+    """
+    cost = usage.get("cost")
+    upstream = (usage.get("cost_details") or {}).get("upstream_inference_cost")
+    if usage.get("is_byok") and upstream is not None:
+        return float(cost or 0) + float(upstream)
+    return cost
 
 
 # -- stub ---------------------------------------------------------------------------

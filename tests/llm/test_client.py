@@ -59,7 +59,8 @@ def test_body_for_tools_and_schema(provider) -> None:
             temperature=0.2,
         )
     )
-    assert body["max_completion_tokens"] == 1024 and body["temperature"] == 0.2
+    assert body["max_tokens"] == 1024 and body["temperature"] == 0.2
+    assert "max_completion_tokens" not in body
     assert body["tools"][0] == {
         "type": "function",
         "function": {
@@ -68,7 +69,8 @@ def test_body_for_tools_and_schema(provider) -> None:
             "parameters": {"type": "object", "properties": {}},
         },
     }
-    assert body["tool_choice"] == "auto" and body["parallel_tool_calls"] is True
+    # parallel_tool_calls would match no Claude 5.5 provider under require_parameters.
+    assert body["tool_choice"] == "auto" and "parallel_tool_calls" not in body
     assert body["response_format"] == {
         "type": "json_schema",
         "json_schema": {"name": "Decision", "strict": True, "schema": {"type": "object"}},
@@ -144,6 +146,22 @@ def test_content_parts_are_joined() -> None:
         {"type": "text", "text": "b"},
     ]
     assert parse_chat_response(body).content == "ab"
+
+
+def test_byok_cost_includes_upstream_inference() -> None:
+    # Live finding: with BYOK, usage.cost is OpenRouter's fee (0) and the provider's charge
+    # is in cost_details.upstream_inference_cost.
+    body = payloads.chat()
+    body["usage"] = {
+        "prompt_tokens": 13,
+        "completion_tokens": 5,
+        "cost": 0,
+        "is_byok": True,
+        "cost_details": {"upstream_inference_cost": 7.6e-05},
+    }
+    assert parse_chat_response(body).cost == pytest.approx(7.6e-05)
+    body["usage"] = {"prompt_tokens": 13, "completion_tokens": 5, "cost": 0.0002}
+    assert parse_chat_response(body).cost == pytest.approx(0.0002)  # credits: cost as reported
 
 
 # -- errors ------------------------------------------------------------------------

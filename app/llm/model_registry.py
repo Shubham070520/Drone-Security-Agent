@@ -4,7 +4,7 @@ No model is hard-coded: each workload reads its model ID from settings (env). A 
 model is unset is disabled (EC-ROUTE-01); the deterministic pipeline never depends on it.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any, Literal
 
 from app.settings import Settings
@@ -119,9 +119,18 @@ class ModelRegistry:
         return problems
 
     def apply_check(self, catalogue: list[dict[str, Any]]) -> list[CapabilityProblem]:
-        """Start-up variant: disable workloads whose primary model fails (EC-ROUTE-02)."""
+        """Start-up variant: disable workloads whose primary model fails (EC-ROUTE-02).
+
+        Also drops `temperature` for models that don't list it: with require_parameters a
+        sent-but-unsupported parameter matches no provider (Claude 5.5 has no temperature).
+        """
         problems = self.check(catalogue)
         for p in problems:
             if p.model == self._configs[p.workload].model:
                 self.disable(p.workload, f"{p.model}: {p.problem}")
+        by_id = {entry.get("id"): entry for entry in catalogue}
+        for workload, cfg in self._configs.items():
+            entry = by_id.get(cfg.model)
+            if entry is not None and "temperature" not in (entry.get("supported_parameters") or []):
+                self._configs[workload] = replace(cfg, temperature=None)
         return problems

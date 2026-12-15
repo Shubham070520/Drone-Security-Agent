@@ -200,9 +200,20 @@ Evidence of how AI tools were directed while building the Drone Security Analyst
   - Read OpenRouter's docs and the live public models catalogue before writing the client; recorded the exact fields in `app/llm/README.md`.
   - `provider.py` (`LLMRequest`/`LLMResponse`, OpenRouter mapping, `StubProvider`), `client.py` (retries, `Retry-After`, error kinds, errors inside HTTP 200), `model_registry.py`, `model_router.py` (pinning, escalation as a new investigation, fallback only before the first response), the seven tools + `tool_executor.py`, `response_validator.py` (one repair), `recorder.py` (`llm_calls`), `scripts/check_models.py`, start-up capability check.
   - 59 new tests (304 total) plus an opt-in live test.
-- **What reading the docs changed (evidence that checking mattered):** `max_tokens` is deprecated → `max_completion_tokens`; tools and JSON schema are only *soft* preferences unless `require_parameters` is set; errors can come back with HTTP 200; there's no upstream-provider field in the response; cost units are documented inconsistently.
+- **What reading the docs changed (evidence that checking mattered):** `max_tokens` is deprecated → `max_completion_tokens` (later reversed by the live test, A12); tools and JSON schema are only *soft* preferences unless `require_parameters` is set; errors can come back with HTTP 200; there's no upstream-provider field in the response; cost units are documented inconsistently.
 - **Caught in self-review before running:** a model-match check that would have accepted `claude-sonnet-5` as `claude-sonnet-5.5`; placeholder code left in a tool.
 - **Not done:** the live tool-calling round trip needs an OpenRouter key.
+- **Kept / changed / rejected, and why:** _(fill in)_
+
+### A12. Run the live round trip
+- **Date:** 2026-12-15
+- **Stage:** testing
+- **Tool:** Claude Code (desktop app), Claude Opus 5.5
+- **What I did before prompting:** added my OpenRouter key to the local `.env`; told the agent not to read the key.
+- **Prompt (verbatim):**
+  > run it
+- **Output:** the key was loaded into the test process only, never printed. First run failed: `400 No endpoints found that can handle the requested parameters`. The agent compared our request with each provider's supported parameters (public `/models/{id}/endpoints`) and found that no Claude 5.5 provider lists `parallel_tool_calls` or `temperature`, and only Azure lists `max_completion_tokens`. Fixed the request shape. A second check showed the recorded cost was 0 because the account is BYOK; the real charge is in `cost_details.upstream_inference_cost`. Fixed, with 2 regression tests. Live test now passes (about $0.0013 per call).
+- **Why it mattered:** the docs-first reading (A11) said `max_tokens` was deprecated, but real routing showed the opposite. Only a live call could catch that, and Phase 4 would have failed on its first request.
 - **Kept / changed / rejected, and why:** _(fill in)_
 
 ---

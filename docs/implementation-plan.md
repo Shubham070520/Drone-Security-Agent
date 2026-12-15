@@ -183,13 +183,14 @@ Decisions and deviations made while building:
 
 **Exit (M2, part 2):** stub-based tests green; `check_models.py` passes for the provisional models; one real tool-calling round trip succeeds and writes an `llm_calls` row.
 
-**Status: built (2026-12-15); live round trip pending a key.** 304 tests green (59 new), ruff clean. `scripts/check_models.py` passes against the live OpenRouter catalogue for all six provisional models. The real tool-calling round trip is `tests/llm/test_live.py` (`pytest -m live`); it needs `OPENROUTER_API_KEY`, so it has **not been run yet**.
+**Status: done (2026-12-15).** 306 tests green (61 new), ruff clean. `scripts/check_models.py` passes against the live OpenRouter catalogue for all six provisional models. The live tool-calling round trip (`tests/llm/test_live.py`, `pytest -m live`) **passes** on Claude Sonnet 5.5: tool call → tool result → answer, two `ok` rows in `llm_calls`, about $0.0013 per call. Its first run failed and found three request-shape problems and a cost problem, all fixed (see the next list).
 
 Edge cases covered here: EC-LLM-01–09, 11, 12 (EC-LLM-10 via `require_parameters` + validation); EC-ROUTE-01–07; EC-AGENT-01–04, 06–11, 14; EC-INJ-04 (Q&A can't call `raise_alert`); I5, I6.
 
 Decisions and deviations made while building:
 - **Docs checked first (3.1):** findings in [`app/llm/README.md`](../app/llm/README.md). Notable: `max_tokens` is deprecated (we send `max_completion_tokens`); `tools`/`response_format` are only soft preferences unless `provider.require_parameters: true` (we always set it when using them); errors can arrive inside HTTP 200; the non-streaming body has no upstream-provider field; `usage.cost` units are documented inconsistently (credits vs USD; credits are 1:1 with USD).
 - **Test fixtures are built from the documented shapes**, not captured traffic; the live test checks the same parsing against the real API.
+- **Live test findings (fixed):** with `require_parameters`, OpenRouter only routes to providers that list every sent parameter. For Claude 5.5, `parallel_tool_calls` matched no provider (first run: `400 No endpoints found`), `max_completion_tokens` matched only Azure, and `temperature` matches none. We now send `max_tokens`, omit `parallel_tool_calls`, and the registry drops `temperature` at start-up for models that don't list it. The account uses BYOK, where `usage.cost` is 0 and the real charge is `cost_details.upstream_inference_cost`; we now record the sum. This supersedes the "we send `max_completion_tokens`" note above.
 - **Provisional models** (from the live catalogue): Claude Haiku 5.5 for extraction, summary, Q&A and vision; Claude Sonnet 5.5 for decisions; Claude Opus 5.5 for escalation. Benchmark candidates from GPT and Gemini are listed in the README.
 - **`data_collection: deny`** is sent by default (`LLM_DATA_COLLECTION`), so routing avoids providers that keep prompts.
 - **Tools run inline**, not in threads: they are short reads on the pipeline's SQLite connection, which isn't safe to share across threads. A tool that raises returns an error result instead of crashing the loop.
