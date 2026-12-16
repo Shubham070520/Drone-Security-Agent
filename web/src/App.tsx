@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Mode, RunInfo, Scenario, Status } from "./api";
 import { api, makeFormat } from "./api";
 import { AlertsPanel } from "./components/AlertsPanel";
@@ -47,6 +47,7 @@ export default function App() {
   const [focusFrame, setFocusFrame] = useState<number | null>(null);
 
   const stream = useRunStream(runId);
+  const tabsRef = useRef<HTMLElement>(null);
   const fmt = useMemo(() => makeFormat(status?.property.timezone ?? "UTC"), [status]);
   const zoneName = useCallback(
     (id: string | null) => status?.property.zones.find((z) => z.id === id)?.name ?? id ?? "unknown",
@@ -105,11 +106,20 @@ export default function App() {
     }
   }
 
-  async function showTrace(alertId: number) {
+  // Opens the alert's investigation in the trace tab and scrolls to it. When there is none, says
+  // why in the alert itself instead of opening an empty tab further down the page.
+  async function showTrace(alertId: number): Promise<string | null> {
     const alert = await api.alert(alertId);
     const root = alert.decisions.find((d) => d.parent_id === null && d.workload === "decision");
-    setFocusDecision(root?.id ?? null);
+    if (!root) {
+      return stream.mode === "rules"
+        ? "No agent trace: this run is rules only, so the agent was off."
+        : "No agent trace: the agent didn't investigate this alert, so the rule's alert stands as written.";
+    }
+    setFocusDecision(root.id);
     setTab("trace");
+    requestAnimationFrame(() => tabsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
+    return null;
   }
 
   function showFrame(frameId: number) {
@@ -245,6 +255,7 @@ export default function App() {
           onSelect={(id) => setSelectedAlert(selectedAlert === id ? null : id)}
           onShowFrame={showFrame}
           onShowTrace={showTrace}
+          onChanged={(a) => stream.setAlerts([a])}
           zoneName={zoneName}
           fmt={fmt}
         />
@@ -259,7 +270,7 @@ export default function App() {
       </main>
 
       {runId !== null && (
-        <section className="tabs">
+        <section className="tabs" ref={tabsRef}>
           <div role="tablist" aria-label="Details" className="tabs__list">
             {TABS.map((t) => (
               <button

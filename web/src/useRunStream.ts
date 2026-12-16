@@ -2,8 +2,9 @@
 // opening a finished run and watching a live one go through the same path. EventSource
 // reconnects by itself and resumes from the last event id it saw.
 
-import { useEffect, useReducer } from "react";
+import { useCallback, useEffect, useReducer } from "react";
 import type { Alert, Detection, Severity } from "./api";
+import { api } from "./api";
 
 export interface FeedFrame {
   frame_id: number;
@@ -82,6 +83,7 @@ const empty = (runId: number | null): RunState => ({
 type Action =
   | { type: "reset"; runId: number | null }
   | { type: "connected"; value: boolean }
+  | { type: "alerts"; runId: number; items: Alert[] }
   | { type: "event"; topic: string; seq: number; data: any };
 
 const FEED_KEEP = 200;
@@ -93,6 +95,14 @@ function reducer(state: RunState, action: Action): RunState {
       return empty(action.runId);
     case "connected":
       return { ...state, connected: action.value };
+    case "alerts": {
+      // Alerts as the server has them now: an operator's acknowledge or resolve on a finished run
+      // is saved, but no stream is open any more to carry it.
+      if (action.runId !== state.runId) return state;
+      const alerts = { ...state.alerts };
+      for (const a of action.items) alerts[a.alert_id] = a;
+      return { ...state, alerts };
+    }
     case "event":
       return onEvent(state, action.topic, action.seq, action.data);
   }
@@ -140,7 +150,11 @@ function onEvent(s: RunState, topic: string, seq: number, d: any): RunState {
 
 const TOPICS = ["run", "frame", "telemetry", "log", "alert", "decision", "summary", "extraction", "end"];
 
-export function useRunStream(runId: number | null): RunState {
+export interface RunStream extends RunState {
+  setAlerts: (items: Alert[]) => void;
+}
+
+export function useRunStream(runId: number | null): RunStream {
   const [state, dispatch] = useReducer(reducer, runId, empty);
 
   useEffect(() => {
@@ -153,11 +167,24 @@ export function useRunStream(runId: number | null): RunState {
       source.addEventListener(topic, (e) => {
         const ev = e as MessageEvent;
         dispatch({ type: "event", topic, seq: Number(ev.lastEventId) || 0, data: JSON.parse(ev.data) });
-        if (topic === "end") source.close();
+        if (topic === "end") {
+          source.close();
+          // The replayed events stop at the run's end; changes made after it live only in the table.
+          api
+            .alerts(runId)
+            .then((r) => dispatch({ type: "alerts", runId, items: r.items }))
+            .catch(() => undefined);
+        }
       });
     }
     return () => source.close();
   }, [runId]);
 
-  return state;
+  const setAlerts = useCallback(
+    (items: Alert[]) => {
+      if (runId !== null) dispatch({ type: "alerts", runId, items });
+    },
+    [runId],
+  );
+  return { ...state, setAlerts };
 }

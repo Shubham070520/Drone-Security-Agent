@@ -19,12 +19,13 @@ interface Props {
   selected: number | null;
   onSelect: (id: number) => void;
   onShowFrame: (frameId: number) => void;
-  onShowTrace: (alertId: number) => void;
+  onShowTrace: (alertId: number) => Promise<string | null>; // resolves to a note when there is no trace
+  onChanged: (alert: Alert) => void;
   zoneName: (id: string | null) => string;
   fmt: Format;
 }
 
-export function AlertsPanel({ alerts, selected, onSelect, onShowFrame, onShowTrace, zoneName, fmt }: Props) {
+export function AlertsPanel({ alerts, selected, onSelect, onShowFrame, onShowTrace, onChanged, zoneName, fmt }: Props) {
   const active = alerts
     .filter((a) => a.status !== "resolved")
     .sort((a, b) => RANK[b.severity] - RANK[a.severity] || b.first_t.localeCompare(a.first_t));
@@ -50,6 +51,7 @@ export function AlertsPanel({ alerts, selected, onSelect, onShowFrame, onShowTra
               onToggle={() => onSelect(a.alert_id)}
               onShowFrame={onShowFrame}
               onShowTrace={onShowTrace}
+              onChanged={onChanged}
               zoneName={zoneName}
               fmt={fmt}
             />
@@ -65,21 +67,33 @@ interface RowProps {
   open: boolean;
   onToggle: () => void;
   onShowFrame: (frameId: number) => void;
-  onShowTrace: (alertId: number) => void;
+  onShowTrace: (alertId: number) => Promise<string | null>;
+  onChanged: (alert: Alert) => void;
   zoneName: (id: string | null) => string;
   fmt: Format;
 }
 
-function AlertRow({ alert: a, open, onToggle, onShowFrame, onShowTrace, zoneName, fmt }: RowProps) {
+function AlertRow({ alert: a, open, onToggle, onShowFrame, onShowTrace, onChanged, zoneName, fmt }: RowProps) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [traceNote, setTraceNote] = useState<string | null>(null);
   const agent = a.rule_id === "AGENT";
+
+  async function showTrace() {
+    setTraceNote(null);
+    try {
+      const note = await onShowTrace(a.alert_id);
+      setTraceNote(note);
+    } catch (e) {
+      setTraceNote((e as Error).message);
+    }
+  }
 
   async function act(action: "acknowledge" | "resolve") {
     setBusy(true);
     setError(null);
     try {
-      await api.updateAlert(a.alert_id, action);
+      onChanged(await api.updateAlert(a.alert_id, action));
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -139,7 +153,7 @@ function AlertRow({ alert: a, open, onToggle, onShowFrame, onShowTrace, zoneName
             </p>
           )}
           <div className="alert__actions">
-            <button type="button" onClick={() => onShowTrace(a.alert_id)}>
+            <button type="button" onClick={showTrace}>
               Show agent trace
             </button>
             {a.status !== "resolved" && a.status !== "acknowledged" && (
@@ -153,6 +167,7 @@ function AlertRow({ alert: a, open, onToggle, onShowFrame, onShowTrace, zoneName
               </button>
             )}
           </div>
+          {traceNote && <p className="muted">{traceNote}</p>}
           {error && <p className="error">{error}</p>}
         </div>
       )}

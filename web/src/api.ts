@@ -250,6 +250,7 @@ export const api = {
     call<RunInfo>("/runs", { method: "POST", body: JSON.stringify({ scenario_id, mode, speed }) }),
   control: (id: number, action: "pause" | "resume" | "stop" | "speed", speed?: number | null) =>
     call<RunInfo>(`/runs/${id}/control`, { method: "POST", body: JSON.stringify({ action, speed }) }),
+  alerts: (runId: number) => call<{ items: Alert[] }>(`/alerts${qs({ run_id: runId, limit: 500 })}`),
   alert: (id: number) => call<Alert & { decisions: DecisionTrace[] }>(`/alerts/${id}`),
   updateAlert: (id: number, action: "acknowledge" | "resolve", note?: string) =>
     call<Alert>(`/alerts/${id}`, { method: "PATCH", body: JSON.stringify({ action, note }) }),
