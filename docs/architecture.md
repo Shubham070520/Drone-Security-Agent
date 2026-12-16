@@ -654,7 +654,9 @@ flowchart LR
 | Multi-site | One property config | One config per property; tenant-scoped data |
 | Latency | Seconds | Template alert path is LLM-free, so time-to-alert is bounded by the pipeline, not the model |
 
-**Back-of-envelope (for the report):** 1 drone, 30-min patrol, 1 fps sampling = 1,800 frames. At a 3% trigger rate ≈ 54 decision calls per patrol, plus 2 summaries. 100 drones × 4 patrols/day ≈ 720k frames and ≈ 22k decision calls per day: the per-frame path must be LLM-free (it is), and the LLM tier scales with *incidents*, not frames. These numbers are illustrative assumptions and should be replaced with measured ones from the prototype.
+**Back-of-envelope (for the report):** 1 drone, 30-min patrol, 1 fps sampling = 1,800 frames. At a 3% trigger rate ≈ 54 decision calls per patrol, plus 2 summaries. 100 drones × 4 patrols/day ≈ 720k frames and ≈ 22k decision calls per day: the per-frame path must be LLM-free (it is), and the LLM tier scales with *incidents*, not frames. These numbers are illustrative assumptions.
+
+**Measured (Phase 10, one laptop process, rules only, SQLite writes included):** a 1,800-frame synthetic patrol takes 0.87 s (about 2,000 frames/s, 0.5 ms per frame), and a 7,200-frame one 3.9 s. So 720k frames a day is about 6 minutes of CPU. One investigation is 2–3 model calls, 5–6 s, and $0.008 (Haiku + Opus) to $0.030 (Sonnet + Opus); 22k a day would cost about $180 on Haiku + Opus. See [report §6](report.md#6-scalability).
 
 ---
 

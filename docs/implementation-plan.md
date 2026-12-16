@@ -400,6 +400,15 @@ Decisions and deviations made while building:
 
 Final checks against the checklist in problem statement §11; complete the "kept / changed" fields in `prompt-log.md`.
 
+**Status: report and script written (2026-12-16); video and submission are the author's.** [`report.md`](report.md) covers the feature spec, architecture, tool choices, assumptions, AI tool usage, experiments, example output, testing, what didn't work, scalability and next steps. A walkthrough script, kept out of the repository, is a 7-minute shot list (about 1.5 min process, 5.5 min demo) with talking points, each checked against the app and the recordings. Prompt log entries A19 and A20 were added.
+- **Scalability numbers are measured, not assumed:** a synthetic 1,800-frame patrol runs through the rules-only pipeline in 0.87 s (about 2,000 frames/s; 7,200 frames in 3.9 s). The ten recordings give 47 investigations over 127 incident-dense frames; a quiet synthetic patrol gives none. Architecture §13 now cites these.
+- **Found while measuring:** no recorded call used prompt caching (0 cached tokens), although the prompt layout was designed for it. Listed as a next step, not fixed.
+- **Checklist (problem statement §11):** every [REQ], [EVAL] and [OPT] item is built and visible in the app, report or prompt log, except what only the author can do:
+  - record the video in their own voice;
+  - export the report to PDF or a Google Doc and share it from Drive;
+  - fill in the "kept / changed" verdicts in the prompt log;
+  - rate the recommendations' usefulness (8.3).
+
 ---
 
 ## 13. Cut list (apply in this order if behind)

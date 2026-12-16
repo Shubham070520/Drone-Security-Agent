@@ -329,6 +329,38 @@ Evidence of how AI tools were directed while building the Drone Security Analyst
 - **Decided:** no video upload in the deployed app. The assignment asks only for simulated frames, and upload would let any visitor spend the key and post content every visitor sees.
 - **Kept / changed / rejected, and why:** _(fill in)_
 
+### A19. Fix the alert buttons, add four more real clips, fix the parser
+- **Date:** 2026-12-16
+- **Stage:** debugging / optional feature
+- **Tool:** Claude Code (desktop app), Claude Opus 5.5
+- **What I did before prompting:** _(add notes)_
+- **Prompts (verbatim), in order:**
+  > In alerts why does nothing happen when I click on show agent trace, acknowledge and resolve
+
+  > how will I even test the video? if there is no option to upload
+
+  > 12988863_1920_1080_30fps.mp4 ---->test this
+
+  > Record agent and push
+
+  > test for 10480747-uhd_4096_2160_25fps, 12292107_3364_1440_30fps, 12485722-hd_1920_1080_30fps
+
+  > Fix parser, then push
+
+  and "Leave as is" when the AI reported that a later sighting re-raises an alert the agent had downgraded.
+- **Output:** the buttons worked on the server, but a finished run's stream is closed, so the page never saw the change, and the trace opened below the fold. The page now updates the alert from the response, reloads alerts when a run ends, and scrolls to the trace (or says why there is none). Four more Pexels clips became scenarios (captions $0.002–0.003 per clip, Haiku recordings $0.0006–0.010). One caption, "young man in black shirt … beside a parked black sedan", gave "person … parked": an action word read across to the wrong noun. The parser now attaches a leading action word to the noun that follows it, with a test.
+- **Kept / changed / rejected, and why:** _(fill in)_
+
+### A20. Phase 10 (report and walkthrough)
+- **Date:** 2026-12-16
+- **Stage:** report
+- **Tool:** Claude Code (desktop app), Claude Opus 5.5
+- **Prompt (verbatim):**
+  > implement phase 10 as per @docs/implementation-plan.md
+- **Output:** [`report.md`](report.md), and a script for the walkthrough video (kept local, not in the repository). Before writing the scalability section, the AI measured the prototype instead of reusing the architecture's illustrative numbers: a synthetic 1,800-frame patrol runs through the rules-only pipeline in 0.87 s (about 2,000 frames/s), and the recordings give 47 investigations over 127 incident-dense frames at $0.008–0.030 each. The same check showed that no recorded call used prompt caching (0 cached tokens), now listed as a next step.
+- **Not done by the AI:** the video (it must be in my own voice), uploading the report and video to Drive, and my verdicts in this log.
+- **Kept / changed / rejected, and why:** _(fill in)_
+
 ---
 
 ## Part B: Runtime prompts (agent's own prompts)
