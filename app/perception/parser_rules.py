@@ -44,6 +44,11 @@ _TOKEN = re.compile(r"[a-z0-9]+|[.;!?,:()]")
 _CLAUSE_BREAK = {",", ":", "(", ")"}
 # Words that continue a negated list: "no person or vehicle", "neither smoke nor fire".
 _NEGATED_LIST_JOINERS = {"or", "nor"}
+# Words after which an action word modifies the next noun ("a parked car", "past parked cars").
+_ADJECTIVE_ACTION_LEADS = {
+    "a", "an", "the", "beside", "near", "by", "past", "behind", "next", "to", "between",
+    "with", "of", "from", "toward", "towards", "around", "among", "into", "onto", "at", "in", "on",
+}  # fmt: skip
 
 
 def normalise(text: str) -> str:
@@ -230,6 +235,22 @@ class DetectionParser:
                 break
         return i + 1
 
+    @staticmethod
+    def _lead_start(tokens: list[_Token], premod_start: int, floor: int) -> int:
+        """Start of action words used as adjectives just before a head's modifiers.
+
+        "beside a parked black sedan", "past parked cars": the action words follow an article or a
+        preposition. "a man walking a dog" is left alone: "walking" follows the man, so it's his.
+        """
+        i = premod_start - 1
+        while i > floor and "action" in tokens[i].tags and not tokens[i].is_boundary:
+            i -= 1
+        if i == premod_start - 1:
+            return premod_start  # no action words here
+        if i > floor and tokens[i].text in _ADJECTIVE_ACTION_LEADS:
+            return i + 1
+        return premod_start
+
     def _detections(
         self, tokens: list[_Token], plates: list[tuple[int, str, bool]]
     ) -> list[Detection]:
@@ -238,6 +259,9 @@ class DetectionParser:
             return []
         floors = [-1] + [g[1] for g in groups[:-1]]
         premods = [self._premod_start(tokens, g[0], f) for g, f in zip(groups, floors, strict=True)]
+        # An action word right before a head's modifiers describes that head: in "a man beside a
+        # parked black sedan" the sedan is parked, not the man (live clip finding: "Person parked").
+        lead = [self._lead_start(tokens, p, f) for p, f in zip(premods, floors, strict=True)]
         results: list[tuple[int, Detection]] = []
         negated: list[bool] = []
 
@@ -291,7 +315,7 @@ class DetectionParser:
             else:
                 count = 2 if plural else 1
 
-            post_end = premods[n + 1] if n + 1 < len(groups) else len(tokens)
+            post_end = lead[n + 1] if n + 1 < len(groups) else len(tokens)
             post: list[_Token] = []
             for t in tokens[h_end + 1 : post_end]:
                 if t.is_sentence_end:
@@ -305,6 +329,11 @@ class DetectionParser:
                     ]
                     clothing.append(" ".join([*shade, t.tags["clothing"]]))
             action = next((t.tags["action"] for t in post if "action" in t.tags), None)
+            if action is None:
+                action = next(
+                    (t.tags["action"] for t in tokens[lead[n] : premods[n]] if "action" in t.tags),
+                    None,
+                )
 
             uncertain = any("uncertain" in t.tags for t in tokens[sentence_start:h_start])
             if vague:

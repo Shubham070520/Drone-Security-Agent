@@ -159,6 +159,27 @@ def test_clothing_and_action(parser: DetectionParser) -> None:
     assert masked.clothing == ("mask",) and masked.count == 2
 
 
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        # Live clip finding: "Person in black shirt parked" came from the sedan's "parked".
+        (
+            "young man in black shirt drinking from a bottle beside a parked black sedan",
+            [("person", None), ("vehicle.car", "parked")],
+        ),
+        ("person walking past parked cars", [("person", "walking"), ("vehicle.car", "parked")]),
+        ("man standing near the idling van", [("person", "standing"), ("vehicle.van", "idling")]),
+        # The action after a head stays its own, even with an article before the next noun.
+        ("a man walking a dog", [("person", "walking"), ("animal.dog", None)]),
+        ("red car driving, person standing", [("vehicle.car", "driving"), ("person", "standing")]),
+    ],
+)
+def test_an_action_before_a_noun_describes_that_noun(
+    parser: DetectionParser, text: str, expected
+) -> None:
+    assert [(d.type, d.action) for d in parser.parse(text).detections] == expected
+
+
 def test_gender_is_kept_only_to_tell_people_apart(parser: DetectionParser) -> None:
     man, woman = parser.parse("a man and a woman at the gate").detections
     assert (man.gender, woman.gender) == ("male", "female")

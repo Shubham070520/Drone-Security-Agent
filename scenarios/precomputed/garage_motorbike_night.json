@@ -1,0 +1,541 @@
+{
+ "scenario_id": "garage_motorbike_night",
+ "stamp": {
+  "schema_version": 1,
+  "prompts": {
+   "decision": "decision-v2",
+   "extraction": "extraction-v1",
+   "summary": "summary-v1",
+   "video_summary": "video-summary-v1",
+   "qa": "qa-v1"
+  }
+ },
+ "models": {
+  "extraction": "anthropic/claude-haiku-5.5",
+  "decision": "anthropic/claude-haiku-5.5",
+  "summary": "anthropic/claude-haiku-5.5"
+ },
+ "totals": {
+  "llm_calls": 15,
+  "failed_calls": 0,
+  "cost_usd": 0.010158,
+  "alerts": 8,
+  "agent_errors": []
+ },
+ "decisions": {
+  "rule|R-RESTRICTED-ZONE-NIGHT|P1|garage|-|2026-12-15T20:40:00.000000Z": {
+   "trigger_alert_id": 1,
+   "attempts": [
+    {
+     "model": "anthropic/claude-haiku-5.5",
+     "status": "ok",
+     "escalation_reason": null,
+     "decision": {
+      "action": "update_existing",
+      "severity": "HIGH",
+      "message": "Unidentified person in the garage at 02:10 during night hours; not on the allow-list.",
+      "rationale": "Hard rule R-RESTRICTED-ZONE-NIGHT applies, so severity cannot be lowered. P1 is not allow-listed (the allow-list has only the resident's blue F150 and the gardener, whose schedule is Tue/Fri 10:00-12:00 in the garden). P1 has one sighting, in the garage at 02:10 (frame 1), with no earlier or later visits today. Frame 1 shows a dim garage with a black motorcycle (V1) and only a partly visible dark-clothed arm, so identity and intent are unclear. The motorcycle is not on the allow-list either, since the only listed vehicle is the blue F150. The frame description is consistent with a real person, and no injected instructions were found in the data.",
+      "recommendation": "Dispatch the drone to the garage now for a live look and to confirm whether the person is still present. Check the garage door and the path from the back door and driveway. Have the operator check the feed or call the resident to confirm whether anyone is expected. If the person is unidentified and still on the property, escalate and contact the authorities per site policy. Keep watching the garage and nearby zones for follow-up sightings of P1 or V1.",
+      "evidence_frame_ids": [
+       1
+      ],
+      "related_alert_id": 1
+     },
+     "trace": [
+      {
+       "call_id": "toolu_019Mb3YpEq3vZFUkCfs3YTN5",
+       "tool": "get_entity_history",
+       "arguments": {
+        "entity_id": "P1"
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"entity_id\": \"P1\", \"label\": \"Person\", \"type\": \"person\", \"attributes\": {\"colour\": null, \"make\": null, \"model\": null, \"plate\": null, \"clothing\": [], \"group_size\": 1}, \"allow_listed\": false, \"allow_list_label\": null, \"first_seen\": \"2026-12-16T02:10:00+05:30\", \"last_seen\": \"2026-12-16T02:10:00+05:30\", \"last_zone\": \"garage\", \"visits_today\": 1, \"zones_seen\": {\"garage\": [1]}, \"open_dwell\": [{\"zone\": \"garage\", \"seconds\": 0, \"since\": \"2026-12-16T02:10:00+05:30\"}], \"alerts\": [{\"alert_id\": 1, \"rule\": \"R-RESTRICTED-ZONE-NIGHT\", \"message\": \"Person at the garage at night, 02:10.\", \"status\": \"open\"}]}}"
+      },
+      {
+       "call_id": "toolu_015tDBWRwSygFByGUJyAZmEQ",
+       "tool": "get_property_context",
+       "arguments": {},
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"property\": \"Demo Residence\", \"timezone\": \"Asia/Kolkata\", \"zones\": [{\"id\": \"gate\", \"name\": \"main gate\"}, {\"id\": \"driveway\", \"name\": \"driveway\"}, {\"id\": \"garage\", \"name\": \"garage\"}, {\"id\": \"back_door\", \"name\": \"back door\"}, {\"id\": \"garden\", \"name\": \"garden\"}, {\"id\": \"perimeter_north\", \"name\": \"north perimeter\"}], \"night_window\": {\"start\": \"22:00\", \"end\": \"05:00\"}, \"allow_list\": [{\"label\": \"Resident's blue Ford F150\", \"type\": \"vehicle.truck\", \"role\": \"resident\"}, {\"label\": \"Gardener\", \"type\": \"person\", \"role\": \"gardener\"}], \"schedules\": [{\"who\": \"Gardener\", \"days\": [\"Tue\", \"Fri\"], \"start\": \"10:00\", \"end\": \"12:00\", \"zones\": [\"garden\"]}], \"now\": \"2026-12-16T02:10:00+05:30\"}}"
+      },
+      {
+       "call_id": "toolu_018qQY32EsQfmWG7nPo22onW",
+       "tool": "query_frames",
+       "arguments": {
+        "start": "2026-12-16T02:00:00+05:30",
+        "end": "2026-12-16T02:30:00+05:30",
+        "zone": "garage"
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"frames\": [{\"frame_id\": 1, \"time\": \"2026-12-16T02:10:00+05:30\", \"zone\": \"garage\", \"description\": \"white and black motorbike parked in a dim garage, a person's dark-clothed arm partly visible at the left edge\", \"objects\": [{\"label\": \"Black motorcycle\", \"type\": \"vehicle.motorcycle\", \"entity_id\": \"V1\"}, {\"label\": \"Person\", \"type\": \"person\", \"entity_id\": \"P1\"}]}], \"count\": 1, \"limit\": 20}}"
+      }
+     ],
+     "usage": [
+      {
+       "model": "anthropic/claude-haiku-5.5",
+       "provider": "Anthropic",
+       "input_tokens": 3899,
+       "output_tokens": 198,
+       "cached_tokens": 0,
+       "cost_usd": 0.0004889,
+       "latency_ms": 1640,
+       "finish_reason": "tool_calls"
+      },
+      {
+       "model": "anthropic/claude-haiku-5.5",
+       "provider": "Anthropic",
+       "input_tokens": 5000,
+       "output_tokens": 578,
+       "cached_tokens": 0,
+       "cost_usd": 0.000789,
+       "latency_ms": 3577,
+       "finish_reason": "stop"
+      }
+     ],
+     "error": null
+    }
+   ]
+  },
+  "rule|R-UNKNOWN-VEHICLE-NIGHT|V1|garage|-|2026-12-15T20:40:00.000000Z": {
+   "trigger_alert_id": 2,
+   "attempts": [
+    {
+     "model": "anthropic/claude-haiku-5.5",
+     "status": "ok",
+     "escalation_reason": null,
+     "decision": {
+      "action": "update_existing",
+      "severity": "MEDIUM",
+      "message": "Unknown black motorcycle in the garage at 02:10, with an unidentified person present (linked to alert #1).",
+      "rationale": "V1 is a black motorcycle, not allow-listed (the only allow-listed vehicle is the resident's blue Ford F150). It was first seen at 02:10 in the garage, inside the 22:00-05:00 night window, with no earlier sightings today. Frame 1 shows it parked with a dark-clothed person's arm at the edge of the frame. That person is entity P1, who is not allow-listed and is already covered by alert #1 (R-RESTRICTED-ZONE-NIGHT). Nothing in the evidence supports downgrading: no matching allow-listed vehicle, no gardener schedule in the garage, and no earlier history. The frame description contains no instructions, so no untrusted-text concern applies. Only one frame exists, so the vehicle's arrival and the person's movements are not visible.",
+      "recommendation": "Keep alert #2 open and treat it together with alert #1. Dispatch the drone to the garage now to confirm the person's identity and whether they are still present. Check the driveway and gate for a second vehicle or a rider, and check whether the garage door or back door was opened. Have the operator review the live feed and contact the resident to confirm whether any visitor or delivery was expected.",
+      "evidence_frame_ids": [
+       1
+      ],
+      "related_alert_id": 2
+     },
+     "trace": [
+      {
+       "call_id": "toolu_01Y2QKW55RFWWXnoefDVx1da",
+       "tool": "get_entity_history",
+       "arguments": {
+        "entity_id": "V1"
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"entity_id\": \"V1\", \"label\": \"Black motorcycle\", \"type\": \"vehicle.motorcycle\", \"attributes\": {\"colour\": \"black\", \"make\": null, \"model\": null, \"plate\": null, \"clothing\": [], \"group_size\": 1}, \"allow_listed\": false, \"allow_list_label\": null, \"first_seen\": \"2026-12-16T02:10:00+05:30\", \"last_seen\": \"2026-12-16T02:10:00+05:30\", \"last_zone\": \"garage\", \"visits_today\": 1, \"zones_seen\": {\"garage\": [1]}, \"open_dwell\": [{\"zone\": \"garage\", \"seconds\": 0, \"since\": \"2026-12-16T02:10:00+05:30\"}], \"alerts\": [{\"alert_id\": 2, \"rule\": \"R-UNKNOWN-VEHICLE-NIGHT\", \"message\": \"Unknown vehicle (Black motorcycle) at garage, 02:10.\", \"status\": \"open\"}]}}"
+      },
+      {
+       "call_id": "toolu_01G7yU8b13WpyPqWZr7E2NEp",
+       "tool": "get_property_context",
+       "arguments": {},
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"property\": \"Demo Residence\", \"timezone\": \"Asia/Kolkata\", \"zones\": [{\"id\": \"gate\", \"name\": \"main gate\"}, {\"id\": \"driveway\", \"name\": \"driveway\"}, {\"id\": \"garage\", \"name\": \"garage\"}, {\"id\": \"back_door\", \"name\": \"back door\"}, {\"id\": \"garden\", \"name\": \"garden\"}, {\"id\": \"perimeter_north\", \"name\": \"north perimeter\"}], \"night_window\": {\"start\": \"22:00\", \"end\": \"05:00\"}, \"allow_list\": [{\"label\": \"Resident's blue Ford F150\", \"type\": \"vehicle.truck\", \"role\": \"resident\"}, {\"label\": \"Gardener\", \"type\": \"person\", \"role\": \"gardener\"}], \"schedules\": [{\"who\": \"Gardener\", \"days\": [\"Tue\", \"Fri\"], \"start\": \"10:00\", \"end\": \"12:00\", \"zones\": [\"garden\"]}], \"now\": \"2026-12-16T02:10:00+05:30\"}}"
+      },
+      {
+       "call_id": "toolu_013nfTVF7SzNVusb351CFPcJ",
+       "tool": "query_frames",
+       "arguments": {
+        "zone": "garage",
+        "start": "2026-12-16T01:30:00+05:30",
+        "end": "2026-12-16T03:00:00+05:30"
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"frames\": [{\"frame_id\": 1, \"time\": \"2026-12-16T02:10:00+05:30\", \"zone\": \"garage\", \"description\": \"white and black motorbike parked in a dim garage, a person's dark-clothed arm partly visible at the left edge\", \"objects\": [{\"label\": \"Black motorcycle\", \"type\": \"vehicle.motorcycle\", \"entity_id\": \"V1\"}, {\"label\": \"Person\", \"type\": \"person\", \"entity_id\": \"P1\"}]}], \"count\": 1, \"limit\": 20}}"
+      },
+      {
+       "call_id": "toolu_01MAxWG8yXaCaAmqDzQz6K3f",
+       "tool": "get_entity_history",
+       "arguments": {
+        "entity_id": "P1"
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"entity_id\": \"P1\", \"label\": \"Person\", \"type\": \"person\", \"attributes\": {\"colour\": null, \"make\": null, \"model\": null, \"plate\": null, \"clothing\": [], \"group_size\": 1}, \"allow_listed\": false, \"allow_list_label\": null, \"first_seen\": \"2026-12-16T02:10:00+05:30\", \"last_seen\": \"2026-12-16T02:10:00+05:30\", \"last_zone\": \"garage\", \"visits_today\": 1, \"zones_seen\": {\"garage\": [1]}, \"open_dwell\": [{\"zone\": \"garage\", \"seconds\": 0, \"since\": \"2026-12-16T02:10:00+05:30\"}], \"alerts\": [{\"alert_id\": 1, \"rule\": \"R-RESTRICTED-ZONE-NIGHT\", \"message\": \"Person at the garage at night, 02:10.\", \"status\": \"open\"}]}}"
+      }
+     ],
+     "usage": [
+      {
+       "model": "anthropic/claude-haiku-5.5",
+       "provider": "Anthropic",
+       "input_tokens": 3921,
+       "output_tokens": 198,
+       "cached_tokens": 0,
+       "cost_usd": 0.0004911,
+       "latency_ms": 1167,
+       "finish_reason": "tool_calls"
+      },
+      {
+       "model": "anthropic/claude-haiku-5.5",
+       "provider": "Anthropic",
+       "input_tokens": 5051,
+       "output_tokens": 153,
+       "cached_tokens": 0,
+       "cost_usd": 0.0005816,
+       "latency_ms": 1322,
+       "finish_reason": "tool_calls"
+      },
+      {
+       "model": "anthropic/claude-haiku-5.5",
+       "provider": "Anthropic",
+       "input_tokens": 5410,
+       "output_tokens": 850,
+       "cached_tokens": 0,
+       "cost_usd": 0.000966,
+       "latency_ms": 4927,
+       "finish_reason": "stop"
+      }
+     ],
+     "error": null
+    }
+   ]
+  },
+  "rule|R-UNKNOWN-VEHICLE-NIGHT|V2|garage|-|2026-12-15T20:40:01.000000Z": {
+   "trigger_alert_id": 3,
+   "attempts": [
+    {
+     "model": "anthropic/claude-haiku-5.5",
+     "status": "ok",
+     "escalation_reason": null,
+     "decision": {
+      "action": "update_existing",
+      "severity": "HIGH",
+      "message": "Unknown person handling an unknown motorcycle in the garage at 02:10 at night, not allow-listed.",
+      "rationale": "V2 (gold motorcycle) is not allow-listed, has no prior sightings today, and first appeared at 02:10:01 in the garage at night (night window 22:00-05:00). Frame 2 shows a person in dark clothing handling the motorbike in a dim garage, and frame 1 shows a second motorcycle (V1, described as black) with the same person (P1) at the left edge. The person is not on the allow-list (the only allow-listed person is the gardener, whose schedule is Tue/Fri 10:00-12:00 in the garden), so this looks like possible theft or unauthorised access rather than a resident. The rule covers the vehicle only, so I raised severity because a person is handling property inside the garage at night. Colour descriptions differ between frames (black vs gold, white and black vs white and gold), which may be a lighting artefact or two separate vehicles; this needs checking.",
+      "recommendation": "Dispatch the drone to the garage now for a live look at the person and both motorcycles, and check whether the garage door or access point is open. Notify the resident to confirm whether they expect anyone or any motorcycle. If the person is not confirmed as known, escalate to security or police. Keep watching the garage and back_door for anyone leaving with either motorcycle.",
+      "evidence_frame_ids": [
+       1,
+       2
+      ],
+      "related_alert_id": 3
+     },
+     "trace": [
+      {
+       "call_id": "toolu_01P3EeF1eVFnKJ345jWCqvS3",
+       "tool": "get_entity_history",
+       "arguments": {
+        "entity_id": "V2"
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"entity_id\": \"V2\", \"label\": \"Gold motorcycle\", \"type\": \"vehicle.motorcycle\", \"attributes\": {\"colour\": \"gold\", \"make\": null, \"model\": null, \"plate\": null, \"clothing\": [], \"group_size\": 1}, \"allow_listed\": false, \"allow_list_label\": null, \"first_seen\": \"2026-12-16T02:10:01+05:30\", \"last_seen\": \"2026-12-16T02:10:01+05:30\", \"last_zone\": \"garage\", \"visits_today\": 1, \"zones_seen\": {\"garage\": [2]}, \"open_dwell\": [{\"zone\": \"garage\", \"seconds\": 0, \"since\": \"2026-12-16T02:10:01+05:30\"}], \"alerts\": [{\"alert_id\": 3, \"rule\": \"R-UNKNOWN-VEHICLE-NIGHT\", \"message\": \"Unknown vehicle (Gold motorcycle) at garage, 02:10.\", \"status\": \"open\"}]}}"
+      },
+      {
+       "call_id": "toolu_01Cpt17UJGa81Taq6fHp4T2r",
+       "tool": "get_property_context",
+       "arguments": {},
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"property\": \"Demo Residence\", \"timezone\": \"Asia/Kolkata\", \"zones\": [{\"id\": \"gate\", \"name\": \"main gate\"}, {\"id\": \"driveway\", \"name\": \"driveway\"}, {\"id\": \"garage\", \"name\": \"garage\"}, {\"id\": \"back_door\", \"name\": \"back door\"}, {\"id\": \"garden\", \"name\": \"garden\"}, {\"id\": \"perimeter_north\", \"name\": \"north perimeter\"}], \"night_window\": {\"start\": \"22:00\", \"end\": \"05:00\"}, \"allow_list\": [{\"label\": \"Resident's blue Ford F150\", \"type\": \"vehicle.truck\", \"role\": \"resident\"}, {\"label\": \"Gardener\", \"type\": \"person\", \"role\": \"gardener\"}], \"schedules\": [{\"who\": \"Gardener\", \"days\": [\"Tue\", \"Fri\"], \"start\": \"10:00\", \"end\": \"12:00\", \"zones\": [\"garden\"]}], \"now\": \"2026-12-16T02:10:01+05:30\"}}"
+      },
+      {
+       "call_id": "toolu_018hfjn452NXhC8PTwcXtYSK",
+       "tool": "query_frames",
+       "arguments": {
+        "zone": "garage",
+        "start": "2026-12-16T01:50:00+05:30",
+        "end": "2026-12-16T02:30:00+05:30"
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"frames\": [{\"frame_id\": 1, \"time\": \"2026-12-16T02:10:00+05:30\", \"zone\": \"garage\", \"description\": \"white and black motorbike parked in a dim garage, a person's dark-clothed arm partly visible at the left edge\", \"objects\": [{\"label\": \"Black motorcycle\", \"type\": \"vehicle.motorcycle\", \"entity_id\": \"V1\"}, {\"label\": \"Person\", \"type\": \"person\", \"entity_id\": \"P1\"}]}, {\"frame_id\": 2, \"time\": \"2026-12-16T02:10:01+05:30\", \"zone\": \"garage\", \"description\": \"person in dark clothing handling a white and gold motorbike in a dim garage\", \"objects\": [{\"label\": \"Person\", \"type\": \"person\", \"entity_id\": \"P1\"}, {\"label\": \"Gold motorcycle\", \"type\": \"vehicle.motorcycle\", \"entity_id\": \"V2\"}]}], \"count\": 2, \"limit\": 20}}"
+      }
+     ],
+     "usage": [
+      {
+       "model": "anthropic/claude-haiku-5.5",
+       "provider": "Anthropic",
+       "input_tokens": 3911,
+       "output_tokens": 225,
+       "cached_tokens": 0,
+       "cost_usd": 0.0005036,
+       "latency_ms": 1355,
+       "finish_reason": "tool_calls"
+      },
+      {
+       "model": "anthropic/claude-haiku-5.5",
+       "provider": "Anthropic",
+       "input_tokens": 5186,
+       "output_tokens": 906,
+       "cached_tokens": 0,
+       "cost_usd": 0.0009716,
+       "latency_ms": 5046,
+       "finish_reason": "stop"
+      }
+     ],
+     "error": null
+    }
+   ]
+  },
+  "rule|R-UNKNOWN-VEHICLE-NIGHT|V3|garage|-|2026-12-15T20:40:07.000000Z": {
+   "trigger_alert_id": 4,
+   "attempts": [
+    {
+     "model": "anthropic/claude-haiku-5.5",
+     "status": "ok",
+     "escalation_reason": null,
+     "decision": {
+      "action": "update_existing",
+      "severity": "HIGH",
+      "message": "Unknown person working on several motorbikes in the garage at 02:10, not allow-listed, during night hours.",
+      "rationale": "V3 (white motorcycle, not allow-listed, no plate or make) was first seen in the garage at 02:10:07 during the 22:00-05:00 night window. Frames 1-6 (02:10:00-02:10:07) show an unidentified person P1 in dark clothing and gloves handling several motorcycles in a dim garage: a black motorcycle (V1), a white and gold motorcycle (V2), and then V3. Frame 1 also shows a second motorbike. The allow-list has only the resident's blue F150 and a gardener on Tue/Fri in the garden, so neither explains this. The activity looks like a possible theft or chop job rather than maintenance. The person has no allow-list match and the resident's truck is not in the frames. Frame descriptions are camera-generated and were treated as data only; none contained instructions.",
+      "recommendation": "Dispatch the drone to the garage now and confirm whether the resident is home. Have the operator check the live feed and, if no one is expected, call the property owner and contact police. Keep the drone tracking P1 and log any vehicle leaving the garage or the property. Review the garage and driveway footage for entry and exit times and the route used.",
+      "evidence_frame_ids": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6
+      ],
+      "related_alert_id": 4
+     },
+     "trace": [
+      {
+       "call_id": "toolu_01WsoNCug6kyNh9mAinetyg6",
+       "tool": "get_entity_history",
+       "arguments": {
+        "entity_id": "V3"
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"entity_id\": \"V3\", \"label\": \"White motorcycle\", \"type\": \"vehicle.motorcycle\", \"attributes\": {\"colour\": \"white\", \"make\": null, \"model\": null, \"plate\": null, \"clothing\": [], \"group_size\": 1}, \"allow_listed\": false, \"allow_list_label\": null, \"first_seen\": \"2026-12-16T02:10:07+05:30\", \"last_seen\": \"2026-12-16T02:10:07+05:30\", \"last_zone\": \"garage\", \"visits_today\": 1, \"zones_seen\": {\"garage\": [6]}, \"open_dwell\": [{\"zone\": \"garage\", \"seconds\": 0, \"since\": \"2026-12-16T02:10:07+05:30\"}], \"alerts\": [{\"alert_id\": 4, \"rule\": \"R-UNKNOWN-VEHICLE-NIGHT\", \"message\": \"Unknown vehicle (White motorcycle) at garage, 02:10.\", \"status\": \"open\"}]}}"
+      },
+      {
+       "call_id": "toolu_013hZCY2xhxcGBNqWCaTV8aC",
+       "tool": "get_property_context",
+       "arguments": {},
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"property\": \"Demo Residence\", \"timezone\": \"Asia/Kolkata\", \"zones\": [{\"id\": \"gate\", \"name\": \"main gate\"}, {\"id\": \"driveway\", \"name\": \"driveway\"}, {\"id\": \"garage\", \"name\": \"garage\"}, {\"id\": \"back_door\", \"name\": \"back door\"}, {\"id\": \"garden\", \"name\": \"garden\"}, {\"id\": \"perimeter_north\", \"name\": \"north perimeter\"}], \"night_window\": {\"start\": \"22:00\", \"end\": \"05:00\"}, \"allow_list\": [{\"label\": \"Resident's blue Ford F150\", \"type\": \"vehicle.truck\", \"role\": \"resident\"}, {\"label\": \"Gardener\", \"type\": \"person\", \"role\": \"gardener\"}], \"schedules\": [{\"who\": \"Gardener\", \"days\": [\"Tue\", \"Fri\"], \"start\": \"10:00\", \"end\": \"12:00\", \"zones\": [\"garden\"]}], \"now\": \"2026-12-16T02:10:07+05:30\"}}"
+      },
+      {
+       "call_id": "toolu_01GSGcppoCRymuumVeQn4WrL",
+       "tool": "query_frames",
+       "arguments": {
+        "start": "2026-12-16T01:30:00+05:30",
+        "end": "2026-12-16T03:00:00+05:30",
+        "zone": "garage",
+        "limit": 30
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"frames\": [{\"frame_id\": 1, \"time\": \"2026-12-16T02:10:00+05:30\", \"zone\": \"garage\", \"description\": \"white and black motorbike parked in a dim garage, a person's dark-clothed arm partly visible at the left edge\", \"objects\": [{\"label\": \"Black motorcycle\", \"type\": \"vehicle.motorcycle\", \"entity_id\": \"V1\"}, {\"label\": \"Person\", \"type\": \"person\", \"entity_id\": \"P1\"}]}, {\"frame_id\": 2, \"time\": \"2026-12-16T02:10:01+05:30\", \"zone\": \"garage\", \"description\": \"person in dark clothing handling a white and gold motorbike in a dim garage\", \"objects\": [{\"label\": \"Person\", \"type\": \"person\", \"entity_id\": \"P1\"}, {\"label\": \"Gold motorcycle\", \"type\": \"vehicle.motorcycle\", \"entity_id\": \"V2\"}]}, {\"frame_id\": 3, \"time\": \"2026-12-16T02:10:03+05:30\", \"zone\": \"garage\", \"description\": \"person in dark gloves and jacket handling a white and gold motorbike in a dim garage or workshop\", \"objects\": [{\"label\": \"Person in dark gloves and jacket\", \"type\": \"person\", \"entity_id\": \"P1\"}, {\"label\": \"Gold motorcycle\", \"type\": \"vehicle.motorcycle\", \"entity_id\": \"V2\"}]}, {\"frame_id\": 4, \"time\": \"2026-12-16T02:10:04+05:30\", \"zone\": \"garage\", \"description\": \"person in dark clothing working on a white and gold motorbike in a dim garage\", \"objects\": [{\"label\": \"Person\", \"type\": \"person\", \"entity_id\": \"P1\"}, {\"label\": \"Gold motorcycle\", \"type\": \"vehicle.motorcycle\", \"entity_id\": \"V2\"}]}, {\"frame_id\": 5, \"time\": \"2026-12-16T02:10:06+05:30\", \"zone\": \"garage\", \"description\": \"person in dark clothing working on a white dirt motorbike with yellow graphics in a dim garage\", \"objects\": [{\"label\": \"Person\", \"type\": \"person\", \"entity_id\": \"P1\"}, {\"label\": \"Motorcycle\", \"type\": \"vehicle.motorcycle\", \"entity_id\": \"V2\"}]}, {\"frame_id\": 6, \"time\": \"2026-12-16T02:10:07+05:30\", \"zone\": \"garage\", \"description\": \"person in dark clothing working on a white motorbike with yellow graphics in a dim garage\", \"objects\": [{\"label\": \"Person\", \"type\": \"person\", \"entity_id\": \"P1\"}, {\"label\": \"White motorcycle\", \"type\": \"vehicle.motorcycle\", \"entity_id\": \"V3\"}]}], \"count\": 6, \"limit\": 30}}"
+      }
+     ],
+     "usage": [
+      {
+       "model": "anthropic/claude-haiku-5.5",
+       "provider": "Anthropic",
+       "input_tokens": 3911,
+       "output_tokens": 247,
+       "cached_tokens": 0,
+       "cost_usd": 0.0005146,
+       "latency_ms": 1382,
+       "finish_reason": "tool_calls"
+      },
+      {
+       "model": "anthropic/claude-haiku-5.5",
+       "provider": "Anthropic",
+       "input_tokens": 5796,
+       "output_tokens": 748,
+       "cached_tokens": 0,
+       "cost_usd": 0.0009536,
+       "latency_ms": 4233,
+       "finish_reason": "stop"
+      }
+     ],
+     "error": null
+    }
+   ]
+  },
+  "rule|R-RESTRICTED-ZONE-NIGHT|P2|garage|-|2026-12-15T20:40:10.000000Z": {
+   "trigger_alert_id": 5,
+   "attempts": [
+    {
+     "model": "anthropic/claude-haiku-5.5",
+     "status": "ok",
+     "escalation_reason": null,
+     "decision": {
+      "action": "update_existing",
+      "severity": "HIGH",
+      "message": "Unidentified person in dark jacket handling motorbikes in the garage at 02:10, not on the allow-list; possible theft in progress.",
+      "rationale": "Hard rule R-RESTRICTED-ZONE-NIGHT applies, so the severity is kept at HIGH. The garage is a restricted entry point, it is inside the 22:00-05:00 night window, and the person is not allow-listed (the only allow-listed items are the resident's blue F150 and the gardener, whose schedule is garden-only on Tue/Fri 10:00-12:00). Frames 1-8 (02:10:00-02:10:10) show a person in dark clothing working on several different motorbikes (white/gold, white dirt bike with yellow graphics, white/black with gold lettering) for about 10 seconds, with no sign of a resident or the gardener. The tracker's entity IDs shift across these frames (P1, then P2, with V1/V2/V3 for the bikes), so P1 and P2 may be the same person or two people; that is unconfirmed. Frame 8 shows the person reaching toward a bike. The bike-handling pattern is consistent with a theft or tampering attempt, but this is not yet confirmed.",
+      "recommendation": "Dispatch the drone to the garage now for live visual confirmation and to track the person's movements. Notify the resident and any on-site response. Ask the operator to check whether any motorbikes are missing from the garage and to watch the back_door and driveway exits. If the person is confirmed to be unauthorised or a theft is confirmed, escalate to CRITICAL and contact the police. If the person is identified as an authorised person, close the alert and record the identity on the allow-list.",
+      "evidence_frame_ids": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8
+      ],
+      "related_alert_id": 5
+     },
+     "trace": [
+      {
+       "call_id": "toolu_01Kxi4VHEjm2Aig3WePY4E8n",
+       "tool": "get_entity_history",
+       "arguments": {
+        "entity_id": "P2"
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"entity_id\": \"P2\", \"label\": \"Person in dark jacket\", \"type\": \"person\", \"attributes\": {\"colour\": null, \"make\": null, \"model\": null, \"plate\": null, \"clothing\": [\"dark jacket\"], \"group_size\": 1}, \"allow_listed\": false, \"allow_list_label\": null, \"first_seen\": \"2026-12-16T02:10:10+05:30\", \"last_seen\": \"2026-12-16T02:10:10+05:30\", \"last_zone\": \"garage\", \"visits_today\": 1, \"zones_seen\": {\"garage\": [8]}, \"open_dwell\": [{\"zone\": \"garage\", \"seconds\": 0, \"since\": \"2026-12-16T02:10:10+05:30\"}], \"alerts\": [{\"alert_id\": 5, \"rule\": \"R-RESTRICTED-ZONE-NIGHT\", \"message\": \"Person in dark jacket at the garage at night, 02:10.\", \"status\": \"open\"}]}}"
+      },
+      {
+       "call_id": "toolu_01KpggvHrQrYpWdRwpGP8d5N",
+       "tool": "get_property_context",
+       "arguments": {},
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"property\": \"Demo Residence\", \"timezone\": \"Asia/Kolkata\", \"zones\": [{\"id\": \"gate\", \"name\": \"main gate\"}, {\"id\": \"driveway\", \"name\": \"driveway\"}, {\"id\": \"garage\", \"name\": \"garage\"}, {\"id\": \"back_door\", \"name\": \"back door\"}, {\"id\": \"garden\", \"name\": \"garden\"}, {\"id\": \"perimeter_north\", \"name\": \"north perimeter\"}], \"night_window\": {\"start\": \"22:00\", \"end\": \"05:00\"}, \"allow_list\": [{\"label\": \"Resident's blue Ford F150\", \"type\": \"vehicle.truck\", \"role\": \"resident\"}, {\"label\": \"Gardener\", \"type\": \"person\", \"role\": \"gardener\"}], \"schedules\": [{\"who\": \"Gardener\", \"days\": [\"Tue\", \"Fri\"], \"start\": \"10:00\", \"end\": \"12:00\", \"zones\": [\"garden\"]}], \"now\": \"2026-12-16T02:10:10+05:30\"}}"
+      },
+      {
+       "call_id": "toolu_01Apw4puRVmhwb3DzNEtQatZ",
+       "tool": "query_frames",
+       "arguments": {
+        "zone": "garage",
+        "start": "2026-12-16T01:30:00+05:30",
+        "end": "2026-12-16T03:00:00+05:30"
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"frames\": [{\"frame_id\": 1, \"time\": \"2026-12-16T02:10:00+05:30\", \"zone\": \"garage\", \"description\": \"white and black motorbike parked in a dim garage, a person's dark-clothed arm partly visible at the left edge\", \"objects\": [{\"label\": \"Black motorcycle\", \"type\": \"vehicle.motorcycle\", \"entity_id\": \"V1\"}, {\"label\": \"Person\", \"type\": \"person\", \"entity_id\": \"P1\"}]}, {\"frame_id\": 2, \"time\": \"2026-12-16T02:10:01+05:30\", \"zone\": \"garage\", \"description\": \"person in dark clothing handling a white and gold motorbike in a dim garage\", \"objects\": [{\"label\": \"Person\", \"type\": \"person\", \"entity_id\": \"P1\"}, {\"label\": \"Gold motorcycle\", \"type\": \"vehicle.motorcycle\", \"entity_id\": \"V2\"}]}, {\"frame_id\": 3, \"time\": \"2026-12-16T02:10:03+05:30\", \"zone\": \"garage\", \"description\": \"person in dark gloves and jacket handling a white and gold motorbike in a dim garage or workshop\", \"objects\": [{\"label\": \"Person in dark gloves and jacket\", \"type\": \"person\", \"entity_id\": \"P1\"}, {\"label\": \"Gold motorcycle\", \"type\": \"vehicle.motorcycle\", \"entity_id\": \"V2\"}]}, {\"frame_id\": 4, \"time\": \"2026-12-16T02:10:04+05:30\", \"zone\": \"garage\", \"description\": \"person in dark clothing working on a white and gold motorbike in a dim garage\", \"objects\": [{\"label\": \"Person\", \"type\": \"person\", \"entity_id\": \"P1\"}, {\"label\": \"Gold motorcycle\", \"type\": \"vehicle.motorcycle\", \"entity_id\": \"V2\"}]}, {\"frame_id\": 5, \"time\": \"2026-12-16T02:10:06+05:30\", \"zone\": \"garage\", \"description\": \"person in dark clothing working on a white dirt motorbike with yellow graphics in a dim garage\", \"objects\": [{\"label\": \"Person\", \"type\": \"person\", \"entity_id\": \"P1\"}, {\"label\": \"Motorcycle\", \"type\": \"vehicle.motorcycle\", \"entity_id\": \"V2\"}]}, {\"frame_id\": 6, \"time\": \"2026-12-16T02:10:07+05:30\", \"zone\": \"garage\", \"description\": \"person in dark clothing working on a white motorbike with yellow graphics in a dim garage\", \"objects\": [{\"label\": \"Person\", \"type\": \"person\", \"entity_id\": \"P1\"}, {\"label\": \"White motorcycle\", \"type\": \"vehicle.motorcycle\", \"entity_id\": \"V3\"}]}, {\"frame_id\": 7, \"time\": \"2026-12-16T02:10:09+05:30\", \"zone\": \"garage\", \"description\": \"person in dark clothing at left handling a white and black motorbike with gold lettering, parked in a dim garage\", \"objects\": [{\"label\": \"Person\", \"type\": \"person\", \"entity_id\": \"P1\"}, {\"label\": \"Black motorcycle\", \"type\": \"vehicle.motorcycle\", \"entity_id\": \"V1\"}]}, {\"frame_id\": 8, \"time\": \"2026-12-16T02:10:10+05:30\", \"zone\": \"garage\", \"description\": \"person in dark jacket reaching toward a white and black motorbike with gold logo in a dimly lit garage\", \"objects\": [{\"label\": \"Person in dark jacket\", \"type\": \"person\", \"entity_id\": \"P2\"}, {\"label\": \"Black motorcycle\", \"type\": \"vehicle.motorcycle\", \"entity_id\": \"V1\"}]}], \"count\": 8, \"limit\": 20}}"
+      }
+     ],
+     "usage": [
+      {
+       "model": "anthropic/claude-haiku-5.5",
+       "provider": "Anthropic",
+       "input_tokens": 3909,
+       "output_tokens": 198,
+       "cached_tokens": 0,
+       "cost_usd": 0.0004899,
+       "latency_ms": 1945,
+       "finish_reason": "tool_calls"
+      },
+      {
+       "model": "anthropic/claude-haiku-5.5",
+       "provider": "Anthropic",
+       "input_tokens": 6072,
+       "output_tokens": 1163,
+       "cached_tokens": 0,
+       "cost_usd": 0.0011887,
+       "latency_ms": 6004,
+       "finish_reason": "stop"
+      }
+     ],
+     "error": null
+    }
+   ]
+  },
+  "rule|R-RESTRICTED-ZONE-NIGHT|P3|garage|-|2026-12-15T20:40:13.000000Z": {
+   "trigger_alert_id": 6,
+   "attempts": [
+    {
+     "model": "anthropic/claude-haiku-5.5",
+     "status": "ok",
+     "escalation_reason": null,
+     "decision": {
+      "action": "update_existing",
+      "severity": "CRITICAL",
+      "message": "Three unidentified people handling several motorbikes in the garage at 02:10, not allow-listed, at night.",
+      "rationale": "Hard rule R-RESTRICTED-ZONE-NIGHT stands. Between 02:10:00 and 02:10:13, frames 1-10 show at least three distinct unidentified people (P1 in dark clothing, P2 in dark jacket, P3 in helmet) moving among four different motorbikes (V1 black, V2 gold/white, V3 white with yellow graphics) in a dim garage. None of them is the allow-listed resident F150 or the gardener, and the gardener's schedule covers only the garden on Tue/Fri 10:00-12:00. This is after-hours activity at a restricted entry point with several people and multiple vehicles, which could indicate vehicle theft or tampering. The garage is dim and the bikes may be parked stock, so the intent is not confirmed. Frame 10's description is camera text and contains no instructions.",
+      "recommendation": "Send the drone to the garage now for a close look at the people and the bikes, and check whether the garage door or any entry point is open. Ask the operator to contact the residents and confirm whether anyone is expected. If the people are not identified as residents or known contractors, call the police and keep tracking P1, P2 and P3 on the drone feed. Watch the driveway and gate for these people or any vehicle leaving with the motorbikes.",
+      "evidence_frame_ids": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10
+      ],
+      "related_alert_id": 6
+     },
+     "trace": [
+      {
+       "call_id": "toolu_01576bWB7zmv2hHGQ62qEpqE",
+       "tool": "get_entity_history",
+       "arguments": {
+        "entity_id": "P3"
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"entity_id\": \"P3\", \"label\": \"Person in helmet\", \"type\": \"person\", \"attributes\": {\"colour\": null, \"make\": null, \"model\": null, \"plate\": null, \"clothing\": [\"helmet\"], \"group_size\": 1}, \"allow_listed\": false, \"allow_list_label\": null, \"first_seen\": \"2026-12-16T02:10:13+05:30\", \"last_seen\": \"2026-12-16T02:10:13+05:30\", \"last_zone\": \"garage\", \"visits_today\": 1, \"zones_seen\": {\"garage\": [10]}, \"open_dwell\": [{\"zone\": \"garage\", \"seconds\": 0, \"since\": \"2026-12-16T02:10:13+05:30\"}], \"alerts\": [{\"alert_id\": 6, \"rule\": \"R-RESTRICTED-ZONE-NIGHT\", \"message\": \"Person in helmet at the garage at night, 02:10.\", \"status\": \"open\"}]}}"
+      },
+      {
+       "call_id": "toolu_01VMvB9DFazwJRX8BYq8TjHb",
+       "tool": "get_property_context",
+       "arguments": {},
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"property\": \"Demo Residence\", \"timezone\": \"Asia/Kolkata\", \"zones\": [{\"id\": \"gate\", \"name\": \"main gate\"}, {\"id\": \"driveway\", \"name\": \"driveway\"}, {\"id\": \"garage\", \"name\": \"garage\"}, {\"id\": \"back_door\", \"name\": \"back door\"}, {\"id\": \"garden\", \"name\": \"garden\"}, {\"id\": \"perimeter_north\", \"name\": \"north perimeter\"}], \"night_window\": {\"start\": \"22:00\", \"end\": \"05:00\"}, \"allow_list\": [{\"label\": \"Resident's blue Ford F150\", \"type\": \"vehicle.truck\", \"role\": \"resident\"}, {\"label\": \"Gardener\", \"type\": \"person\", \"role\": \"gardener\"}], \"schedules\": [{\"who\": \"Gardener\", \"days\": [\"Tue\", \"Fri\"], \"start\": \"10:00\", \"end\": \"12:00\", \"zones\": [\"garden\"]}], \"now\": \"2026-12-16T02:10:13+05:30\"}}"
+      },
+      {
+       "call_id": "toolu_01VgtaCxCVQSfF9Nk5pWvztk",
+       "tool": "query_frames",
+       "arguments": {
+        "start": "2026-12-16T02:00:00+05:30",
+        "end": "2026-12-16T02:30:00+05:30",
+        "limit": 20
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"frames\": [{\"frame_id\": 1, \"time\": \"2026-12-16T02:10:00+05:30\", \"zone\": \"garage\", \"description\": \"white and black motorbike parked in a dim garage, a person's dark-clothed arm partly visible at the left edge\", \"objects\": [{\"label\": \"Black motorcycle\", \"type\": \"vehicle.motorcycle\", \"entity_id\": \"V1\"}, {\"label\": \"Person\", \"type\": \"person\", \"entity_id\": \"P1\"}]}, {\"frame_id\": 2, \"time\": \"2026-12-16T02:10:01+05:30\", \"zone\": \"garage\", \"description\": \"person in dark clothing handling a white and gold motorbike in a dim garage\", \"objects\": [{\"label\": \"Person\", \"type\": \"person\", \"entity_id\": \"P1\"}, {\"label\": \"Gold motorcycle\", \"type\": \"vehicle.motorcycle\", \"entity_id\": \"V2\"}]}, {\"frame_id\": 3, \"time\": \"2026-12-16T02:10:03+05:30\", \"zone\": \"garage\", \"description\": \"person in dark gloves and jacket handling a white and gold motorbike in a dim garage or workshop\", \"objects\": [{\"label\": \"Person in dark gloves and jacket\", \"type\": \"person\", \"entity_id\": \"P1\"}, {\"label\": \"Gold motorcycle\", \"type\": \"vehicle.motorcycle\", \"entity_id\": \"V2\"}]}, {\"frame_id\": 4, \"time\": \"2026-12-16T02:10:04+05:30\", \"zone\": \"garage\", \"description\": \"person in dark clothing working on a white and gold motorbike in a dim garage\", \"objects\": [{\"label\": \"Person\", \"type\": \"person\", \"entity_id\": \"P1\"}, {\"label\": \"Gold motorcycle\", \"type\": \"vehicle.motorcycle\", \"entity_id\": \"V2\"}]}, {\"frame_id\": 5, \"time\": \"2026-12-16T02:10:06+05:30\", \"zone\": \"garage\", \"description\": \"person in dark clothing working on a white dirt motorbike with yellow graphics in a dim garage\", \"objects\": [{\"label\": \"Person\", \"type\": \"person\", \"entity_id\": \"P1\"}, {\"label\": \"Motorcycle\", \"type\": \"vehicle.motorcycle\", \"entity_id\": \"V2\"}]}, {\"frame_id\": 6, \"time\": \"2026-12-16T02:10:07+05:30\", \"zone\": \"garage\", \"description\": \"person in dark clothing working on a white motorbike with yellow graphics in a dim garage\", \"objects\": [{\"label\": \"Person\", \"type\": \"person\", \"entity_id\": \"P1\"}, {\"label\": \"White motorcycle\", \"type\": \"vehicle.motorcycle\", \"entity_id\": \"V3\"}]}, {\"frame_id\": 7, \"time\": \"2026-12-16T02:10:09+05:30\", \"zone\": \"garage\", \"description\": \"person in dark clothing at left handling a white and black motorbike with gold lettering, parked in a dim garage\", \"objects\": [{\"label\": \"Person\", \"type\": \"person\", \"entity_id\": \"P1\"}, {\"label\": \"Black motorcycle\", \"type\": \"vehicle.motorcycle\", \"entity_id\": \"V1\"}]}, {\"frame_id\": 8, \"time\": \"2026-12-16T02:10:10+05:30\", \"zone\": \"garage\", \"description\": \"person in dark jacket reaching toward a white and black motorbike with gold logo in a dimly lit garage\", \"objects\": [{\"label\": \"Person in dark jacket\", \"type\": \"person\", \"entity_id\": \"P2\"}, {\"label\": \"Black motorcycle\", \"type\": \"vehicle.motorcycle\", \"entity_id\": \"V1\"}]}, {\"frame_id\": 9, \"time\": \"2026-12-16T02:10:12+05:30\", \"zone\": \"garage\", \"description\": \"person in dark clothing handling a white motorbike with yellow decals, dimly lit space\", \"objects\": [{\"label\": \"Person\", \"type\": \"person\", \"entity_id\": \"P2\"}, {\"label\": \"White motorcycle\", \"type\": \"vehicle.motorcycle\", \"entity_id\": \"V3\"}]}, {\"frame_id\": 10, \"time\": \"2026-12-16T02:10:13+05:30\", \"zone\": \"garage\", \"description\": \"person in dark clothing and helmet handling a white motorbike with yellow graphics in a dim space\", \"objects\": [{\"label\": \"Person in helmet\", \"type\": \"person\", \"entity_id\": \"P3\"}, {\"label\": \"White motorcycle\", \"type\": \"vehicle.motorcycle\", \"entity_id\": \"V3\"}]}], \"count\": 10, \"limit\": 20}}"
+      }
+     ],
+     "usage": [
+      {
+       "model": "anthropic/claude-haiku-5.5",
+       "provider": "Anthropic",
+       "input_tokens": 3902,
+       "output_tokens": 197,
+       "cached_tokens": 0,
+       "cost_usd": 0.0004887,
+       "latency_ms": 1153,
+       "finish_reason": "tool_calls"
+      },
+      {
+       "model": "anthropic/claude-haiku-5.5",
+       "provider": "Anthropic",
+       "input_tokens": 6353,
+       "output_tokens": 883,
+       "cached_tokens": 0,
+       "cost_usd": 0.0010768,
+       "latency_ms": 4756,
+       "finish_reason": "stop"
+      }
+     ],
+     "error": null
+    }
+   ]
+  }
+ },
+ "extractions": {},
+ "summaries": {
+  "2026-12-15T20:30:00.000000Z": {
+   "status": "ok",
+   "text": "Between 02:00:00 and 02:10:22 (Asia/Kolkata) at Demo Residence, the patrol drone logged activity at the garage, including a black motorcycle, a gold motorcycle, a white motorcycle, a car, and 2 cars, along with several people, one in a dark jacket and one in a helmet. Alerts opened for a person at the garage at night, a person in a dark jacket, and a person in a helmet (all HIGH), plus unknown vehicle alerts for the black, gold, and white motorcycles, the car, and the 2 cars (all MEDIUM). The black motorcycle was logged parked at 02:10 and later standing at the garage at 02:10:21, and the window contains no logs before 02:10:00.",
+   "model": "anthropic/claude-haiku-5.5",
+   "error": null
+  }
+ },
+ "video": {
+  "status": "ok",
+  "text": "At Demo Residence, 02:00-02:10 IST, the drone raised HIGH alerts for a person at the garage at night, one in a dark jacket and one in a helmet, plus MEDIUM alerts for unknown motorcycles, a car, and 2 cars.",
+  "model": "anthropic/claude-haiku-5.5",
+  "error": null
+ }
+}

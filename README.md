@@ -17,7 +17,7 @@ python -m app.run scenarios/mixed_emergency.yaml --agents replay   # recorded ag
 python -m app.run scenarios/mixed_emergency.yaml --agents live     # real models (needs OPENROUTER_API_KEY)
 ```
 
-Bundled scenarios: `normal_day`, `night_intrusion`, `repeat_vehicle`, `drone_low_battery`, `mixed_emergency`, and two real drone clips captioned frame by frame by a vision model: `night_car_park`, a 36 s car park at night ([Pexels 4062994](https://www.pexels.com/video/4062994/)), and `day_car_park`, a 16 s car park by day ([Pexels 12988863](https://www.pexels.com/video/12988863/)).
+Bundled scenarios: `normal_day`, `night_intrusion`, `repeat_vehicle`, `drone_low_battery`, `mixed_emergency`, and five real clips captioned frame by frame by a vision model (all from Pexels): `night_car_park`, a 36 s drone view of a car park at night ([4062994](https://www.pexels.com/video/4062994/)); `day_car_park`, a 16 s drone view of a car park by day ([12988863](https://www.pexels.com/video/12988863/)); `gate_watcher_night`, a man photographing a taped-off house at night ([10480747](https://www.pexels.com/video/10480747/)); `garage_motorbike_night`, someone handling a motorbike in a dark garage ([12292107](https://www.pexels.com/video/12292107/)); and `apartment_lot_day`, a drone view of an apartment car park by day ([12485722](https://www.pexels.com/video/12485722/)).
 
 To turn your own clip into a scenario (needs ffmpeg and `OPENROUTER_API_KEY`; a few cents per clip; captions are cached):
 

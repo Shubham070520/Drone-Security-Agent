@@ -1,0 +1,41 @@
+{
+ "scenario_id": "apartment_lot_day",
+ "stamp": {
+  "schema_version": 1,
+  "prompts": {
+   "decision": "decision-v2",
+   "extraction": "extraction-v1",
+   "summary": "summary-v1",
+   "video_summary": "video-summary-v1",
+   "qa": "qa-v1"
+  }
+ },
+ "models": {
+  "extraction": "anthropic/claude-haiku-5.5",
+  "decision": "anthropic/claude-haiku-5.5",
+  "summary": "anthropic/claude-haiku-5.5"
+ },
+ "totals": {
+  "llm_calls": 2,
+  "failed_calls": 0,
+  "cost_usd": 0.000648,
+  "alerts": 0,
+  "agent_errors": []
+ },
+ "decisions": {},
+ "extractions": {},
+ "summaries": {
+  "2026-12-15T04:30:00.000000Z": {
+   "status": "ok",
+   "text": "Between 10:00:00 and 10:00:29 on 2026-12-15 (Asia/Kolkata) at Demo Residence, the patrol drone logged activity at the driveway: a person in a black shirt who first stood and then walked, a person in a dark shirt walking, a dog, and several vehicles, including a dark car that was seen both parked and driving, a black car, a white car, a white van, a green truck, and a green van. The log shows two cars parked at the driveway at 10:00:00, and the window's entries include no alerts or other flagged events.",
+   "model": "anthropic/claude-haiku-5.5",
+   "error": null
+  }
+ },
+ "video": {
+  "status": "ok",
+  "text": "No alerts were flagged at Demo Residence's driveway between 10:00:00 and 10:00:29 on 2026-12-15. The drone logged two people, a dog, and several vehicles, including a dark car seen both parked and driving.",
+  "model": "anthropic/claude-haiku-5.5",
+  "error": null
+ }
+}

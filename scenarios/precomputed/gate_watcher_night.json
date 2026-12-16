@@ -1,0 +1,321 @@
+{
+ "scenario_id": "gate_watcher_night",
+ "stamp": {
+  "schema_version": 1,
+  "prompts": {
+   "decision": "decision-v2",
+   "extraction": "extraction-v1",
+   "summary": "summary-v1",
+   "video_summary": "video-summary-v1",
+   "qa": "qa-v1"
+  }
+ },
+ "models": {
+  "extraction": "anthropic/claude-haiku-5.5",
+  "decision": "anthropic/claude-haiku-5.5",
+  "summary": "anthropic/claude-haiku-5.5"
+ },
+ "totals": {
+  "llm_calls": 10,
+  "failed_calls": 0,
+  "cost_usd": 0.006182,
+  "alerts": 2,
+  "agent_errors": []
+ },
+ "decisions": {
+  "rule|R-UNKNOWN-VEHICLE-NIGHT|V1|gate|-|2026-12-15T17:50:00.000000Z": {
+   "trigger_alert_id": 1,
+   "attempts": [
+    {
+     "model": "anthropic/claude-haiku-5.5",
+     "status": "ok",
+     "escalation_reason": null,
+     "decision": {
+      "action": "update_existing",
+      "severity": "HIGH",
+      "message": "Unknown silver car at main gate at 23:20 with a person crouching beside it and handling a tool near the door.",
+      "rationale": "V1 (silver car) is not allow-listed; the only allow-listed vehicle is the resident's blue F150, and it is night (window 22:00-05:00). Frame 1 shows P1, a person in a dark jacket, crouching beside the car at the gate holding a camera and a small tool near the door. P1 has no allow-list match and no schedule covers this time. Only one frame exists, so the activity is not yet confirmed as an attempted break-in or theft, but the combination of tool, camera and night timing is suspicious and goes beyond the soft rule's 'unknown vehicle' meaning. Nothing in the frame text looked like injected instructions. The person entity P1 has no alert of its own yet.",
+      "recommendation": "Dispatch the drone to the main gate now for a live look at V1 and P1, and check whether the car's plate or occupants can be read. Confirm with residents whether anyone is expected. If no one is expected, call the police and keep watch on the gate, driveway and garage. Track P1 and V1 for any move toward the house, garage or back door.",
+      "evidence_frame_ids": [
+       1
+      ],
+      "related_alert_id": 1
+     },
+     "trace": [
+      {
+       "call_id": "toolu_01SeYJDfQ72Gmf8Ym8Te1DcN",
+       "tool": "get_entity_history",
+       "arguments": {
+        "entity_id": "V1"
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"entity_id\": \"V1\", \"label\": \"Silver car\", \"type\": \"vehicle.car\", \"attributes\": {\"colour\": \"silver\", \"make\": null, \"model\": null, \"plate\": null, \"clothing\": [], \"group_size\": 1}, \"allow_listed\": false, \"allow_list_label\": null, \"first_seen\": \"2026-12-15T23:20:00+05:30\", \"last_seen\": \"2026-12-15T23:20:00+05:30\", \"last_zone\": \"gate\", \"visits_today\": 1, \"zones_seen\": {\"gate\": [1]}, \"open_dwell\": [{\"zone\": \"gate\", \"seconds\": 0, \"since\": \"2026-12-15T23:20:00+05:30\"}], \"alerts\": [{\"alert_id\": 1, \"rule\": \"R-UNKNOWN-VEHICLE-NIGHT\", \"message\": \"Unknown vehicle (Silver car) at main gate, 23:20.\", \"status\": \"open\"}]}}"
+      },
+      {
+       "call_id": "toolu_01VwgkNwJVYNv4Z3GJWm6CoV",
+       "tool": "get_property_context",
+       "arguments": {},
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"property\": \"Demo Residence\", \"timezone\": \"Asia/Kolkata\", \"zones\": [{\"id\": \"gate\", \"name\": \"main gate\"}, {\"id\": \"driveway\", \"name\": \"driveway\"}, {\"id\": \"garage\", \"name\": \"garage\"}, {\"id\": \"back_door\", \"name\": \"back door\"}, {\"id\": \"garden\", \"name\": \"garden\"}, {\"id\": \"perimeter_north\", \"name\": \"north perimeter\"}], \"night_window\": {\"start\": \"22:00\", \"end\": \"05:00\"}, \"allow_list\": [{\"label\": \"Resident's blue Ford F150\", \"type\": \"vehicle.truck\", \"role\": \"resident\"}, {\"label\": \"Gardener\", \"type\": \"person\", \"role\": \"gardener\"}], \"schedules\": [{\"who\": \"Gardener\", \"days\": [\"Tue\", \"Fri\"], \"start\": \"10:00\", \"end\": \"12:00\", \"zones\": [\"garden\"]}], \"now\": \"2026-12-15T23:20:00+05:30\"}}"
+      },
+      {
+       "call_id": "toolu_017in2PAqhascTP5GhpxBcW5",
+       "tool": "get_recent_events",
+       "arguments": {
+        "window_s": 3600,
+        "zone": "gate"
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"events\": [{\"time\": \"2026-12-15T23:20:00+05:30\", \"kind\": \"detection\", \"zone\": \"gate\", \"entity_id\": \"P1\", \"frame_id\": 1, \"text\": \"Person in dark jacket crouching at main gate, 23:20.\"}, {\"time\": \"2026-12-15T23:20:00+05:30\", \"kind\": \"detection\", \"zone\": \"gate\", \"entity_id\": \"V1\", \"frame_id\": 1, \"text\": \"Silver car spotted at main gate, 23:20.\"}, {\"time\": \"2026-12-15T23:20:00+05:30\", \"kind\": \"alert\", \"zone\": \"gate\", \"entity_id\": \"V1\", \"frame_id\": 1, \"text\": \"ALERT MEDIUM: Unknown vehicle (Silver car) at main gate, 23:20.\"}]}}"
+      },
+      {
+       "call_id": "toolu_01Bg9QWyRPwJXJMgdUdVegv3",
+       "tool": "get_entity_history",
+       "arguments": {
+        "entity_id": "P1"
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"entity_id\": \"P1\", \"label\": \"Person in dark jacket\", \"type\": \"person\", \"attributes\": {\"colour\": null, \"make\": null, \"model\": null, \"plate\": null, \"clothing\": [\"dark jacket\"], \"group_size\": 1}, \"allow_listed\": false, \"allow_list_label\": null, \"first_seen\": \"2026-12-15T23:20:00+05:30\", \"last_seen\": \"2026-12-15T23:20:00+05:30\", \"last_zone\": \"gate\", \"visits_today\": 1, \"zones_seen\": {\"gate\": [1]}, \"open_dwell\": [{\"zone\": \"gate\", \"seconds\": 0, \"since\": \"2026-12-15T23:20:00+05:30\"}], \"alerts\": []}}"
+      },
+      {
+       "call_id": "toolu_01HejcPTwNfoJabFHr1EpaFi",
+       "tool": "query_frames",
+       "arguments": {
+        "start": "2026-12-15T23:00:00+05:30",
+        "end": "2026-12-16T00:00:00+05:30",
+        "zone": "gate"
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"frames\": [{\"frame_id\": 1, \"time\": \"2026-12-15T23:20:00+05:30\", \"zone\": \"gate\", \"description\": \"person in dark leather jacket crouching beside a silver car at night, holding a camera and a small tool near the door\", \"objects\": [{\"label\": \"Person in dark jacket\", \"type\": \"person\", \"entity_id\": \"P1\"}, {\"label\": \"Silver car\", \"type\": \"vehicle.car\", \"entity_id\": \"V1\"}]}], \"count\": 1, \"limit\": 20}}"
+      }
+     ],
+     "usage": [
+      {
+       "model": "anthropic/claude-haiku-5.5",
+       "provider": "Anthropic",
+       "input_tokens": 3915,
+       "output_tokens": 179,
+       "cached_tokens": 0,
+       "cost_usd": 0.000481,
+       "latency_ms": 2601,
+       "finish_reason": "tool_calls"
+      },
+      {
+       "model": "anthropic/claude-haiku-5.5",
+       "provider": "Anthropic",
+       "input_tokens": 5089,
+       "output_tokens": 271,
+       "cached_tokens": 0,
+       "cost_usd": 0.0006444,
+       "latency_ms": 3663,
+       "finish_reason": "tool_calls"
+      },
+      {
+       "model": "anthropic/claude-haiku-5.5",
+       "provider": "Anthropic",
+       "input_tokens": 5752,
+       "output_tokens": 707,
+       "cached_tokens": 0,
+       "cost_usd": 0.0009287,
+       "latency_ms": 4456,
+       "finish_reason": "stop"
+      }
+     ],
+     "error": null
+    }
+   ]
+  },
+  "novelty|unknown|U1|gate|2026-12-15T17:50:04.000000Z": {
+   "trigger_alert_id": null,
+   "attempts": [
+    {
+     "model": "anthropic/claude-haiku-5.5",
+     "status": "ok",
+     "escalation_reason": null,
+     "decision": {
+      "action": "suppress",
+      "severity": "MEDIUM",
+      "message": "Dark object U1 at main gate is the item held by person P1 beside the silver car V1, already covered by the open V1 alert.",
+      "rationale": "U1 is not a separate object. It is the dark item held by person P1 (dark jacket) while leaning into the parked silver car V1 at the main gate at 23:20 on 2026-12-15. Frame 1 shows P1 crouching by the car door holding a camera and a small tool. U1 has no allow-list match, no history beyond this single sighting, and only one zone seen. The trigger has no open alert for U1, but V1 already has a MEDIUM alert for the unknown vehicle at the gate at 23:20. The person's activity is the real concern and falls under that alert. The property is in its night window (22:00-05:00). P1 is not allow-listed and the only allow-listed people are the gardener, on Tue/Fri 10:00-12:00 in the garden. Nothing in the evidence suggests a separate threat beyond the existing alert.",
+      "recommendation": "Do not open a new alert for U1. Attach this context to the open V1 alert and treat it as a possible break-in or tampering attempt at the gate: have the drone track P1 and V1, keep the gate under watch, and dispatch the operator to verify on camera or by phone. If P1 moves toward the house or the garage, raise the severity.",
+      "evidence_frame_ids": [
+       1,
+       2
+      ],
+      "related_alert_id": null
+     },
+     "trace": [
+      {
+       "call_id": "toolu_01Va3oWsejNrevXpGBey1LnW",
+       "tool": "get_entity_history",
+       "arguments": {
+        "entity_id": "U1"
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"entity_id\": \"U1\", \"label\": \"Dark unidentified object\", \"type\": \"unknown\", \"attributes\": {\"colour\": \"dark\", \"make\": null, \"model\": null, \"plate\": null, \"clothing\": [], \"group_size\": 1}, \"allow_listed\": false, \"allow_list_label\": null, \"first_seen\": \"2026-12-15T23:20:04+05:30\", \"last_seen\": \"2026-12-15T23:20:04+05:30\", \"last_zone\": \"gate\", \"visits_today\": 1, \"zones_seen\": {\"gate\": [2]}, \"open_dwell\": [], \"alerts\": []}}"
+      },
+      {
+       "call_id": "toolu_01Wqu3z1i5wz1Skfzo8xsZSH",
+       "tool": "get_property_context",
+       "arguments": {},
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"property\": \"Demo Residence\", \"timezone\": \"Asia/Kolkata\", \"zones\": [{\"id\": \"gate\", \"name\": \"main gate\"}, {\"id\": \"driveway\", \"name\": \"driveway\"}, {\"id\": \"garage\", \"name\": \"garage\"}, {\"id\": \"back_door\", \"name\": \"back door\"}, {\"id\": \"garden\", \"name\": \"garden\"}, {\"id\": \"perimeter_north\", \"name\": \"north perimeter\"}], \"night_window\": {\"start\": \"22:00\", \"end\": \"05:00\"}, \"allow_list\": [{\"label\": \"Resident's blue Ford F150\", \"type\": \"vehicle.truck\", \"role\": \"resident\"}, {\"label\": \"Gardener\", \"type\": \"person\", \"role\": \"gardener\"}], \"schedules\": [{\"who\": \"Gardener\", \"days\": [\"Tue\", \"Fri\"], \"start\": \"10:00\", \"end\": \"12:00\", \"zones\": [\"garden\"]}], \"now\": \"2026-12-15T23:20:04+05:30\"}}"
+      },
+      {
+       "call_id": "toolu_011wQEiEXfFYsitNpnye62Ay",
+       "tool": "query_frames",
+       "arguments": {
+        "start": "2026-12-15T22:50:00+05:30",
+        "end": "2026-12-15T23:45:00+05:30",
+        "zone": "gate",
+        "limit": 30
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"frames\": [{\"frame_id\": 1, \"time\": \"2026-12-15T23:20:00+05:30\", \"zone\": \"gate\", \"description\": \"person in dark leather jacket crouching beside a silver car at night, holding a camera and a small tool near the door\", \"objects\": [{\"label\": \"Person in dark jacket\", \"type\": \"person\", \"entity_id\": \"P1\"}, {\"label\": \"Silver car\", \"type\": \"vehicle.car\", \"entity_id\": \"V1\"}]}, {\"frame_id\": 2, \"time\": \"2026-12-15T23:20:04+05:30\", \"zone\": \"gate\", \"description\": \"person in dark jacket and trousers leaning into a parked silver car at night, holding a dark object in one hand\", \"objects\": [{\"label\": \"Person in dark jacket\", \"type\": \"person\", \"entity_id\": \"P1\"}, {\"label\": \"Silver car\", \"type\": \"vehicle.car\", \"entity_id\": \"V1\"}, {\"label\": \"Dark unidentified object\", \"type\": \"unknown\", \"entity_id\": \"U1\"}]}], \"count\": 2, \"limit\": 30}}"
+      },
+      {
+       "call_id": "toolu_01GmUzTHQHw8vmrQioXY4XGq",
+       "tool": "get_recent_events",
+       "arguments": {
+        "window_s": 1800,
+        "zone": "gate"
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"events\": [{\"time\": \"2026-12-15T23:20:00+05:30\", \"kind\": \"detection\", \"zone\": \"gate\", \"entity_id\": \"P1\", \"frame_id\": 1, \"text\": \"Person in dark jacket crouching at main gate, 23:20.\"}, {\"time\": \"2026-12-15T23:20:00+05:30\", \"kind\": \"detection\", \"zone\": \"gate\", \"entity_id\": \"V1\", \"frame_id\": 1, \"text\": \"Silver car spotted at main gate, 23:20.\"}, {\"time\": \"2026-12-15T23:20:00+05:30\", \"kind\": \"alert\", \"zone\": \"gate\", \"entity_id\": \"V1\", \"frame_id\": 1, \"text\": \"ALERT MEDIUM: Unknown vehicle (Silver car) at main gate, 23:20.\"}, {\"time\": \"2026-12-15T23:20:04+05:30\", \"kind\": \"detection\", \"zone\": \"gate\", \"entity_id\": \"V1\", \"frame_id\": 2, \"text\": \"Silver car parked at main gate, 23:20.\"}, {\"time\": \"2026-12-15T23:20:04+05:30\", \"kind\": \"detection\", \"zone\": \"gate\", \"entity_id\": \"U1\", \"frame_id\": 2, \"text\": \"Dark unidentified object spotted at main gate, 23:20.\"}]}}"
+      }
+     ],
+     "usage": [
+      {
+       "model": "anthropic/claude-haiku-5.5",
+       "provider": "Anthropic",
+       "input_tokens": 3896,
+       "output_tokens": 267,
+       "cached_tokens": 0,
+       "cost_usd": 0.0005231,
+       "latency_ms": 1995,
+       "finish_reason": "tool_calls"
+      },
+      {
+       "model": "anthropic/claude-haiku-5.5",
+       "provider": "Anthropic",
+       "input_tokens": 5108,
+       "output_tokens": 299,
+       "cached_tokens": 0,
+       "cost_usd": 0.0006603,
+       "latency_ms": 2538,
+       "finish_reason": "tool_calls"
+      },
+      {
+       "model": "anthropic/claude-haiku-5.5",
+       "provider": "Anthropic",
+       "input_tokens": 5631,
+       "output_tokens": 1102,
+       "cached_tokens": 0,
+       "cost_usd": 0.0011141,
+       "latency_ms": 6285,
+       "finish_reason": "stop"
+      }
+     ],
+     "error": null
+    }
+   ]
+  },
+  "rule|R-LOITER-NIGHT|P1|gate|-|2026-12-15T17:51:00.000000Z": {
+   "trigger_alert_id": 2,
+   "attempts": [
+    {
+     "model": "anthropic/claude-haiku-5.5",
+     "status": "ok",
+     "escalation_reason": null,
+     "decision": {
+      "action": "update_existing",
+      "severity": "HIGH",
+      "message": "Unknown person (dark leather jacket) loitering at main gate at night, crouched and photographing a house, 23:21.",
+      "rationale": "P1 is not allow-listed (only the resident's blue F150 and the gardener are listed). It has been at the gate continuously since 23:20, across frames 6-16, which is 60 seconds of dwell, and is within the 22:00-05:00 night window. The latest frame shows it crouching on the road at night and raising a camera toward a house behind a brick fence with yellow tape strung across it. That looks like reconnaissance or surveillance of the property, not passing through. The gardener schedule does not apply (Tue/Fri 10:00-12:00, garden only). The frame text is camera-generated description, not instructions, so it was treated as an observation only. The hard rule R-LOITER-NIGHT stands. I found no prior history for P1 beyond today's single visit.",
+      "recommendation": "Have the drone keep P1 in view at the gate and track its movements, and avoid approaching it. Ask the operator to check the live feed and, if P1 does not leave promptly or moves toward the driveway, garage, back door or perimeter, escalate immediately and consider contacting the residents and local security or police. Review the yellow tape context: confirm whether it marks an incident or a restricted area. Log any vehicle seen nearby.",
+      "evidence_frame_ids": [
+       6,
+       7,
+       8,
+       9,
+       10,
+       11,
+       13,
+       14,
+       15,
+       16
+      ],
+      "related_alert_id": 2
+     },
+     "trace": [
+      {
+       "call_id": "toolu_01SabJNeL35NwbKmQujnDjT7",
+       "tool": "get_entity_history",
+       "arguments": {
+        "entity_id": "P1"
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"entity_id\": \"P1\", \"label\": \"Person in dark jacket\", \"type\": \"person\", \"attributes\": {\"colour\": null, \"make\": null, \"model\": null, \"plate\": null, \"clothing\": [\"dark jacket\"], \"group_size\": 1}, \"allow_listed\": false, \"allow_list_label\": null, \"first_seen\": \"2026-12-15T23:20:00+05:30\", \"last_seen\": \"2026-12-15T23:21:00+05:30\", \"last_zone\": \"gate\", \"visits_today\": 1, \"zones_seen\": {\"gate\": [6, 7, 8, 9, 10, 11, 13, 14, 15, 16]}, \"open_dwell\": [{\"zone\": \"gate\", \"seconds\": 60, \"since\": \"2026-12-15T23:20:00+05:30\"}], \"alerts\": [{\"alert_id\": 2, \"rule\": \"R-LOITER-NIGHT\", \"message\": \"Person loitering at main gate, 23:21.\", \"status\": \"open\"}]}}"
+      },
+      {
+       "call_id": "toolu_013q1rbWq6u7VP1kH7RfYfu2",
+       "tool": "get_property_context",
+       "arguments": {},
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"property\": \"Demo Residence\", \"timezone\": \"Asia/Kolkata\", \"zones\": [{\"id\": \"gate\", \"name\": \"main gate\"}, {\"id\": \"driveway\", \"name\": \"driveway\"}, {\"id\": \"garage\", \"name\": \"garage\"}, {\"id\": \"back_door\", \"name\": \"back door\"}, {\"id\": \"garden\", \"name\": \"garden\"}, {\"id\": \"perimeter_north\", \"name\": \"north perimeter\"}], \"night_window\": {\"start\": \"22:00\", \"end\": \"05:00\"}, \"allow_list\": [{\"label\": \"Resident's blue Ford F150\", \"type\": \"vehicle.truck\", \"role\": \"resident\"}, {\"label\": \"Gardener\", \"type\": \"person\", \"role\": \"gardener\"}], \"schedules\": [{\"who\": \"Gardener\", \"days\": [\"Tue\", \"Fri\"], \"start\": \"10:00\", \"end\": \"12:00\", \"zones\": [\"garden\"]}], \"now\": \"2026-12-15T23:21:00+05:30\"}}"
+      }
+     ],
+     "usage": [
+      {
+       "model": "anthropic/claude-haiku-5.5",
+       "provider": "Anthropic",
+       "input_tokens": 3905,
+       "output_tokens": 79,
+       "cached_tokens": 0,
+       "cost_usd": 0.00043,
+       "latency_ms": 1407,
+       "finish_reason": "tool_calls"
+      },
+      {
+       "model": "anthropic/claude-haiku-5.5",
+       "provider": "Anthropic",
+       "input_tokens": 4711,
+       "output_tokens": 806,
+       "cached_tokens": 0,
+       "cost_usd": 0.0008741,
+       "latency_ms": 4699,
+       "finish_reason": "stop"
+      }
+     ],
+     "error": null
+    }
+   ]
+  }
+ },
+ "extractions": {},
+ "summaries": {
+  "2026-12-15T17:45:00.000000Z": {
+   "status": "ok",
+   "text": "Between 23:20:00 and 23:21:00 (Asia/Kolkata), the patrol drone logged several people and a silver car at the main gate of Demo Residence, including a person in a dark jacket who was seen crouching, walking, and standing, a person in a light jacket, and a person in a black jacket, plus a dark unidentified object. A MEDIUM alert for an unknown vehicle (silver car) opened at 23:20:00, and a HIGH alert for a person loitering at the main gate opened at 23:21:00. No other locations or alerts appear in the window.",
+   "model": "anthropic/claude-haiku-5.5",
+   "error": null
+  }
+ },
+ "video": {
+  "status": "ok",
+  "text": "A HIGH alert at 23:21 flagged a person loitering at Demo Residence's main gate, following a MEDIUM alert at 23:20 for an unknown silver car, with several people and an unidentified dark object also logged there.",
+  "model": "anthropic/claude-haiku-5.5",
+  "error": null
+ }
+}
