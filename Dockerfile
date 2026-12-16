@@ -1,7 +1,10 @@
 # Drone Security Analyst Agent: one image with the API and the built dashboard (architecture §16).
 #
 #   docker build -t drone-agent .
-#   docker run -p 8000:8000 -v drone-data:/data --env-file .env drone-agent
+#   docker run -p 8000:8000 -v drone-data:/data --env-file .env -e DATABASE_PATH=/data/agent.db drone-agent
+#
+# (-e keeps the database on the volume: a local .env sets DATABASE_PATH=./data/agent.db, and
+# --env-file values override the ENV below.)
 #
 # Stage 1 builds the React dashboard; stage 2 is the Python runtime. The container starts as
 # root only to take ownership of the data volume (Railway mounts volumes as root), then

@@ -73,7 +73,9 @@ The OpenRouter key is read only by the backend. Never put it in a frontend (`VIT
 
 ```bash
 docker build -t drone-agent .
-docker run -p 8000:8000 -v drone-data:/data --env-file .env drone-agent   # then open http://localhost:8000
+docker run -p 8000:8000 -v drone-data:/data --env-file .env -e DATABASE_PATH=/data/agent.db drone-agent   # then open http://localhost:8000
 ```
+
+`-e DATABASE_PATH=/data/agent.db` is needed because `.env` sets a local path, and values from `--env-file` override the image's default; without it the database lives inside the container and is lost with it.
 
 One image holds the API and the built dashboard; the SQLite database lives on the `/data` volume, and the server runs as a non-root user. **Live demo:** <https://drone-security-agent-production-77cd2473.up.railway.app/> (Railway, with a volume so data survives restarts). Deploying it yourself (Railway, or Render's free tier via `render.yaml`), with smoke checks: [docs/deploy.md](docs/deploy.md).

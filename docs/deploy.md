@@ -96,8 +96,10 @@ Steps: sign in at <https://dashboard.render.com> and connect GitHub; **New → B
 
 ```
 docker build -t drone-agent .
-docker run -p 8000:8000 -v drone-data:/data --env-file .env drone-agent
+docker run -p 8000:8000 -v drone-data:/data --env-file .env -e DATABASE_PATH=/data/agent.db drone-agent
 ```
+
+The image sets `DATABASE_PATH=/data/agent.db`, but a local `.env` (from `.env.example`) sets `./data/agent.db`, and values from `--env-file` override the image's. The `-e` flag, applied after `--env-file`, puts the database back on the `/data` volume; without it the app runs, but the database lives inside the container and is lost when the container is removed. Railway is not affected: its variables set `/data/agent.db` directly.
 
 If the host starts the container as a fixed non-root user that can't write `/data` (Hugging Face Spaces does), the entrypoint falls back to a temporary database and says so in the log.
 

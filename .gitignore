@@ -30,3 +30,8 @@ Thumbs.db
 # Raw source videos for the video adapter (P9); only keyframes in scenarios/clips/ are committed
 VIDEOS/
 clips_src/
+
+# Local-only docs
+docs/technical-reference.md
+docs/getting-started.md
+FlytBase Agentic AI Assignment (1).pdf
