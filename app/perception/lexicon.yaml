@@ -250,7 +250,12 @@ fillers: [the, small, large, big, tall, short, old, new, young, elderly, another
           unknown, unidentified, suspicious, masked, hooded, delivery, police, local]
 
 # Quoted: YAML 1.1 reads a bare `no` as the boolean false.
-negations: ["no", "not", "without", "zero", "never"]
+negations: ["no", "not", "without", "zero", "never", "neither"]
+
+# Place names that contain an object word; matched as whole phrases (longest first), so
+# "car park" is a place, not a car (P9 live finding on a real car-park clip).
+places: [car park, car parks, parking lot, parking lots, car port, carport, bus stop, bike rack,
+         bicycle rack, truck stop]
 
 # "poster of a man", "person on billboard" -> not a real presence (EC-PARSE-09).
 depictions: [poster, billboard, painting, picture, photo, photograph, mural, statue, sign,

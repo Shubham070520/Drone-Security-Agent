@@ -10,6 +10,7 @@ export interface FeedFrame {
   t: string;
   zone: string;
   description: string;
+  image_url?: string | null; // keyframe of a video scenario
   telemetry_missing: boolean;
   detections: (Detection & { entity_id: string | null })[];
 }

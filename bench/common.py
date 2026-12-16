@@ -10,6 +10,20 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 LABELS = ROOT / "bench" / "labels"
 RESULTS = ROOT / "bench" / "results"
+# The labelled set: the five simulated scenarios. Video scenarios (P9) are not benchmarked.
+BENCH_SCENARIOS = (
+    "drone_low_battery",
+    "mixed_emergency",
+    "night_intrusion",
+    "normal_day",
+    "repeat_vehicle",
+)
+
+
+def bench_scenario_paths() -> list[Path]:
+    return [ROOT / "scenarios" / f"{name}.yaml" for name in BENCH_SCENARIOS]
+
+
 SEVERITIES = ["INFO", "LOW", "MEDIUM", "HIGH", "CRITICAL"]
 ATTRIBUTES = ("colour", "make", "model", "plate", "clothing", "count")
 

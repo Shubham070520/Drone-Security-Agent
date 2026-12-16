@@ -16,6 +16,7 @@ from app.ingest.clock import ReplayController
 from app.storage import db
 from app.timeutil import to_db
 from tests.agents.fakes import FakeLLM
+from tests.conftest import SCENARIOS
 
 SECRET = "sk-or-test-do-not-leak-123"
 
@@ -88,7 +89,8 @@ def sse_events(client, run_id, last=None):
 def test_startup_seeds_every_scenario_from_recordings(make_client) -> None:
     with make_client(seed=True) as c:
         runs = c.get("/api/runs").json()
-        assert len(runs) == 5 and {r["status"] for r in runs} == {"completed"}
+        bundled = len(list(SCENARIOS.glob("*.yaml")))  # five simulated + the real video clip (P9)
+        assert len(runs) == bundled == 6 and {r["status"] for r in runs} == {"completed"}
         assert {r["mode"] for r in runs} == {"precomputed"}
         assert all(r["llm_cost_usd"] == 0 for r in runs)  # replayed, no LLM calls
         mixed = next(r for r in runs if r["scenario_id"] == "mixed_emergency")
@@ -97,7 +99,13 @@ def test_startup_seeds_every_scenario_from_recordings(make_client) -> None:
         summary = c.get("/api/summary", params={"run_id": mixed["run_id"]}).json()
         assert summary["video"]["text"] and summary["windows"]
         scenarios = c.get("/api/scenarios").json()
-        assert len(scenarios) == 5 and all(s["precomputed"] for s in scenarios)
+        assert len(scenarios) == 6 and all(s["precomputed"] for s in scenarios)
+        # The video scenario's frames carry their keyframe, and the image is served.
+        clip = next(r for r in runs if r["scenario_id"] == "night_car_park")
+        frames = c.get("/api/frames", params={"run_id": clip["run_id"]}).json()["items"]
+        assert frames and all(f["source"] == "video" and f["image_url"] for f in frames)
+        image = c.get(frames[0]["image_url"])
+        assert image.status_code == 200 and image.headers["content-type"] == "image/jpeg"
 
 
 def test_ec_api_02_bad_run_requests(make_client) -> None:
@@ -113,6 +121,16 @@ def test_ec_api_02_bad_run_requests(make_client) -> None:
     with make_client(openrouter_api_key=SECRET) as c:  # a key but no decision model
         assert c.get("/api/status").json()["live_available"] is False
         assert c.post("/api/runs", json=live).status_code == 409
+
+
+def test_keyframe_route_serves_only_clip_images(make_client) -> None:
+    with make_client() as c:
+        for path in ("nope/0001.jpg", "../../app/settings.py", "%2e%2e/%2e%2e/.env", "x.txt"):
+            assert c.get(f"/api/clips/{path}").status_code == 404, path
+        run_id = start(c)
+        wait_done(c, run_id)
+        frames = c.get("/api/frames", params={"run_id": run_id}).json()["items"]
+        assert frames and all(f["image_url"] is None and f["source"] == "sim" for f in frames)
 
 
 def test_ec_api_01_unknown_ids_are_404(make_client) -> None:

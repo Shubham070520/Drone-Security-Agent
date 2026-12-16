@@ -123,6 +123,23 @@ def test_numbers_before_a_colon_or_bracket_are_not_counts(
     assert _one(parser, text).count == 1
 
 
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("no fire or smoke visible", []),
+        ("no visible smoke or fire", []),
+        ("car park with cars; no fire or smoke", ["vehicle.car"]),
+        ("neither smoke nor fire", []),
+        ("no person or vehicle at the gate", []),
+        ("no person at the gate, a dog in the garden", ["animal.dog"]),
+        ("no smoke, fire spreading on the garage roof", ["hazard.fire"]),
+    ],
+)
+def test_a_negation_covers_an_or_list(parser: DetectionParser, text: str, expected) -> None:
+    """P9 live finding: captions ending "no fire or smoke visible" raised a smoke alert."""
+    assert [d.type for d in parser.parse(text).detections] == expected
+
+
 def test_ec_parse_16_the_drone_itself_is_not_detected(parser: DetectionParser) -> None:
     assert _types(parser, "drone shadow on the driveway") == []
 

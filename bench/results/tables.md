@@ -4,8 +4,8 @@
 
 | System | Set | Precision | Recall | Attributes right | Frames exactly right | Empty-scene false alarms | Cost / 1,000 frames | Latency |
 |---|---|---|---|---|---|---|---|---|
-| lexicon | scenario (47) | 100% | 100% | 100% | 100% | 0/11 | $0 | 0.092 ms |
-| lexicon | heldout (43) | 93% | 88% | 96% | 81% | 1/6 | $0 | 0.092 ms |
+| lexicon | scenario (47) | 100% | 100% | 100% | 100% | 0/11 | $0 | 0.11 ms |
+| lexicon | heldout (43) | 96% | 88% | 96% | 81% | 1/6 | $0 | 0.11 ms |
 | hybrid:anthropic/claude-haiku-5.5 | scenario (47) | 100% | 100% | 100% | 100% | 0/11 | LLM on 5/90 frames | – |
 | hybrid:anthropic/claude-haiku-5.5 | heldout (43) | 94% | 92% | 96% | 84% | 1/6 | LLM on 5/90 frames | – |
 | llm:anthropic/claude-haiku-5.5 | scenario (47) | 100% | 100% | 92% | 92% | 0/11 | $0.1890 | 1924 ms |

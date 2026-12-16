@@ -43,7 +43,13 @@ export function FeedPanel({ telemetry, latest, log, zoneName, onShowFrame, fmt }
             Frame {latest.frame_id}, {fmt.time(latest.t)}, {zoneName(latest.zone)}
             {latest.telemetry_missing ? " (no telemetry)" : ""}
           </figcaption>
-          <blockquote>{latest.description || "(empty description)"}</blockquote>
+          {latest.image_url && (
+            <img className="frame-img" src={latest.image_url} alt="" width={640} height={360} />
+          )}
+          <blockquote>
+            {latest.image_url && <span className="frame-img__by">Vision model caption: </span>}
+            {latest.description || "(empty description)"}
+          </blockquote>
           {latest.detections.length > 0 && (
             <p className="frame-now__objects">
               Seen: {latest.detections.map((d) => `${d.label ?? d.type}${d.entity_id ? ` (${d.entity_id})` : ""}`).join(", ")}

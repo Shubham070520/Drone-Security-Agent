@@ -19,6 +19,7 @@ from dataclasses import dataclass, field, replace
 from datetime import datetime
 from typing import TYPE_CHECKING, Any
 
+from app.clips import clip_url
 from app.ingest.bus import EventBus
 from app.ingest.clock import ReplayController, ReplayStatus
 from app.ingest.scenario_loader import Scenario
@@ -187,6 +188,7 @@ class Pipeline:
                 "t": to_db(t),
                 "zone": zone,
                 "description": frame.description,
+                "image_url": clip_url(frame.image_ref),
                 "telemetry_missing": synced.telemetry_missing,
                 "detections": [
                     {**o.detection.model_dump(mode="json"), "entity_id": o.entity.entity_id}

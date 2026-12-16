@@ -19,3 +19,5 @@ tests/
 docs/
 bench/
 *.pdf
+VIDEOS/
+clips_src/

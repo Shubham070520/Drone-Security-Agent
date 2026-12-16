@@ -26,7 +26,15 @@ from app.property import load_property_config
 from app.reasoning.agents import build_live_runner, checked_registry
 from app.settings import Settings
 from app.storage import db
-from bench.common import ROOT, load_decision_labels, result_key, score_decisions, write_result
+from bench.common import (
+    BENCH_SCENARIOS,
+    ROOT,
+    bench_scenario_paths,
+    load_decision_labels,
+    result_key,
+    score_decisions,
+    write_result,
+)
 
 PROMPTS = sorted(v.removeprefix("decision-") for v in decision_prompt.VERSIONS)
 
@@ -93,8 +101,8 @@ def collect_recorded() -> tuple[dict[str, dict], str]:
     on): free to score. Returns the results and the decision prompt they were recorded with."""
     out: dict[str, dict] = {}
     versions: set[str] = set()
-    for path in sorted((ROOT / "scenarios" / "precomputed").glob("*.json")):
-        data = json.loads(path.read_text(encoding="utf-8"))
+    for name in BENCH_SCENARIOS:
+        data = json.loads((ROOT / "scenarios" / "precomputed" / f"{name}.json").read_text("utf-8"))
         versions.add(data["stamp"]["prompts"]["decision"])
         for key, entry in data["decisions"].items():
             attempts = entry["attempts"]
@@ -164,7 +172,7 @@ async def run_config(name: str, budget: Budget) -> dict[str, dict]:
     prop = load_property_config(ROOT / "config" / "property.yaml")
     lexicon = Lexicon.load()
     results: dict[str, dict] = {}
-    for path in sorted((ROOT / "scenarios").glob("*.yaml")):
+    for path in bench_scenario_paths():
         conn = db.connect(":memory:")
         budget.conn = conn
         runner = build_live_runner(settings, conn, lexicon, registry=registry, guard=budget.guard)

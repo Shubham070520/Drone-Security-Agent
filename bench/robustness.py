@@ -32,7 +32,7 @@ from app.perception.parser_rules import Lexicon
 from app.pipeline import run_scenario
 from app.property import load_property_config
 from app.storage import db
-from bench.common import ROOT, write_result
+from bench.common import ROOT, bench_scenario_paths, write_result
 
 SYNONYMS = {
     "person": ["individual", "figure"],
@@ -186,7 +186,7 @@ async def _run(data: dict, prop, lexicon) -> list[dict]:
 async def main(seeds: int) -> int:
     prop = load_property_config(ROOT / "config" / "property.yaml")
     lexicon = Lexicon.load()
-    paths = sorted((ROOT / "scenarios").glob("*.yaml"))
+    paths = bench_scenario_paths()
     rows = []
     for path in paths:
         data = yaml.safe_load(Path(path).read_text(encoding="utf-8"))

@@ -60,6 +60,8 @@ class FrameRecord:
     telemetry_missing: bool
     late: bool
     detections: list[DetectionRecord] = field(default_factory=list)
+    image_ref: str | None = None
+    source: str = "sim"
 
 
 def resolve_object_type(term: str, lexicon: Lexicon) -> tuple[str, bool]:
@@ -146,6 +148,8 @@ def query_frames(conn: sqlite3.Connection, q: FrameQuery, lexicon: Lexicon) -> l
             telemetry_missing=bool(r["telemetry_missing"]),
             late=bool(r["late"]),
             detections=detections.get(r["id"], []),
+            image_ref=r["image_ref"],
+            source=r["source"],
         )
         for r in rows
     ]

@@ -103,7 +103,7 @@ On v2, the ladder trigger was answered `suppress` with "Alert #6 (R-LADDER-NIGHT
 
 | System | Scenario frames (47): precision / recall | Held-out (43): precision / recall | Held-out exactly right | Cost / 1,000 frames | Latency |
 |---|---|---|---|---|---|
-| Lexicon parser | 100 % / 100 % | 93 % / 88 % | 81 % | $0 | 0.1 ms |
+| Lexicon parser | 100 % / 100 % | 96 % / 88 % (93 % / 88 % before the P9 negation fix) | 81 % | $0 | 0.1 ms |
 | Claude Haiku 5.5 (every frame) | 100 % / 100 % | 90 % / 96 % | 86 % | $0.19 | 1.9 s |
 | GPT-6-luna (every frame) | 100 % / 100 % | 90 % / 98 % | 86 % | $0.12 | 2.3 s |
 | Gemini 3.5 flash-lite (every frame) | 100 % / 95 % | 98 % / 98 % | 95 % | $0.33 | 0.7 s |
@@ -113,7 +113,7 @@ On v2, the ladder trigger was answered `suppress` with "Alert #6 (R-LADDER-NIGHT
 What the lexicon missed on the held-out frames:
 - nouns it doesn't know: "bloke", "lady", "rider", "cyclist", "auto-rickshaw";
 - a plate after "registration";
-- the negation in "no visible smoke or fire", which it read as smoke *and* fire;
+- the negation in "no visible smoke or fire", which it read as fire (fixed in Phase 9, when a real clip's captions raised a false smoke alert the same way; the hybrid rows were measured before the fix);
 - the possessive in "kid's bicycle", which it read as a child.
 
 The LLMs handle most of these. Two things are worth noting:
@@ -146,6 +146,8 @@ These are the rules working as written. The scenarios sit on their thresholds by
 3. **Escalating could fail on provider routing.** An escalated call reused the first model's `temperature`, which Claude 5.5 models don't accept. With a temperature-capable primary such as Gemini, the escalated request would match no provider. Escalation and fallback now drop `temperature` for models that don't list it.
 4. **Misleading trigger text and no last-round warning.** These caused the ladder duplicate and the round-cap failures above; fixed by prompt v2.
 5. **The recording script saved empty recordings** when model IDs weren't set: it disabled every workload and wrote files with no decisions in them. It now refuses to run without decision, summary and extraction models.
+
+Phase 9's real clip found more, listed in the implementation plan §11. The most important was a parser bug: "no fire or smoke" raised a smoke alert, because a negation covered only the first item of an "or" list.
 
 ## 8. Model choice (D3)
 

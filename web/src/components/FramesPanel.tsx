@@ -89,7 +89,13 @@ export function FramesPanel({ runId, zones, focusFrame, onClearFocus, refreshKey
               Close
             </button>
           </header>
-          <blockquote>{focused.description}</blockquote>
+          {focused.image_url && (
+            <img className="frame-img" src={focused.image_url} alt="" width={640} height={360} />
+          )}
+          <blockquote>
+            {focused.image_url && <span className="frame-img__by">Vision model caption: </span>}
+            {focused.description}
+          </blockquote>
           <Objects frame={focused} />
         </article>
       )}

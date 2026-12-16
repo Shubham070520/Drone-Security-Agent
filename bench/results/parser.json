@@ -1,5 +1,5 @@
 {
-  "created": "2026-12-15T20:39:35+00:00",
+  "created": "2026-12-16T06:59:56+00:00",
   "frames": 90,
   "systems": {
     "llm:anthropic/claude-haiku-5.5": {
@@ -635,11 +635,11 @@
         "heldout": {
           "frames": 43,
           "tp": 42,
-          "fp": 3,
+          "fp": 2,
           "fn": 6,
-          "precision": 0.933,
+          "precision": 0.955,
           "recall": 0.875,
-          "f1": 0.903,
+          "f1": 0.913,
           "attribute_accuracy": 0.96,
           "frames_exactly_right": 0.814,
           "empty_scene_false_alarms": "1/6"
@@ -647,11 +647,11 @@
         "all": {
           "frames": 90,
           "tp": 83,
-          "fp": 3,
+          "fp": 2,
           "fn": 6,
-          "precision": 0.965,
+          "precision": 0.976,
           "recall": 0.933,
-          "f1": 0.949,
+          "f1": 0.954,
           "attribute_accuracy": 0.987,
           "frames_exactly_right": 0.911,
           "empty_scene_false_alarms": "1/17"
@@ -689,8 +689,7 @@
             "set": "heldout",
             "text": "smoke alarm sounding, no visible smoke or fire",
             "extra": [
-              "hazard.smoke",
-              "hazard.fire"
+              "hazard.smoke"
             ]
           },
           {
@@ -719,7 +718,7 @@
       },
       "usage": {
         "cost_usd": 0,
-        "mean_latency_ms": 0.092
+        "mean_latency_ms": 0.11
       }
     }
   }

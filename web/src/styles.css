@@ -185,6 +185,17 @@ label > select, label > input, label > textarea { color: var(--ink); font-size: 
 .frame-now figcaption { color: var(--muted); font-size: 0.85rem; }
 .frame-now blockquote, .frame-focus blockquote { margin: 0.3rem 0; font-size: 1.12rem; font-weight: 300; }
 .frame-now__objects { color: var(--muted); font-size: 0.9rem; }
+/* keyframes of a video scenario; the caption under it was written by a vision model (lavender) */
+.frame-img {
+  display: block;
+  width: 100%;
+  max-width: 640px;
+  height: auto;
+  margin: 0.35rem 0;
+  border-radius: var(--radius-s);
+  background: var(--agent-wash);
+}
+.frame-img__by { color: var(--agent); font-size: 0.85rem; font-weight: 600; }
 .feed__log-h { margin: 0.6rem 0 0.4rem; }
 .log { list-style: none; margin: 0; padding: 0; max-height: 26rem; overflow-y: auto; font-size: 0.9rem; }
 .log__line { display: grid; grid-template-columns: 4.6rem 1fr auto; gap: 0.6rem; padding: 0.18rem 0; border-top: 1px solid var(--line); }

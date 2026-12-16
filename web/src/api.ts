@@ -79,6 +79,8 @@ export interface Frame {
   t: string;
   zone: string;
   description: string;
+  image_url?: string | null; // keyframe of a video scenario
+  source?: "sim" | "video";
   telemetry_missing: boolean;
   late?: boolean;
   detections: Detection[];

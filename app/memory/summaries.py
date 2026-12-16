@@ -91,8 +91,10 @@ class Summariser:
     ) -> SummaryText:
         start = facts.start.astimezone(prop.tz)
         end = facts.end.astimezone(prop.tz)
+        # Seconds, like the log lines: a run that ends mid-window ends at its last event
+        # (23:58:34), and "23:58" made the model report the log as running past the window (P9).
         body = (
-            f"Window {start:%Y-%m-%d %H:%M}-{end:%H:%M} ({prop.timezone}) at {prop.name}.\n"
+            f"Window {start:%Y-%m-%d %H:%M:%S}-{end:%H:%M:%S} ({prop.timezone}) at {prop.name}.\n"
             + data_block("log", "\n".join(facts.lines))
         )
         return await self._call(prompt.WINDOW_SYSTEM, body, run_id)

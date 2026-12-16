@@ -4,7 +4,7 @@ FlytBase assignment: an agent that processes drone telemetry and video frames, l
 
 Design docs: [problem statement](docs/problemstatement.md) · [architecture](docs/architecture.md) · [implementation plan](docs/implementation-plan.md) · [edge cases](docs/edge-cases.md) · [prompt log](docs/prompt-log.md) · [evaluation](docs/evaluation.md).
 
-**Status:** Phases 0–2 done: scenarios replay through ingestion, sync, zones and the detection parser into a queryable SQLite frame index; entity memory (visits, dwell) drives 15 security and safety rules and an alert manager with de-duplication, lifecycle and a hard-rule guardrail. Phase 3 adds the OpenRouter LLM layer (provider interface, client, model registry/router, tool executor with the seven agent tools, output validation, call logging). Phase 4 adds the agents: a decision agent that investigates alerts with tools and adds rationale and recommendations (never able to hide a hard-rule alert), rolling and one-sentence video summaries, an LLM extractor fallback, a read-only Q&A agent with frame citations, and pre-computed recordings of every scenario for the demo. Phase 5 adds the HTTP API: start and control runs, a live SSE stream (with reconnect and catch-up), the frame index, alerts with acknowledge/resolve, entities, Q&A, summaries and agent traces, with per-client limits and a daily LLM budget. Phase 6 adds the React dashboard, Phase 7 the Docker image and the Railway deployment. Phase 8 benchmarks it: six decision models from three families, escalation and two prompt versions on 21 labelled decisions, the lexicon parser against LLM extractors on 90 labelled frames, and 600 randomised scenario variants. Results are in [docs/evaluation.md](docs/evaluation.md).
+**Status:** Phases 0–2 done: scenarios replay through ingestion, sync, zones and the detection parser into a queryable SQLite frame index; entity memory (visits, dwell) drives 15 security and safety rules and an alert manager with de-duplication, lifecycle and a hard-rule guardrail. Phase 3 adds the OpenRouter LLM layer (provider interface, client, model registry/router, tool executor with the seven agent tools, output validation, call logging). Phase 4 adds the agents: a decision agent that investigates alerts with tools and adds rationale and recommendations (never able to hide a hard-rule alert), rolling and one-sentence video summaries, an LLM extractor fallback, a read-only Q&A agent with frame citations, and pre-computed recordings of every scenario for the demo. Phase 5 adds the HTTP API: start and control runs, a live SSE stream (with reconnect and catch-up), the frame index, alerts with acknowledge/resolve, entities, Q&A, summaries and agent traces, with per-client limits and a daily LLM budget. Phase 6 adds the React dashboard, Phase 7 the Docker image and the Railway deployment. Phase 8 benchmarks it: six decision models from three families, escalation and two prompt versions on 21 labelled decisions, the lexicon parser against LLM extractors on 90 labelled frames, and 600 randomised scenario variants. Results are in [docs/evaluation.md](docs/evaluation.md). Phase 9 adds one real drone clip: a vision model captions its keyframes offline, and the clip then replays through the same pipeline, with the images shown in the dashboard.
 
 To check configured models against the live OpenRouter catalogue (no key needed): `python scripts/check_models.py`. To run the one live API test (needs a key): `pytest -m live`. To re-record the pre-computed agent runs after a prompt change (needs a key and the workload model IDs, about $0.65): `python scripts/record_precomputed.py`. To rerun the benchmarks: see [Reproducing](docs/evaluation.md#reproducing) (the robustness and lexicon runs are free).
 
@@ -17,7 +17,15 @@ python -m app.run scenarios/mixed_emergency.yaml --agents replay   # recorded ag
 python -m app.run scenarios/mixed_emergency.yaml --agents live     # real models (needs OPENROUTER_API_KEY)
 ```
 
-Bundled scenarios: `normal_day`, `night_intrusion`, `repeat_vehicle`, `drone_low_battery`, `mixed_emergency`.
+Bundled scenarios: `normal_day`, `night_intrusion`, `repeat_vehicle`, `drone_low_battery`, `mixed_emergency`, and `night_car_park`, a real 36 s drone clip of a car park at night ([Pexels 4062994](https://www.pexels.com/video/4062994/)), captioned frame by frame by a vision model.
+
+To turn your own clip into a scenario (needs ffmpeg and `OPENROUTER_API_KEY`; a few cents per clip; captions are cached):
+
+```bash
+python -m app.ingest.video_adapter clip.mp4 --id my_clip --model anthropic/claude-haiku-5.5 \
+    --start 2026-12-15T23:58:00 --zone driveway --every 2
+python scripts/record_precomputed.py my_clip   # record its agent run (needs the workload model IDs)
+```
 
 ### HTTP API
 

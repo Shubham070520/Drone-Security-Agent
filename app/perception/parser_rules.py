@@ -42,6 +42,8 @@ _PLATE_PARTIAL = re.compile(r"\bplate\s+(?:number\s+)?ending\s+(?:in\s+|with\s+)
 _TOKEN = re.compile(r"[a-z0-9]+|[.;!?,:()]")
 # Clause boundaries that stop a modifier walk: "camera 2: person" is one person, not two (8.5).
 _CLAUSE_BREAK = {",", ":", "(", ")"}
+# Words that continue a negated list: "no person or vehicle", "neither smoke nor fire".
+_NEGATED_LIST_JOINERS = {"or", "nor"}
 
 
 def normalise(text: str) -> str:
@@ -83,8 +85,9 @@ class Lexicon:
             ("depictions", "depiction"),
             ("uncertainty", "uncertain"),
             ("unknown_objects", "unknown"),
+            ("places", "place"),
         ):
-            for phrase in data[kind]:
+            for phrase in data.get(kind, []):
                 self._add(phrase, tag, phrase)
         self.categories = {t.split(".")[0] for t in data["objects"]} | {"unknown"}
         self.types = set(data["objects"]) | {"unknown"}
@@ -236,6 +239,7 @@ class DetectionParser:
         floors = [-1] + [g[1] for g in groups[:-1]]
         premods = [self._premod_start(tokens, g[0], f) for g, f in zip(groups, floors, strict=True)]
         results: list[tuple[int, Detection]] = []
+        negated: list[bool] = []
 
         for n, (h_start, h_end) in enumerate(groups):
             floor = floors[n]
@@ -244,7 +248,17 @@ class DetectionParser:
                 if tokens[k].is_sentence_end:
                     sentence_start = k + 1
                     break
-            if self._negated(tokens, h_start, sentence_start):
+            # "no fire or smoke", "no visible smoke or fire": a negation covers the whole
+            # "or"/"nor" list, not just its first item (P9 live finding: a false smoke alert).
+            between = tokens[floor + 1 : premods[n]]
+            carried = (
+                n > 0
+                and negated[n - 1]
+                and bool(between)
+                and all(t.text in _NEGATED_LIST_JOINERS for t in between)
+            )
+            negated.append(carried or self._negated(tokens, h_start, sentence_start))
+            if negated[n]:
                 continue
             if self._depicted(tokens, h_start, h_end, sentence_start):
                 continue

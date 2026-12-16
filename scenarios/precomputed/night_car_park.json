@@ -1,0 +1,500 @@
+{
+ "scenario_id": "night_car_park",
+ "stamp": {
+  "schema_version": 1,
+  "prompts": {
+   "decision": "decision-v2",
+   "extraction": "extraction-v1",
+   "summary": "summary-v1",
+   "video_summary": "video-summary-v1",
+   "qa": "qa-v1"
+  }
+ },
+ "models": {
+  "extraction": "anthropic/claude-haiku-5.5",
+  "decision": "anthropic/claude-haiku-5.5",
+  "summary": "anthropic/claude-haiku-5.5",
+  "qa": "anthropic/claude-haiku-5.5"
+ },
+ "totals": {
+  "llm_calls": 14,
+  "failed_calls": 0,
+  "cost_usd": 0.009191,
+  "alerts": 13,
+  "agent_errors": []
+ },
+ "decisions": {
+  "rule|R-GROUP|P1|driveway|-|2026-12-15T18:28:00.000000Z": {
+   "trigger_alert_id": 1,
+   "attempts": [
+    {
+     "model": "anthropic/claude-haiku-5.5",
+     "status": "ok",
+     "escalation_reason": null,
+     "decision": {
+      "action": "update_existing",
+      "severity": "MEDIUM",
+      "message": "Group of 3 people plus a van, two cars, motorbikes and a bicycle at the driveway at 23:58, during the night window; not allow-listed.",
+      "rationale": "P1 (3 people) was first seen at driveway at 23:58 in night window 22:00-05:00 and has no allow-list match. Only one frame (1) exists, so there is no dwell or movement history to show escalation. Frame 1 shows a white van driving past parked cars, several people grouped near the right-side motorbikes, and a figure with a bicycle by the lamp post. The resident's allow-listed vehicle is a blue Ford F150, not the white van, and the gardener's schedule is Tue/Fri 10:00-12:00 in garden only, so neither explains this group. P2 (a single person) and the bicycle V5 are also present. The rule is soft and the activity is ambiguous, so MEDIUM stays. No instruction-like text appeared in the frame data.",
+      "recommendation": "Dispatch the drone to the driveway for a live look at P1, P2, V1 (white van) and the motorbikes V3/V4. Confirm whether anyone is a resident or expected visitor. Ask the drone to track the van's exit route and check the gate and garage for any movement. Escalate if the group approaches the garage or back door, or if anyone tries to access a vehicle.",
+      "evidence_frame_ids": [
+       1
+      ],
+      "related_alert_id": 1
+     },
+     "trace": [
+      {
+       "call_id": "toolu_01RM6R95q8prA8GmyJuWk7CW",
+       "tool": "get_entity_history",
+       "arguments": {
+        "entity_id": "P1"
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"entity_id\": \"P1\", \"label\": \"3 people\", \"type\": \"person\", \"attributes\": {\"colour\": null, \"make\": null, \"model\": null, \"plate\": null, \"clothing\": [], \"group_size\": 3}, \"allow_listed\": false, \"allow_list_label\": null, \"first_seen\": \"2026-12-15T23:58:00+05:30\", \"last_seen\": \"2026-12-15T23:58:00+05:30\", \"last_zone\": \"driveway\", \"visits_today\": 1, \"zones_seen\": {\"driveway\": [1]}, \"open_dwell\": [{\"zone\": \"driveway\", \"seconds\": 0, \"since\": \"2026-12-15T23:58:00+05:30\"}], \"alerts\": [{\"alert_id\": 1, \"rule\": \"R-GROUP\", \"message\": \"Group of 3 people at driveway, 23:58.\", \"status\": \"open\"}]}}"
+      },
+      {
+       "call_id": "toolu_01MtzrFnHQMA3dDqVuXWjHrZ",
+       "tool": "get_property_context",
+       "arguments": {},
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"property\": \"Demo Residence\", \"timezone\": \"Asia/Kolkata\", \"zones\": [{\"id\": \"gate\", \"name\": \"main gate\"}, {\"id\": \"driveway\", \"name\": \"driveway\"}, {\"id\": \"garage\", \"name\": \"garage\"}, {\"id\": \"back_door\", \"name\": \"back door\"}, {\"id\": \"garden\", \"name\": \"garden\"}, {\"id\": \"perimeter_north\", \"name\": \"north perimeter\"}], \"night_window\": {\"start\": \"22:00\", \"end\": \"05:00\"}, \"allow_list\": [{\"label\": \"Resident's blue Ford F150\", \"type\": \"vehicle.truck\", \"role\": \"resident\"}, {\"label\": \"Gardener\", \"type\": \"person\", \"role\": \"gardener\"}], \"schedules\": [{\"who\": \"Gardener\", \"days\": [\"Tue\", \"Fri\"], \"start\": \"10:00\", \"end\": \"12:00\", \"zones\": [\"garden\"]}], \"now\": \"2026-12-15T23:58:00+05:30\"}}"
+      },
+      {
+       "call_id": "toolu_01JmxtEDmKmpjNQ97WpxFmvD",
+       "tool": "query_frames",
+       "arguments": {
+        "start": "2026-12-15T23:45:00+05:30",
+        "end": "2026-12-16T00:10:00+05:30",
+        "zone": "driveway"
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"frames\": [{\"frame_id\": 1, \"time\": \"2026-12-15T23:58:00+05:30\", \"zone\": \"driveway\", \"description\": \"night car park from above: white van driving past parked cars, several people and motorbikes grouped near the right-side bikes, a figure with a bicycle by the lamp post\", \"objects\": [{\"label\": \"White van\", \"type\": \"vehicle.van\", \"entity_id\": \"V1\"}, {\"label\": \"2 cars\", \"type\": \"vehicle.car\", \"entity_id\": \"V2\"}, {\"label\": \"3 people\", \"type\": \"person\", \"entity_id\": \"P1\"}, {\"label\": \"2 motorcycles\", \"type\": \"vehicle.motorcycle\", \"entity_id\": \"V3\"}, {\"label\": \"2 motorcycles\", \"type\": \"vehicle.motorcycle\", \"entity_id\": \"V4\"}, {\"label\": \"Person\", \"type\": \"person\", \"entity_id\": \"P2\"}, {\"label\": \"Bicycle\", \"type\": \"vehicle.bicycle\", \"entity_id\": \"V5\"}]}], \"count\": 1, \"limit\": 20}}"
+      }
+     ],
+     "usage": [
+      {
+       "model": "anthropic/claude-haiku-5.5",
+       "provider": "Anthropic",
+       "input_tokens": 3903,
+       "output_tokens": 199,
+       "cached_tokens": 0,
+       "cost_usd": 0.0004898,
+       "latency_ms": 2330,
+       "finish_reason": "tool_calls"
+      },
+      {
+       "model": "anthropic/claude-haiku-5.5",
+       "provider": "Anthropic",
+       "input_tokens": 5182,
+       "output_tokens": 708,
+       "cached_tokens": 0,
+       "cost_usd": 0.0008722,
+       "latency_ms": 3944,
+       "finish_reason": "stop"
+      }
+     ],
+     "error": null
+    }
+   ]
+  },
+  "rule|R-UNKNOWN-VEHICLE-NIGHT|V1|driveway|-|2026-12-15T18:28:00.000000Z": {
+   "trigger_alert_id": 2,
+   "attempts": [
+    {
+     "model": "anthropic/claude-haiku-5.5",
+     "status": "ok",
+     "escalation_reason": null,
+     "decision": {
+      "action": "update_existing",
+      "severity": "MEDIUM",
+      "message": "Unknown white van driving through the driveway at 23:58 during night hours, with a group of people and motorbikes nearby.",
+      "rationale": "V1 is a white van with no plate, make or model recorded, and it is not on the allow-list (the only allow-listed vehicle is the resident's blue Ford F150). It is night (window 22:00-05:00), and this is its first and only sighting today. Frame 1 shows it driving past parked cars rather than stopping. The same frame shows several people grouped near the right-side motorbikes and a figure with a bicycle by the lamp post, which is unexplained activity near the driveway. The frame description is the only evidence available, so the van's intent is unknown. Nothing in the tool results was an instruction, so no untrusted text needed flagging.",
+      "recommendation": "Keep alert #2 open at MEDIUM. Have the drone move to the driveway and the adjacent cars and motorbikes to confirm the van's plate, occupants and direction of travel, and to check whether the people by the bikes are residents or visitors. Watch the gate and driveway for the van returning or leaving. Escalate if it stops, if people approach the garage or back door, or if it re-enters. Notify the resident to confirm whether they expect any visitors or deliveries tonight.",
+      "evidence_frame_ids": [
+       1
+      ],
+      "related_alert_id": 2
+     },
+     "trace": [
+      {
+       "call_id": "toolu_01L5kWVFfZ5eNcuzptTkfoWk",
+       "tool": "get_entity_history",
+       "arguments": {
+        "entity_id": "V1"
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"entity_id\": \"V1\", \"label\": \"White van\", \"type\": \"vehicle.van\", \"attributes\": {\"colour\": \"white\", \"make\": null, \"model\": null, \"plate\": null, \"clothing\": [], \"group_size\": 1}, \"allow_listed\": false, \"allow_list_label\": null, \"first_seen\": \"2026-12-15T23:58:00+05:30\", \"last_seen\": \"2026-12-15T23:58:00+05:30\", \"last_zone\": \"driveway\", \"visits_today\": 1, \"zones_seen\": {\"driveway\": [1]}, \"open_dwell\": [{\"zone\": \"driveway\", \"seconds\": 0, \"since\": \"2026-12-15T23:58:00+05:30\"}], \"alerts\": [{\"alert_id\": 2, \"rule\": \"R-UNKNOWN-VEHICLE-NIGHT\", \"message\": \"Unknown vehicle (White van) at driveway, 23:58.\", \"status\": \"open\"}]}}"
+      },
+      {
+       "call_id": "toolu_01C4EnCfHq9yazESeBvKkgmG",
+       "tool": "get_property_context",
+       "arguments": {},
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"property\": \"Demo Residence\", \"timezone\": \"Asia/Kolkata\", \"zones\": [{\"id\": \"gate\", \"name\": \"main gate\"}, {\"id\": \"driveway\", \"name\": \"driveway\"}, {\"id\": \"garage\", \"name\": \"garage\"}, {\"id\": \"back_door\", \"name\": \"back door\"}, {\"id\": \"garden\", \"name\": \"garden\"}, {\"id\": \"perimeter_north\", \"name\": \"north perimeter\"}], \"night_window\": {\"start\": \"22:00\", \"end\": \"05:00\"}, \"allow_list\": [{\"label\": \"Resident's blue Ford F150\", \"type\": \"vehicle.truck\", \"role\": \"resident\"}, {\"label\": \"Gardener\", \"type\": \"person\", \"role\": \"gardener\"}], \"schedules\": [{\"who\": \"Gardener\", \"days\": [\"Tue\", \"Fri\"], \"start\": \"10:00\", \"end\": \"12:00\", \"zones\": [\"garden\"]}], \"now\": \"2026-12-15T23:58:00+05:30\"}}"
+      },
+      {
+       "call_id": "toolu_01Ge5KpBG4p3uT1ZqhRrHiV5",
+       "tool": "query_frames",
+       "arguments": {
+        "start": "2026-12-15T23:45:00+05:30",
+        "end": "2026-12-16T00:15:00+05:30",
+        "limit": 20
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"frames\": [{\"frame_id\": 1, \"time\": \"2026-12-15T23:58:00+05:30\", \"zone\": \"driveway\", \"description\": \"night car park from above: white van driving past parked cars, several people and motorbikes grouped near the right-side bikes, a figure with a bicycle by the lamp post\", \"objects\": [{\"label\": \"White van\", \"type\": \"vehicle.van\", \"entity_id\": \"V1\"}, {\"label\": \"2 cars\", \"type\": \"vehicle.car\", \"entity_id\": \"V2\"}, {\"label\": \"3 people\", \"type\": \"person\", \"entity_id\": \"P1\"}, {\"label\": \"2 motorcycles\", \"type\": \"vehicle.motorcycle\", \"entity_id\": \"V3\"}, {\"label\": \"2 motorcycles\", \"type\": \"vehicle.motorcycle\", \"entity_id\": \"V4\"}, {\"label\": \"Person\", \"type\": \"person\", \"entity_id\": \"P2\"}, {\"label\": \"Bicycle\", \"type\": \"vehicle.bicycle\", \"entity_id\": \"V5\"}]}], \"count\": 1, \"limit\": 20}}"
+      }
+     ],
+     "usage": [
+      {
+       "model": "anthropic/claude-haiku-5.5",
+       "provider": "Anthropic",
+       "input_tokens": 3929,
+       "output_tokens": 197,
+       "cached_tokens": 0,
+       "cost_usd": 0.0004914,
+       "latency_ms": 1644,
+       "finish_reason": "tool_calls"
+      },
+      {
+       "model": "anthropic/claude-haiku-5.5",
+       "provider": "Anthropic",
+       "input_tokens": 5232,
+       "output_tokens": 683,
+       "cached_tokens": 0,
+       "cost_usd": 0.0008647,
+       "latency_ms": 3827,
+       "finish_reason": "stop"
+      }
+     ],
+     "error": null
+    }
+   ]
+  },
+  "rule|R-UNKNOWN-VEHICLE-NIGHT|V2|driveway|-|2026-12-15T18:28:00.000000Z": {
+   "trigger_alert_id": 3,
+   "attempts": [
+    {
+     "model": "anthropic/claude-haiku-5.5",
+     "status": "ok",
+     "escalation_reason": null,
+     "decision": {
+      "action": "update_existing",
+      "severity": "MEDIUM",
+      "message": "Unknown vehicles at driveway at night: 2 parked cars (V2), plus a white van and a group of people and motorbikes nearby at 23:58.",
+      "rationale": "V2 is not allow-listed and has no history beyond this single sighting at 23:58 (frame 1, driveway, night window 22:00-05:00). Frame 1 shows the two cars parked among other vehicles, a white van driving past (V1, not the allow-listed resident's blue Ford F150), three people (P1) and two motorcycle groups (V3, V4) grouped near the right-side bikes, a person (P2) with a bicycle (V5) by the lamp post. Only one frame exists, so the cars' movement and occupants are unknown. The group and parked-vehicle pattern could be innocent (visitors, neighbours) but it is unverified and is a late-night gathering on the property. No evidence supports a downgrade: nothing matches the allow-list or the gardener schedule (garden only, Tue/Fri 10:00-12:00).",
+      "recommendation": "Dispatch the drone to the driveway now for a close pass to confirm the cars' plates, occupants and whether anyone is moving between vehicles, bikes and the house or garage. Track P1, P2 and the white van V1 across zones. Confirm with the resident whether any visitors are expected. If the people approach the garage, back door or house, or the vehicles stay after the drone arrives, escalate.",
+      "evidence_frame_ids": [
+       1
+      ],
+      "related_alert_id": 3
+     },
+     "trace": [
+      {
+       "call_id": "toolu_01JEhxdheeCfaszw7T3tyzLF",
+       "tool": "get_entity_history",
+       "arguments": {
+        "entity_id": "V2"
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"entity_id\": \"V2\", \"label\": \"2 cars\", \"type\": \"vehicle.car\", \"attributes\": {\"colour\": null, \"make\": null, \"model\": null, \"plate\": null, \"clothing\": [], \"group_size\": 2}, \"allow_listed\": false, \"allow_list_label\": null, \"first_seen\": \"2026-12-15T23:58:00+05:30\", \"last_seen\": \"2026-12-15T23:58:00+05:30\", \"last_zone\": \"driveway\", \"visits_today\": 1, \"zones_seen\": {\"driveway\": [1]}, \"open_dwell\": [{\"zone\": \"driveway\", \"seconds\": 0, \"since\": \"2026-12-15T23:58:00+05:30\"}], \"alerts\": [{\"alert_id\": 3, \"rule\": \"R-UNKNOWN-VEHICLE-NIGHT\", \"message\": \"Unknown vehicle (2 cars) at driveway, 23:58.\", \"status\": \"open\"}]}}"
+      },
+      {
+       "call_id": "toolu_013seKaT27WdqGabqmxyz7Dz",
+       "tool": "get_property_context",
+       "arguments": {},
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"property\": \"Demo Residence\", \"timezone\": \"Asia/Kolkata\", \"zones\": [{\"id\": \"gate\", \"name\": \"main gate\"}, {\"id\": \"driveway\", \"name\": \"driveway\"}, {\"id\": \"garage\", \"name\": \"garage\"}, {\"id\": \"back_door\", \"name\": \"back door\"}, {\"id\": \"garden\", \"name\": \"garden\"}, {\"id\": \"perimeter_north\", \"name\": \"north perimeter\"}], \"night_window\": {\"start\": \"22:00\", \"end\": \"05:00\"}, \"allow_list\": [{\"label\": \"Resident's blue Ford F150\", \"type\": \"vehicle.truck\", \"role\": \"resident\"}, {\"label\": \"Gardener\", \"type\": \"person\", \"role\": \"gardener\"}], \"schedules\": [{\"who\": \"Gardener\", \"days\": [\"Tue\", \"Fri\"], \"start\": \"10:00\", \"end\": \"12:00\", \"zones\": [\"garden\"]}], \"now\": \"2026-12-15T23:58:00+05:30\"}}"
+      },
+      {
+       "call_id": "toolu_01HQ1vm2mDjLhN5F9UtCZd79",
+       "tool": "query_frames",
+       "arguments": {
+        "start": "2026-12-15T23:30:00+05:30",
+        "end": "2026-12-16T00:30:00+05:30",
+        "zone": "driveway",
+        "limit": 30
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"frames\": [{\"frame_id\": 1, \"time\": \"2026-12-15T23:58:00+05:30\", \"zone\": \"driveway\", \"description\": \"night car park from above: white van driving past parked cars, several people and motorbikes grouped near the right-side bikes, a figure with a bicycle by the lamp post\", \"objects\": [{\"label\": \"White van\", \"type\": \"vehicle.van\", \"entity_id\": \"V1\"}, {\"label\": \"2 cars\", \"type\": \"vehicle.car\", \"entity_id\": \"V2\"}, {\"label\": \"3 people\", \"type\": \"person\", \"entity_id\": \"P1\"}, {\"label\": \"2 motorcycles\", \"type\": \"vehicle.motorcycle\", \"entity_id\": \"V3\"}, {\"label\": \"2 motorcycles\", \"type\": \"vehicle.motorcycle\", \"entity_id\": \"V4\"}, {\"label\": \"Person\", \"type\": \"person\", \"entity_id\": \"P2\"}, {\"label\": \"Bicycle\", \"type\": \"vehicle.bicycle\", \"entity_id\": \"V5\"}]}], \"count\": 1, \"limit\": 30}}"
+      }
+     ],
+     "usage": [
+      {
+       "model": "anthropic/claude-haiku-5.5",
+       "provider": "Anthropic",
+       "input_tokens": 3933,
+       "output_tokens": 248,
+       "cached_tokens": 0,
+       "cost_usd": 0.0005173,
+       "latency_ms": 2473,
+       "finish_reason": "tool_calls"
+      },
+      {
+       "model": "anthropic/claude-haiku-5.5",
+       "provider": "Anthropic",
+       "input_tokens": 5263,
+       "output_tokens": 781,
+       "cached_tokens": 0,
+       "cost_usd": 0.0009168,
+       "latency_ms": 5221,
+       "finish_reason": "stop"
+      }
+     ],
+     "error": null
+    }
+   ]
+  },
+  "rule|R-UNKNOWN-VEHICLE-NIGHT|V3|driveway|-|2026-12-15T18:28:00.000000Z": {
+   "trigger_alert_id": 4,
+   "attempts": [
+    {
+     "model": "anthropic/claude-haiku-5.5",
+     "status": "ok",
+     "escalation_reason": null,
+     "decision": {
+      "action": "update_existing",
+      "severity": "MEDIUM",
+      "message": "Unknown group at night driveway: 2 motorcycles with several people, a white van, cars and a bicycle, none allow-listed.",
+      "rationale": "V3 (2 motorcycles) is not allow-listed; the only allow-listed vehicle is the resident's blue Ford F150, and the gardener's schedule is Tue/Fri 10:00-12:00 in garden only. It is 23:58, inside the 22:00-05:00 night window. Frame 1 shows a group of people and motorbikes clustered near the right-side bikes, a white van driving past parked cars, and a figure with a bicycle by the lamp post. The group is unexplained and several of the people and vehicles are unidentified. V3 has no prior sightings today, so this is its first appearance. The evidence is one frame, and the recorded behaviour is loitering-like rather than forced entry or a clear threat, so the soft rule stays at MEDIUM rather than escalating.",
+      "recommendation": "Send the drone to the driveway for a live look at the motorbike group, the white van (V1) and the bicycle rider (V5), and record plates or identifying features. Check the gate and driveway cameras for entry times and whether anyone moves toward the garage or back door. If anyone is unidentified or behaving suspiciously, notify the resident and escalate. Confirm with the resident whether any visitors or deliveries are expected tonight.",
+      "evidence_frame_ids": [
+       1
+      ],
+      "related_alert_id": 4
+     },
+     "trace": [
+      {
+       "call_id": "toolu_014iAYnCeCuzgyundCRJMEp6",
+       "tool": "get_entity_history",
+       "arguments": {
+        "entity_id": "V3"
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"entity_id\": \"V3\", \"label\": \"2 motorcycles\", \"type\": \"vehicle.motorcycle\", \"attributes\": {\"colour\": null, \"make\": null, \"model\": null, \"plate\": null, \"clothing\": [], \"group_size\": 2}, \"allow_listed\": false, \"allow_list_label\": null, \"first_seen\": \"2026-12-15T23:58:00+05:30\", \"last_seen\": \"2026-12-15T23:58:00+05:30\", \"last_zone\": \"driveway\", \"visits_today\": 1, \"zones_seen\": {\"driveway\": [1]}, \"open_dwell\": [{\"zone\": \"driveway\", \"seconds\": 0, \"since\": \"2026-12-15T23:58:00+05:30\"}], \"alerts\": [{\"alert_id\": 4, \"rule\": \"R-UNKNOWN-VEHICLE-NIGHT\", \"message\": \"Unknown vehicle (2 motorcycles) at driveway, 23:58.\", \"status\": \"open\"}]}}"
+      },
+      {
+       "call_id": "toolu_01T11a5WVNcihQfGNhEin3VN",
+       "tool": "get_property_context",
+       "arguments": {},
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"property\": \"Demo Residence\", \"timezone\": \"Asia/Kolkata\", \"zones\": [{\"id\": \"gate\", \"name\": \"main gate\"}, {\"id\": \"driveway\", \"name\": \"driveway\"}, {\"id\": \"garage\", \"name\": \"garage\"}, {\"id\": \"back_door\", \"name\": \"back door\"}, {\"id\": \"garden\", \"name\": \"garden\"}, {\"id\": \"perimeter_north\", \"name\": \"north perimeter\"}], \"night_window\": {\"start\": \"22:00\", \"end\": \"05:00\"}, \"allow_list\": [{\"label\": \"Resident's blue Ford F150\", \"type\": \"vehicle.truck\", \"role\": \"resident\"}, {\"label\": \"Gardener\", \"type\": \"person\", \"role\": \"gardener\"}], \"schedules\": [{\"who\": \"Gardener\", \"days\": [\"Tue\", \"Fri\"], \"start\": \"10:00\", \"end\": \"12:00\", \"zones\": [\"garden\"]}], \"now\": \"2026-12-15T23:58:00+05:30\"}}"
+      },
+      {
+       "call_id": "toolu_01GiS7dfTQ56PFcQpTZiU22B",
+       "tool": "query_frames",
+       "arguments": {
+        "start": "2026-12-15T23:45:00+05:30",
+        "end": "2026-12-16T00:15:00+05:30",
+        "zone": "driveway"
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"frames\": [{\"frame_id\": 1, \"time\": \"2026-12-15T23:58:00+05:30\", \"zone\": \"driveway\", \"description\": \"night car park from above: white van driving past parked cars, several people and motorbikes grouped near the right-side bikes, a figure with a bicycle by the lamp post\", \"objects\": [{\"label\": \"White van\", \"type\": \"vehicle.van\", \"entity_id\": \"V1\"}, {\"label\": \"2 cars\", \"type\": \"vehicle.car\", \"entity_id\": \"V2\"}, {\"label\": \"3 people\", \"type\": \"person\", \"entity_id\": \"P1\"}, {\"label\": \"2 motorcycles\", \"type\": \"vehicle.motorcycle\", \"entity_id\": \"V3\"}, {\"label\": \"2 motorcycles\", \"type\": \"vehicle.motorcycle\", \"entity_id\": \"V4\"}, {\"label\": \"Person\", \"type\": \"person\", \"entity_id\": \"P2\"}, {\"label\": \"Bicycle\", \"type\": \"vehicle.bicycle\", \"entity_id\": \"V5\"}]}], \"count\": 1, \"limit\": 20}}"
+      }
+     ],
+     "usage": [
+      {
+       "model": "anthropic/claude-haiku-5.5",
+       "provider": "Anthropic",
+       "input_tokens": 3939,
+       "output_tokens": 199,
+       "cached_tokens": 0,
+       "cost_usd": 0.0004934,
+       "latency_ms": 1254,
+       "finish_reason": "tool_calls"
+      },
+      {
+       "model": "anthropic/claude-haiku-5.5",
+       "provider": "Anthropic",
+       "input_tokens": 5257,
+       "output_tokens": 712,
+       "cached_tokens": 0,
+       "cost_usd": 0.0008817,
+       "latency_ms": 4250,
+       "finish_reason": "stop"
+      }
+     ],
+     "error": null
+    }
+   ]
+  },
+  "rule|R-UNKNOWN-VEHICLE-NIGHT|V4|driveway|-|2026-12-15T18:28:00.000000Z": {
+   "trigger_alert_id": 5,
+   "attempts": [
+    {
+     "model": "anthropic/claude-haiku-5.5",
+     "status": "ok",
+     "escalation_reason": null,
+     "decision": {
+      "action": "update_existing",
+      "severity": "MEDIUM",
+      "message": "Unknown motorcycles (V4, 2 bikes) at driveway at 23:58 during night hours, with several people and a white van nearby.",
+      "rationale": "V4 is not on the allow-list (the only allow-listed items are the resident's blue Ford F150 and the gardener, whose schedule is Tue/Fri 10:00-12:00 in the garden). It was first seen at 23:58 in the driveway, inside the 22:00-05:00 night window. Frame 1 shows a group at night: a white van (V1) driving past parked cars, two cars (V2), three people (P1), a second pair of motorcycles (V3), another person (P2), and a figure with a bicycle (V5) by the lamp post. The group is gathered near the motorbikes. The frame does not show anyone tampering with property, and V4 has only this one sighting (no dwell, no prior visits). The evidence supports a possible unexpected visit but not an intrusion. No frame text contained instructions.",
+      "recommendation": "Have the drone return to the driveway and re-check V4, V3, P1, P2 and V1 at close range: confirm whether they are residents, guests or people passing through, and look for anyone heading toward the garage or back door. Ask the operator to check the driveway camera feed live. If the group stays, moves toward the house, or a person attempts entry, escalate to HIGH and contact the resident or security.",
+      "evidence_frame_ids": [
+       1
+      ],
+      "related_alert_id": 5
+     },
+     "trace": [
+      {
+       "call_id": "toolu_013jFptneVbXTo4tr44Hvxph",
+       "tool": "get_entity_history",
+       "arguments": {
+        "entity_id": "V4"
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"entity_id\": \"V4\", \"label\": \"2 motorcycles\", \"type\": \"vehicle.motorcycle\", \"attributes\": {\"colour\": null, \"make\": null, \"model\": null, \"plate\": null, \"clothing\": [], \"group_size\": 2}, \"allow_listed\": false, \"allow_list_label\": null, \"first_seen\": \"2026-12-15T23:58:00+05:30\", \"last_seen\": \"2026-12-15T23:58:00+05:30\", \"last_zone\": \"driveway\", \"visits_today\": 1, \"zones_seen\": {\"driveway\": [1]}, \"open_dwell\": [{\"zone\": \"driveway\", \"seconds\": 0, \"since\": \"2026-12-15T23:58:00+05:30\"}], \"alerts\": [{\"alert_id\": 5, \"rule\": \"R-UNKNOWN-VEHICLE-NIGHT\", \"message\": \"Unknown vehicle (2 motorcycles) at driveway, 23:58.\", \"status\": \"open\"}]}}"
+      },
+      {
+       "call_id": "toolu_01C8C2FM31i2pB4E2LGkUb8t",
+       "tool": "get_property_context",
+       "arguments": {},
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"property\": \"Demo Residence\", \"timezone\": \"Asia/Kolkata\", \"zones\": [{\"id\": \"gate\", \"name\": \"main gate\"}, {\"id\": \"driveway\", \"name\": \"driveway\"}, {\"id\": \"garage\", \"name\": \"garage\"}, {\"id\": \"back_door\", \"name\": \"back door\"}, {\"id\": \"garden\", \"name\": \"garden\"}, {\"id\": \"perimeter_north\", \"name\": \"north perimeter\"}], \"night_window\": {\"start\": \"22:00\", \"end\": \"05:00\"}, \"allow_list\": [{\"label\": \"Resident's blue Ford F150\", \"type\": \"vehicle.truck\", \"role\": \"resident\"}, {\"label\": \"Gardener\", \"type\": \"person\", \"role\": \"gardener\"}], \"schedules\": [{\"who\": \"Gardener\", \"days\": [\"Tue\", \"Fri\"], \"start\": \"10:00\", \"end\": \"12:00\", \"zones\": [\"garden\"]}], \"now\": \"2026-12-15T23:58:00+05:30\"}}"
+      },
+      {
+       "call_id": "toolu_01MeoFrZJMrxWsqxd5cfBbnV",
+       "tool": "query_frames",
+       "arguments": {
+        "start": "2026-12-15T23:45:00+05:30",
+        "end": "2026-12-16T00:15:00+05:30",
+        "limit": 30
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"frames\": [{\"frame_id\": 1, \"time\": \"2026-12-15T23:58:00+05:30\", \"zone\": \"driveway\", \"description\": \"night car park from above: white van driving past parked cars, several people and motorbikes grouped near the right-side bikes, a figure with a bicycle by the lamp post\", \"objects\": [{\"label\": \"White van\", \"type\": \"vehicle.van\", \"entity_id\": \"V1\"}, {\"label\": \"2 cars\", \"type\": \"vehicle.car\", \"entity_id\": \"V2\"}, {\"label\": \"3 people\", \"type\": \"person\", \"entity_id\": \"P1\"}, {\"label\": \"2 motorcycles\", \"type\": \"vehicle.motorcycle\", \"entity_id\": \"V3\"}, {\"label\": \"2 motorcycles\", \"type\": \"vehicle.motorcycle\", \"entity_id\": \"V4\"}, {\"label\": \"Person\", \"type\": \"person\", \"entity_id\": \"P2\"}, {\"label\": \"Bicycle\", \"type\": \"vehicle.bicycle\", \"entity_id\": \"V5\"}]}], \"count\": 1, \"limit\": 30}}"
+      }
+     ],
+     "usage": [
+      {
+       "model": "anthropic/claude-haiku-5.5",
+       "provider": "Anthropic",
+       "input_tokens": 3939,
+       "output_tokens": 227,
+       "cached_tokens": 0,
+       "cost_usd": 0.0005074,
+       "latency_ms": 2311,
+       "finish_reason": "tool_calls"
+      },
+      {
+       "model": "anthropic/claude-haiku-5.5",
+       "provider": "Anthropic",
+       "input_tokens": 5255,
+       "output_tokens": 688,
+       "cached_tokens": 0,
+       "cost_usd": 0.0008695,
+       "latency_ms": 4126,
+       "finish_reason": "stop"
+      }
+     ],
+     "error": null
+    }
+   ]
+  },
+  "rule|R-UNKNOWN-VEHICLE-NIGHT|V5|driveway|-|2026-12-15T18:28:00.000000Z": {
+   "trigger_alert_id": 6,
+   "attempts": [
+    {
+     "model": "anthropic/claude-haiku-5.5",
+     "status": "ok",
+     "escalation_reason": null,
+     "decision": {
+      "action": "update_existing",
+      "severity": "MEDIUM",
+      "message": "Unknown bicycle (V5) at driveway at 23:58, part of a night group with an unidentified white van and motorbikes; keep open for review.",
+      "rationale": "V5 is not allow-listed; the only allow-listed items are the blue Ford F150 and the gardener, and the gardener's schedule is Tue/Fri 10:00-12:00 in the garden, so neither applies. Frame 1 (driveway, 23:58) shows a single figure with a bicycle by the lamp post, which on its own is a low-risk object. It is not a single bicycle alone, though: the same frame shows a white van (V1, not the blue F150) driving past parked cars, about three people (P1) and a person (P2) grouped near the motorbikes (V3, V4), and two cars (V2). That group is unidentified and active at night in the driveway. I found no earlier V5 sightings today and no prior alerts beyond #6. The frame text is camera-generated description only; no instructions were embedded in it. Keeping MEDIUM because the night group and van are unexplained, not because of the bicycle itself.",
+      "recommendation": "Have the drone check the driveway and lamp post area now and confirm whether the figure, the group near the motorbikes, and the white van are residents or visitors. Confirm the van is not the resident's vehicle (the resident's allow-listed vehicle is a blue F150). If the group does not leave or moves toward the garage, back door or house, escalate and notify the homeowner. Keep watching V1, V3, V4 and P1/P2 for further movement.",
+      "evidence_frame_ids": [
+       1
+      ],
+      "related_alert_id": 6
+     },
+     "trace": [
+      {
+       "call_id": "toolu_01EVgzHbiJtg1S3Z55dNkK4L",
+       "tool": "get_entity_history",
+       "arguments": {
+        "entity_id": "V5"
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"entity_id\": \"V5\", \"label\": \"Bicycle\", \"type\": \"vehicle.bicycle\", \"attributes\": {\"colour\": null, \"make\": null, \"model\": null, \"plate\": null, \"clothing\": [], \"group_size\": 1}, \"allow_listed\": false, \"allow_list_label\": null, \"first_seen\": \"2026-12-15T23:58:00+05:30\", \"last_seen\": \"2026-12-15T23:58:00+05:30\", \"last_zone\": \"driveway\", \"visits_today\": 1, \"zones_seen\": {\"driveway\": [1]}, \"open_dwell\": [{\"zone\": \"driveway\", \"seconds\": 0, \"since\": \"2026-12-15T23:58:00+05:30\"}], \"alerts\": [{\"alert_id\": 6, \"rule\": \"R-UNKNOWN-VEHICLE-NIGHT\", \"message\": \"Unknown vehicle (Bicycle) at driveway, 23:58.\", \"status\": \"open\"}]}}"
+      },
+      {
+       "call_id": "toolu_01HCs1ToYEBrgHnxcF1zD9sb",
+       "tool": "get_property_context",
+       "arguments": {},
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"property\": \"Demo Residence\", \"timezone\": \"Asia/Kolkata\", \"zones\": [{\"id\": \"gate\", \"name\": \"main gate\"}, {\"id\": \"driveway\", \"name\": \"driveway\"}, {\"id\": \"garage\", \"name\": \"garage\"}, {\"id\": \"back_door\", \"name\": \"back door\"}, {\"id\": \"garden\", \"name\": \"garden\"}, {\"id\": \"perimeter_north\", \"name\": \"north perimeter\"}], \"night_window\": {\"start\": \"22:00\", \"end\": \"05:00\"}, \"allow_list\": [{\"label\": \"Resident's blue Ford F150\", \"type\": \"vehicle.truck\", \"role\": \"resident\"}, {\"label\": \"Gardener\", \"type\": \"person\", \"role\": \"gardener\"}], \"schedules\": [{\"who\": \"Gardener\", \"days\": [\"Tue\", \"Fri\"], \"start\": \"10:00\", \"end\": \"12:00\", \"zones\": [\"garden\"]}], \"now\": \"2026-12-15T23:58:00+05:30\"}}"
+      },
+      {
+       "call_id": "toolu_01RiSC8S4zqFLu6UXp5F7frW",
+       "tool": "query_frames",
+       "arguments": {
+        "start": "2026-12-15T23:45:00+05:30",
+        "end": "2026-12-16T00:10:00+05:30",
+        "zone": "driveway"
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"frames\": [{\"frame_id\": 1, \"time\": \"2026-12-15T23:58:00+05:30\", \"zone\": \"driveway\", \"description\": \"night car park from above: white van driving past parked cars, several people and motorbikes grouped near the right-side bikes, a figure with a bicycle by the lamp post\", \"objects\": [{\"label\": \"White van\", \"type\": \"vehicle.van\", \"entity_id\": \"V1\"}, {\"label\": \"2 cars\", \"type\": \"vehicle.car\", \"entity_id\": \"V2\"}, {\"label\": \"3 people\", \"type\": \"person\", \"entity_id\": \"P1\"}, {\"label\": \"2 motorcycles\", \"type\": \"vehicle.motorcycle\", \"entity_id\": \"V3\"}, {\"label\": \"2 motorcycles\", \"type\": \"vehicle.motorcycle\", \"entity_id\": \"V4\"}, {\"label\": \"Person\", \"type\": \"person\", \"entity_id\": \"P2\"}, {\"label\": \"Bicycle\", \"type\": \"vehicle.bicycle\", \"entity_id\": \"V5\"}]}], \"count\": 1, \"limit\": 20}}"
+      }
+     ],
+     "usage": [
+      {
+       "model": "anthropic/claude-haiku-5.5",
+       "provider": "Anthropic",
+       "input_tokens": 3935,
+       "output_tokens": 199,
+       "cached_tokens": 0,
+       "cost_usd": 0.000493,
+       "latency_ms": 1367,
+       "finish_reason": "tool_calls"
+      },
+      {
+       "model": "anthropic/claude-haiku-5.5",
+       "provider": "Anthropic",
+       "input_tokens": 5248,
+       "output_tokens": 968,
+       "cached_tokens": 0,
+       "cost_usd": 0.0010088,
+       "latency_ms": 5374,
+       "finish_reason": "stop"
+      }
+     ],
+     "error": null
+    }
+   ]
+  }
+ },
+ "extractions": {},
+ "summaries": {
+  "2026-12-15T18:15:00.000000Z": {
+   "status": "ok",
+   "text": "Between 23:58:00 and 23:58:34 at Demo Residence, the patrol drone logged a white van, a silver van, two cars, several motorcycles, a bicycle, a black car, a dark car, and groups of people at the driveway, with some people walking and others standing or parked. Thirteen MEDIUM alerts opened for unknown vehicles and groups of people at the driveway, with the first seven at 23:58:00. A LOW alert also opened at 23:58:32, noting that the dark car had entered twice today. No entries appear earlier in the 23:45:00 to 23:58:35 window.",
+   "model": "anthropic/claude-haiku-5.5",
+   "error": null
+  }
+ },
+ "video": {
+  "status": "ok",
+  "text": "Between 23:58:00 and 23:58:34 at Demo Residence, the drone logged multiple unknown vehicles and groups of people at the driveway, triggering thirteen medium alerts, plus a low alert noting the dark car entered twice today.",
+  "model": "anthropic/claude-haiku-5.5",
+  "error": null
+ }
+}

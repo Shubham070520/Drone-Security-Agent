@@ -20,13 +20,14 @@ from datetime import datetime
 from typing import Any, Literal
 
 from fastapi import APIRouter, Header, HTTPException, Query, Request
-from fastapi.responses import StreamingResponse
+from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel, Field
 
 from app import __version__
 from app.api.limits import DailyLimiter, client_id, spent_today
 from app.api.runs import Mode, RunManager
 from app.api.sse import stream_run
+from app.clips import IMAGE_TYPES, clip_url, resolve_clip
 from app.memory.state import load_entities
 from app.memory.summaries import load_summaries
 from app.perception.parser_rules import Lexicon
@@ -156,6 +157,19 @@ def _row(r: sqlite3.Row) -> dict[str, Any]:
 @router.get("/version")
 async def version() -> dict[str, str]:
     return {"version": __version__}
+
+
+@router.get("/clips/{path:path}")
+async def clip_image(path: str) -> FileResponse:
+    """Keyframe of a video scenario (only images under `scenarios/clips/`)."""
+    target = resolve_clip(path)
+    if target is None:
+        raise HTTPException(404, "no such image")
+    return FileResponse(
+        target,
+        media_type=IMAGE_TYPES[target.suffix.lower()],
+        headers={"Cache-Control": "public, max-age=86400"},
+    )
 
 
 @router.get("/scenarios")
@@ -325,6 +339,8 @@ async def frames(
             "local_time": f.t.astimezone(s.prop.tz).isoformat(timespec="seconds"),
             "zone": f.zone,
             "description": f.description,
+            "image_url": clip_url(f.image_ref),
+            "source": f.source,
             "telemetry_missing": f.telemetry_missing,
             "late": f.late,
             "detections": [d.__dict__ for d in f.detections],

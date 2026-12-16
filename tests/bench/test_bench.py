@@ -7,7 +7,9 @@ from datetime import UTC, datetime, timedelta
 import yaml
 
 from bench.common import (
+    BENCH_SCENARIOS,
     ROOT,
+    bench_scenario_paths,
     load_decision_labels,
     load_frame_labels,
     match_frame,
@@ -117,14 +119,21 @@ def test_labels_cover_every_frame_and_every_recorded_trigger() -> None:
     frames = load_frame_labels()
     scenario_frames = [
         e["frame"]
-        for p in sorted((ROOT / "scenarios").glob("*.yaml"))
+        for p in bench_scenario_paths()
         for e in yaml.safe_load(p.read_text(encoding="utf-8"))["events"]
         if "frame" in e
     ]
     assert [f["text"] for f in frames if f["set"] == "scenario"] == scenario_frames
+    # Every simulated scenario is in the labelled set; only video scenarios are left out.
+    simulated = {
+        p.stem
+        for p in (ROOT / "scenarios").glob("*.yaml")
+        if "source_video" not in yaml.safe_load(p.read_text(encoding="utf-8"))
+    }
+    assert simulated == set(BENCH_SCENARIOS)
     recorded = set()
-    for p in (ROOT / "scenarios" / "precomputed").glob("*.json"):
-        data = json.loads(p.read_text(encoding="utf-8"))
+    for name in BENCH_SCENARIOS:
+        data = json.loads((ROOT / "scenarios" / "precomputed" / f"{name}.json").read_text("utf-8"))
         recorded |= {result_key(data["scenario_id"], key) for key in data["decisions"]}
     labelled = [result_key(t["scenario"], t["key"]) for t in load_decision_labels()]
     assert len(labelled) == len(set(labelled)) == 21

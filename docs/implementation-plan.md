@@ -363,6 +363,30 @@ Only if M5 is on time.
 
 **Exit:** the clip plays through the same pipeline and produces at least one log line and alert.
 
+**Status: done (2026-12-16).** `app/ingest/video_adapter.py` samples keyframes with ffmpeg, captions each with the `vision` workload (prompt B5, strict schema, one repair), caches captions by image hash + prompt version + model, adds synthetic telemetry over one zone, and writes `scenarios/<id>.yaml` plus keyframes in `scenarios/clips/<id>/`. Keyframes are served at `/api/clips/...` and shown in the feed and frame view, with the caption marked as vision-model output. 410 tests pass (21 new); ruff is clean.
+
+**The clip:** `night_car_park`, a 36 s top-down drone shot of a car park at night ([Pexels 4062994](https://www.pexels.com/video/4062994/), Pexels License). It has 18 keyframes, one every 2 s at 960 px, captioned by Claude Haiku 5.5 for $0.008 over two prompt versions. The drone hovers over the driveway from 23:58.
+- **Exit met:** replayed through the normal pipeline it gives entity-aware log lines and 13 alerts: two groups of three people, unknown vehicles at night (van, cars, motorbikes, bicycle), and one repeat-vehicle alert.
+- **Recording:** the agent run was recorded with Haiku for $0.009, chosen by the author over the deployed Sonnet + Opus, which would have cost about $0.35. It has 6 investigations, all valid and all keeping their alert at MEDIUM with a concrete next step; the per-minute trigger cap left the other 7 alerts as templates. There are also a window summary and a one-sentence summary.
+- **Checked in the dashboard** against a fresh database: six seeded runs, and the clip's keyframe, caption, alerts and agent analysis all show.
+
+Found by the real clip, each fixed with a test:
+1. **Negated "or" lists (parser bug, affects every scenario):** "no fire or smoke visible" raised a smoke alert (hard, HIGH), because a negation covered only the first item. A negation now carries over "or"/"nor", and "neither" was added.
+2. **Place names read as objects:** "car park" was read as a car. The lexicon has a new `places` list (car park, parking lot, carport, bike rack…).
+3. **Captions listed every parked car** (v1), which gave one "unknown vehicle" alert per parked car, 20 in all, plus the false smoke alert. Captioning prompt v2 asks for what a guard would log, at most 30 words, and never what is absent (B5.1).
+4. **The adapter skipped the catalogue check**, so it sent `temperature`, which Claude 5.5 doesn't accept, and OpenRouter found no provider for every frame (nothing was charged). It now uses the checked registry and stops after three failures in a row.
+5. **Window summaries said the log "ran past the window"**: the header showed the end to the minute (23:58) while log lines had seconds (23:58:34). It now shows seconds.
+
+Known limits, left as they are: the vision model calls the same van white in some frames and silver in others (two entities); parked motorbikes raise "unknown vehicle at night", a soft alert; and a car seen leaving and then seen again counts as a second visit.
+
+Decisions and deviations made while building:
+- **ffmpeg instead of OpenCV:** ffmpeg was already installed and OpenCV would add a large dependency for frame sampling alone. The adapter runs offline, so neither is needed in the Docker image.
+- **Captions are baked into the scenario:** the deployed app never calls the vision model. The scenario records the source URL, licence, caption model and prompt version.
+- **Synthetic telemetry decides which rules can fire:** the drone hovers over a chosen zone from a chosen start time. The scenario's description says so.
+- **Only images under `scenarios/clips/` are served**, with path traversal and non-image files refused (404).
+- **No upload in the app:** the assignment only asks for simulated frames, and "the chosen video" is the author's. Upload would let any visitor spend the OpenRouter credit and post content that every other visitor sees (there are no logins). Raw videos (`VIDEOS/`) are ignored by git and Docker; only keyframes are committed (1.8 MB).
+- **The benchmark stays on the five labelled scenarios** (`bench/common.py: BENCH_SCENARIOS`); a test checks that every simulated scenario is in it.
+
 ---
 
 ## 12. Phase 10 — Report, walkthrough video, submission [REQ]
