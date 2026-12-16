@@ -17,7 +17,7 @@ python -m app.run scenarios/mixed_emergency.yaml --agents replay   # recorded ag
 python -m app.run scenarios/mixed_emergency.yaml --agents live     # real models (needs OPENROUTER_API_KEY)
 ```
 
-Bundled scenarios: `normal_day`, `night_intrusion`, `repeat_vehicle`, `drone_low_battery`, `mixed_emergency`, and `night_car_park`, a real 36 s drone clip of a car park at night ([Pexels 4062994](https://www.pexels.com/video/4062994/)), captioned frame by frame by a vision model.
+Bundled scenarios: `normal_day`, `night_intrusion`, `repeat_vehicle`, `drone_low_battery`, `mixed_emergency`, and two real drone clips captioned frame by frame by a vision model: `night_car_park`, a 36 s car park at night ([Pexels 4062994](https://www.pexels.com/video/4062994/)), and `day_car_park`, a 16 s car park by day ([Pexels 12988863](https://www.pexels.com/video/12988863/)).
 
 To turn your own clip into a scenario (needs ffmpeg and `OPENROUTER_API_KEY`; a few cents per clip; captions are cached):
 

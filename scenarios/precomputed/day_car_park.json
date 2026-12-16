@@ -1,0 +1,196 @@
+{
+ "scenario_id": "day_car_park",
+ "stamp": {
+  "schema_version": 1,
+  "prompts": {
+   "decision": "decision-v2",
+   "extraction": "extraction-v1",
+   "summary": "summary-v1",
+   "video_summary": "video-summary-v1",
+   "qa": "qa-v1"
+  }
+ },
+ "models": {
+  "extraction": "anthropic/claude-haiku-5.5",
+  "decision": "anthropic/claude-haiku-5.5",
+  "summary": "anthropic/claude-haiku-5.5"
+ },
+ "totals": {
+  "llm_calls": 6,
+  "failed_calls": 0,
+  "cost_usd": 0.003459,
+  "alerts": 2,
+  "agent_errors": []
+ },
+ "decisions": {
+  "rule|R-GROUP|P1|driveway|-|2026-12-15T11:00:00.000000Z": {
+   "trigger_alert_id": 1,
+   "attempts": [
+    {
+     "model": "anthropic/claude-haiku-5.5",
+     "status": "ok",
+     "escalation_reason": null,
+     "decision": {
+      "action": "update_existing",
+      "severity": "MEDIUM",
+      "message": "Three unidentified people at the driveway at 16:30, next to a white car, with a red hatchback passing through.",
+      "rationale": "Only one frame (1) shows the event. It shows three people standing by a white car (V2) at the left edge of the driveway while a red hatchback (V1) drives down the car park lane. P1 has no prior history today and is not allow-listed. The resident's vehicle is a blue F150, so neither car matches it. The gardener's schedule is Tue/Fri 10:00-12:00 in the garden only. 2026-12-15 is a Tuesday, but the sighting is at 16:30 at the driveway, outside that schedule, so the gardener does not explain it. The event is in daylight, outside the 22:00-05:00 night window, and nothing in the frame shows force, tools or entry. The gathering is unexplained, though, and the frame gives no sign of who they are or why they are there.",
+      "recommendation": "Keep the alert open at MEDIUM. Have the drone revisit the driveway and white car (V2) to confirm whether the three people are visitors, delivery or service staff, or residents, and to check whether they move toward the house or the garage. Confirm with the homeowner whether any visitors or contractors are expected. Re-escalate if they approach the back door or garage, or if the red hatchback (V1) returns.",
+      "evidence_frame_ids": [
+       1
+      ],
+      "related_alert_id": 1
+     },
+     "trace": [
+      {
+       "call_id": "toolu_01CTQk4KpcaWMhFKbx9WxCGY",
+       "tool": "get_entity_history",
+       "arguments": {
+        "entity_id": "P1"
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"entity_id\": \"P1\", \"label\": \"3 people\", \"type\": \"person\", \"attributes\": {\"colour\": null, \"make\": null, \"model\": null, \"plate\": null, \"clothing\": [], \"group_size\": 3}, \"allow_listed\": false, \"allow_list_label\": null, \"first_seen\": \"2026-12-15T16:30:00+05:30\", \"last_seen\": \"2026-12-15T16:30:00+05:30\", \"last_zone\": \"driveway\", \"visits_today\": 1, \"zones_seen\": {\"driveway\": [1]}, \"open_dwell\": [{\"zone\": \"driveway\", \"seconds\": 0, \"since\": \"2026-12-15T16:30:00+05:30\"}], \"alerts\": [{\"alert_id\": 1, \"rule\": \"R-GROUP\", \"message\": \"Group of 3 people at driveway, 16:30.\", \"status\": \"open\"}]}}"
+      },
+      {
+       "call_id": "toolu_01JFZbTV5JurTXuRS9Bdpy88",
+       "tool": "get_property_context",
+       "arguments": {},
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"property\": \"Demo Residence\", \"timezone\": \"Asia/Kolkata\", \"zones\": [{\"id\": \"gate\", \"name\": \"main gate\"}, {\"id\": \"driveway\", \"name\": \"driveway\"}, {\"id\": \"garage\", \"name\": \"garage\"}, {\"id\": \"back_door\", \"name\": \"back door\"}, {\"id\": \"garden\", \"name\": \"garden\"}, {\"id\": \"perimeter_north\", \"name\": \"north perimeter\"}], \"night_window\": {\"start\": \"22:00\", \"end\": \"05:00\"}, \"allow_list\": [{\"label\": \"Resident's blue Ford F150\", \"type\": \"vehicle.truck\", \"role\": \"resident\"}, {\"label\": \"Gardener\", \"type\": \"person\", \"role\": \"gardener\"}], \"schedules\": [{\"who\": \"Gardener\", \"days\": [\"Tue\", \"Fri\"], \"start\": \"10:00\", \"end\": \"12:00\", \"zones\": [\"garden\"]}], \"now\": \"2026-12-15T16:30:00+05:30\"}}"
+      },
+      {
+       "call_id": "toolu_01Dwg5SBrT3Y2XieifhTSDik",
+       "tool": "query_frames",
+       "arguments": {
+        "start": "2026-12-15T16:00:00+05:30",
+        "end": "2026-12-15T17:00:00+05:30",
+        "zone": "driveway"
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"frames\": [{\"frame_id\": 1, \"time\": \"2026-12-15T16:30:00+05:30\", \"zone\": \"driveway\", \"description\": \"red hatchback driving down the car park lane, three people standing by a white car at the left edge\", \"objects\": [{\"label\": \"Red car\", \"type\": \"vehicle.car\", \"entity_id\": \"V1\"}, {\"label\": \"3 people\", \"type\": \"person\", \"entity_id\": \"P1\"}, {\"label\": \"White car\", \"type\": \"vehicle.car\", \"entity_id\": \"V2\"}]}], \"count\": 1, \"limit\": 20}}"
+      }
+     ],
+     "usage": [
+      {
+       "model": "anthropic/claude-haiku-5.5",
+       "provider": "Anthropic",
+       "input_tokens": 3879,
+       "output_tokens": 230,
+       "cached_tokens": 0,
+       "cost_usd": 0.0005029,
+       "latency_ms": 2275,
+       "finish_reason": "tool_calls"
+      },
+      {
+       "model": "anthropic/claude-haiku-5.5",
+       "provider": "Anthropic",
+       "input_tokens": 4990,
+       "output_tokens": 904,
+       "cached_tokens": 0,
+       "cost_usd": 0.000951,
+       "latency_ms": 4622,
+       "finish_reason": "stop"
+      }
+     ],
+     "error": null
+    }
+   ]
+  },
+  "rule|R-GROUP|P3|driveway|-|2026-12-15T11:00:09.000000Z": {
+   "trigger_alert_id": 2,
+   "attempts": [
+    {
+     "model": "anthropic/claude-haiku-5.5",
+     "status": "ok",
+     "escalation_reason": null,
+     "decision": {
+      "action": "downgrade",
+      "severity": "LOW",
+      "message": "Group of 3 people by a white car in the driveway at 16:30, daytime, no entry to buildings seen.",
+      "rationale": "Frames 1-10 (16:30:00-16:30:09) show 2-3 people standing or walking near a parked white car (V2) at the left edge of the car park while a red car (V1) drives through. Nobody approaches the house, garage, back door or gate, and the group does not move toward a building. It is daytime, outside the 22:00-05:00 night window. The group is not allow-listed, but the only allow-listed gardener is scheduled for the garden on Tue/Fri 10:00-12:00, so that does not match this. The rule R-GROUP is soft and the evidence points to a low-risk gathering, so a downgrade is justified. The P1/P2/P3 tracks are the same people re-identified across frames, and the scene description has no suspicious or instruction-like text.",
+      "recommendation": "Keep the alert at LOW for awareness. Have the drone keep the driveway in view and re-task it if the group moves toward the garage, back door or house, or if any of them remain after dark. Confirm the group is expected (visitors, delivery, neighbours) if the resident is available.",
+      "evidence_frame_ids": [
+       1,
+       8,
+       10
+      ],
+      "related_alert_id": 2
+     },
+     "trace": [
+      {
+       "call_id": "toolu_01QZ4afQkH8gUGtgTThWQyyx",
+       "tool": "get_entity_history",
+       "arguments": {
+        "entity_id": "P3"
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"entity_id\": \"P3\", \"label\": \"3 people\", \"type\": \"person\", \"attributes\": {\"colour\": null, \"make\": null, \"model\": null, \"plate\": null, \"clothing\": [], \"group_size\": 3}, \"allow_listed\": false, \"allow_list_label\": null, \"first_seen\": \"2026-12-15T16:30:09+05:30\", \"last_seen\": \"2026-12-15T16:30:09+05:30\", \"last_zone\": \"driveway\", \"visits_today\": 1, \"zones_seen\": {\"driveway\": [10]}, \"open_dwell\": [{\"zone\": \"driveway\", \"seconds\": 0, \"since\": \"2026-12-15T16:30:09+05:30\"}], \"alerts\": [{\"alert_id\": 2, \"rule\": \"R-GROUP\", \"message\": \"Group of 3 people at driveway, 16:30.\", \"status\": \"open\"}]}}"
+      },
+      {
+       "call_id": "toolu_01HF1ce9ojVLsg4FRmnXGT2V",
+       "tool": "get_property_context",
+       "arguments": {},
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"property\": \"Demo Residence\", \"timezone\": \"Asia/Kolkata\", \"zones\": [{\"id\": \"gate\", \"name\": \"main gate\"}, {\"id\": \"driveway\", \"name\": \"driveway\"}, {\"id\": \"garage\", \"name\": \"garage\"}, {\"id\": \"back_door\", \"name\": \"back door\"}, {\"id\": \"garden\", \"name\": \"garden\"}, {\"id\": \"perimeter_north\", \"name\": \"north perimeter\"}], \"night_window\": {\"start\": \"22:00\", \"end\": \"05:00\"}, \"allow_list\": [{\"label\": \"Resident's blue Ford F150\", \"type\": \"vehicle.truck\", \"role\": \"resident\"}, {\"label\": \"Gardener\", \"type\": \"person\", \"role\": \"gardener\"}], \"schedules\": [{\"who\": \"Gardener\", \"days\": [\"Tue\", \"Fri\"], \"start\": \"10:00\", \"end\": \"12:00\", \"zones\": [\"garden\"]}], \"now\": \"2026-12-15T16:30:09+05:30\"}}"
+      },
+      {
+       "call_id": "toolu_0167jFtr7C88f3KZPuR3ePon",
+       "tool": "query_frames",
+       "arguments": {
+        "start": "2026-12-15T16:25:00+05:30",
+        "end": "2026-12-15T16:40:00+05:30",
+        "zone": "driveway"
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"frames\": [{\"frame_id\": 1, \"time\": \"2026-12-15T16:30:00+05:30\", \"zone\": \"driveway\", \"description\": \"red hatchback driving down the car park lane, three people standing by a white car at the left edge\", \"objects\": [{\"label\": \"Red car\", \"type\": \"vehicle.car\", \"entity_id\": \"V1\"}, {\"label\": \"3 people\", \"type\": \"person\", \"entity_id\": \"P1\"}, {\"label\": \"White car\", \"type\": \"vehicle.car\", \"entity_id\": \"V2\"}]}, {\"frame_id\": 2, \"time\": \"2026-12-15T16:30:01+05:30\", \"zone\": \"driveway\", \"description\": \"red car driving through the car park, three people standing by a white car at the left edge\", \"objects\": [{\"label\": \"Red car\", \"type\": \"vehicle.car\", \"entity_id\": \"V1\"}, {\"label\": \"3 people\", \"type\": \"person\", \"entity_id\": \"P1\"}, {\"label\": \"White car\", \"type\": \"vehicle.car\", \"entity_id\": \"V2\"}]}, {\"frame_id\": 3, \"time\": \"2026-12-15T16:30:02+05:30\", \"zone\": \"driveway\", \"description\": \"red hatchback driving up the central lane of the car park, a person in blue near the trees, two people walking by a white car on the left\", \"objects\": [{\"label\": \"Red car\", \"type\": \"vehicle.car\", \"entity_id\": \"V1\"}, {\"label\": \"Person\", \"type\": \"person\", \"entity_id\": \"P2\"}, {\"label\": \"2 people\", \"type\": \"person\", \"entity_id\": \"P1\"}, {\"label\": \"White car\", \"type\": \"vehicle.car\", \"entity_id\": \"V2\"}]}, {\"frame_id\": 4, \"time\": \"2026-12-15T16:30:03+05:30\", \"zone\": \"driveway\", \"description\": \"red car driving down the centre lane of the car park, two people standing by a white car at the left edge, one person near the light pole on the right\", \"objects\": [{\"label\": \"Red car\", \"type\": \"vehicle.car\", \"entity_id\": \"V1\"}, {\"label\": \"2 people\", \"type\": \"person\", \"entity_id\": \"P1\"}, {\"label\": \"White car\", \"type\": \"vehicle.car\", \"entity_id\": \"V2\"}, {\"label\": \"Person\", \"type\": \"person\", \"entity_id\": \"P2\"}]}, {\"frame_id\": 5, \"time\": \"2026-12-15T16:30:04+05:30\", \"zone\": \"driveway\", \"description\": \"red hatchback driving through the car park, two people in dark clothing standing beside a white car at left, one person in blue near the pole at right\", \"objects\": [{\"label\": \"Red car\", \"type\": \"vehicle.car\", \"entity_id\": \"V1\"}, {\"label\": \"2 people\", \"type\": \"person\", \"entity_id\": \"P1\"}, {\"label\": \"White car\", \"type\": \"vehicle.car\", \"entity_id\": \"V2\"}, {\"label\": \"Person\", \"type\": \"person\", \"entity_id\": \"P2\"}]}, {\"frame_id\": 6, \"time\": \"2026-12-15T16:30:05+05:30\", \"zone\": \"driveway\", \"description\": \"red hatchback driving down the car park lane, two people standing beside a white car on the left, one person near the light pole on the right\", \"objects\": [{\"label\": \"Red car\", \"type\": \"vehicle.car\", \"entity_id\": \"V1\"}, {\"label\": \"2 people\", \"type\": \"person\", \"entity_id\": \"P1\"}, {\"label\": \"White car\", \"type\": \"vehicle.car\", \"entity_id\": \"V2\"}, {\"label\": \"Person\", \"type\": \"person\", \"entity_id\": \"P2\"}]}, {\"frame_id\": 7, \"time\": \"2026-12-15T16:30:06+05:30\", \"zone\": \"driveway\", \"description\": \"two people standing beside a white car at left, one person in blue walking near the centre, red car parked in a bay\", \"objects\": [{\"label\": \"2 people\", \"type\": \"person\", \"entity_id\": \"P1\"}, {\"label\": \"White car\", \"type\": \"vehicle.car\", \"entity_id\": \"V2\"}, {\"label\": \"Person\", \"type\": \"person\", \"entity_id\": \"P2\"}, {\"label\": \"Red car\", \"type\": \"vehicle.car\", \"entity_id\": \"V1\"}]}, {\"frame_id\": 8, \"time\": \"2026-12-15T16:30:07+05:30\", \"zone\": \"driveway\", \"description\": \"red hatchback driving up the central aisle of a tree-lined car park, three people standing by a white car on the left\", \"objects\": [{\"label\": \"Red car\", \"type\": \"vehicle.car\", \"entity_id\": \"V1\"}, {\"label\": \"3 people\", \"type\": \"person\", \"entity_id\": \"P1\"}, {\"label\": \"White car\", \"type\": \"vehicle.car\", \"entity_id\": \"V2\"}]}, {\"frame_id\": 9, \"time\": \"2026-12-15T16:30:08+05:30\", \"zone\": \"driveway\", \"description\": \"red hatchback driving through the car park, two people standing beside a white car on the left, one person near the trees on the right\", \"objects\": [{\"label\": \"Red car\", \"type\": \"vehicle.car\", \"entity_id\": \"V1\"}, {\"label\": \"2 people\", \"type\": \"person\", \"entity_id\": \"P1\"}, {\"label\": \"White car\", \"type\": \"vehicle.car\", \"entity_id\": \"V2\"}, {\"label\": \"Person\", \"type\": \"person\", \"entity_id\": \"P2\"}]}, {\"frame_id\": 10, \"time\": \"2026-12-15T16:30:09+05:30\", \"zone\": \"driveway\", \"description\": \"red car driving through the car park, two people walking near the bottom left edge, a few people standing by a white car at the left side\", \"objects\": [{\"label\": \"Red car\", \"type\": \"vehicle.car\", \"entity_id\": \"V1\"}, {\"label\": \"2 people\", \"type\": \"person\", \"entity_id\": \"P1\"}, {\"label\": \"3 people\", \"type\": \"person\", \"entity_id\": \"P3\"}, {\"label\": \"White car\", \"type\": \"vehicle.car\", \"entity_id\": \"V2\"}]}], \"count\": 10, \"limit\": 20}}"
+      }
+     ],
+     "usage": [
+      {
+       "model": "anthropic/claude-haiku-5.5",
+       "provider": "Anthropic",
+       "input_tokens": 3887,
+       "output_tokens": 199,
+       "cached_tokens": 0,
+       "cost_usd": 0.0004882,
+       "latency_ms": 1215,
+       "finish_reason": "tool_calls"
+      },
+      {
+       "model": "anthropic/claude-haiku-5.5",
+       "provider": "Anthropic",
+       "input_tokens": 6771,
+       "output_tokens": 922,
+       "cached_tokens": 0,
+       "cost_usd": 0.0011381,
+       "latency_ms": 5334,
+       "finish_reason": "stop"
+      }
+     ],
+     "error": null
+    }
+   ]
+  }
+ },
+ "extractions": {},
+ "summaries": {
+  "2026-12-15T11:00:00.000000Z": {
+   "status": "ok",
+   "text": "Between 16:30:00 and 16:30:16 (Asia/Kolkata) at Demo Residence, the drone logged a red car driving and parking at the driveway, a white car and a white van, and groups of people standing and walking there, with up to 3 people seen at once. Two MEDIUM alerts opened for a group of 3 people at the driveway, at 16:30:00 and 16:30:09. Nothing else unusual is recorded in this window.",
+   "model": "anthropic/claude-haiku-5.5",
+   "error": null
+  }
+ },
+ "video": {
+  "status": "ok",
+  "text": "Between 16:30:00 and 16:30:16 at Demo Residence, two medium-level alerts were raised for a group of three people at the driveway, where a red car parked and a white car and van were also logged.",
+  "model": "anthropic/claude-haiku-5.5",
+  "error": null
+ }
+}

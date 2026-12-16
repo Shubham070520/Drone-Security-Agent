@@ -89,8 +89,8 @@ def sse_events(client, run_id, last=None):
 def test_startup_seeds_every_scenario_from_recordings(make_client) -> None:
     with make_client(seed=True) as c:
         runs = c.get("/api/runs").json()
-        bundled = len(list(SCENARIOS.glob("*.yaml")))  # five simulated + the real video clip (P9)
-        assert len(runs) == bundled == 6 and {r["status"] for r in runs} == {"completed"}
+        bundled = len(list(SCENARIOS.glob("*.yaml")))  # five simulated + two real video clips
+        assert len(runs) == bundled == 7 and {r["status"] for r in runs} == {"completed"}
         assert {r["mode"] for r in runs} == {"precomputed"}
         assert all(r["llm_cost_usd"] == 0 for r in runs)  # replayed, no LLM calls
         mixed = next(r for r in runs if r["scenario_id"] == "mixed_emergency")
@@ -99,7 +99,7 @@ def test_startup_seeds_every_scenario_from_recordings(make_client) -> None:
         summary = c.get("/api/summary", params={"run_id": mixed["run_id"]}).json()
         assert summary["video"]["text"] and summary["windows"]
         scenarios = c.get("/api/scenarios").json()
-        assert len(scenarios) == 6 and all(s["precomputed"] for s in scenarios)
+        assert len(scenarios) == 7 and all(s["precomputed"] for s in scenarios)
         # The video scenario's frames carry their keyframe, and the image is served.
         clip = next(r for r in runs if r["scenario_id"] == "night_car_park")
         frames = c.get("/api/frames", params={"run_id": clip["run_id"]}).json()["items"]
