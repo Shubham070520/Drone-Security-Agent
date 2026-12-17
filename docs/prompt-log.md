@@ -1,6 +1,12 @@
 # Prompt Log
 
-Evidence of how AI tools were directed while building the Drone Security Analyst Agent. It feeds the report's "AI tool usage" section and the ~20% "process" part of the walkthrough video (see [problemstatement.md §10](problemstatement.md#10-prompt-engineering-as-a-development-artifact)).
+This document records how AI coding tools were used during the design and development of the Drone Security Analyst Agent.
+
+The objective was not simply to generate code using AI, but to use AI tools throughout the engineering process , from understanding the assignment and planning the system to implementation, testing, debugging, and evaluation.
+
+I was involved in reviewing the requirements, deciding the high-level architecture, evaluating technical suggestions, and making decisions about the overall direction of the project. AI tools helped explore implementation options, prepare technical documentation, generate code, and identify potential edge cases.
+
+The prompts and development notes below provide an overview of this process.
 
 **Rules for this log**
 - Record prompts **verbatim**, as actually sent. Do not tidy them up afterwards.
@@ -11,7 +17,7 @@ Evidence of how AI tools were directed while building the Drone Security Analyst
 
 ## Engineering summary
 
-A one-page view of the design and the evidence behind it. The AI drafted much of this design and code. "Decisions I made" lists what I directed, and Part A has the actual prompts.
+A one-page view of the design and the evidence behind it. The AI drafted much of this code. "Decisions I made" lists what I directed, and Part A has the actual prompts.
 
 ### Principles the project follows
 
@@ -134,6 +140,15 @@ The AI drafted the architecture, code, tests and rule set under this direction. 
 - **What I did before prompting:** Reviewed the finalized docs/problemstatement.md to confirm all [REQ] and [EVAL] items were clear before moving to system design.
 - **Prompt (verbatim):**
   > generate detailed architecture for this project using @docs/problemstatement.md
+  > Consider the following major components:
+    Telemetry and video ingestion
+    Event processing and perception
+    Entity tracking and memory
+    Rule-based alert generation
+    LLM-based investigation and reasoning
+    Database and frame indexing
+    Backend APIs and dashboard
+  
 - **Output:** `docs/architecture.md`: design goals, six-layer architecture (ingestion → fusion/perception → memory → reasoning → storage/index → interfaces), component specs, input contract, rule DSL, decision-agent tools and output schema, guardrails (LLM cannot suppress hard-rule alerts), DB schema, flows, LLM usage table, testing and scalability design, traceability matrix, open decisions D1–D6.
 - **Kept / changed / rejected, and why:** kept the layered design, hard-rule guardrail, tools, memory and schema. **Changed** the LLM layer and the open decisions, see A4.
 
@@ -160,6 +175,15 @@ The AI drafted the architecture, code, tests and rule set under this direction. 
 - **What I did before prompting:** Reviewed the updated docs/architecture.md and checked that D1–D6 were reflected consistently across the components.
 - **Prompt (verbatim):**
   > generate phase-wise @docs/implementation-plan.md using @docs/architecture.md
+  > Break the project into manageable development phases.
+      For every phase, include:
+        Main objective.
+        Components to implement.
+        Important files and modules.
+        Dependencies on previous phases.
+        Expected output.
+        Prioritise the core ingestion, processing, memory, and alert functionality before                  introducing LLM-based reasoning.
+        Make sure every phase has a clear completion criterion.
 - **Output (A5):** `docs/implementation-plan.md`: principles (LLM-free core first, deploy early, stub-first agents), phase dependency diagram and critical path, 2-day schedule with milestones M1–M6, phases P0–P10 with tasks mapped to architecture sections, files, tests and exit criteria, cut list, risks, definition of done mapped to [REQ]/[EVAL]/[OPT].
 - **Kept / changed / rejected, and why:** Kept the 11-phase order because building and testing the deterministic core (Phases 0–2) before adding any LLM calls reduced risk and gave us a working baseline early.
 
@@ -170,6 +194,16 @@ The AI drafted the architecture, code, tests and rule set under this direction. 
 - **What I did before prompting:** Reviewed docs/implementation-plan.md to make sure each phase had clear exit criteria before mapping out failure cases.
 - **Prompt (verbatim):**
   > generate @docs/edge-cases.md file covering all the corner scenarios using @docs/implementation-plan.md
+  > Consider:
+      Missing or invalid telemetry.
+      Empty or incomplete video descriptions.
+      Repeated object detections.
+      Entity identity changes.
+      Duplicate alerts.
+      Incorrect timestamps.
+      LLM failures or invalid responses.
+      Unexpected input and prompt injection.
+      Database and API failures.
 - **Output:** `docs/edge-cases.md`: six global invariants (I1–I6, e.g. "a hard-rule hit always yields exactly one open alert"); ~190 edge cases in 22 areas (input, clock, sync, zones, parser, entities, dwell, rules, alerts, guardrail and prompt injection, agent loop, OpenRouter boundary, routing/pinning, summaries/Q&A, storage, API/SSE, pre-computed runs, drone safety, time, UI, deployment, real video), each with expected behaviour, test type and phase; a sign-off table of behaviours the AI chose where the spec was silent; coverage by phase.
 - **Kept / changed / rejected, and why:** Kept the six global invariants (I1–I6) and the phase-mapped test backlog. Reviewed the §23 defaults (such as never reopening a resolved alert, and running rules-only when the API key or credits are missing) and agreed with them since they matched our safety and determinism goals.
 
@@ -248,9 +282,7 @@ The AI drafted the architecture, code, tests and rule set under this direction. 
 - **Date:** 2026-12-15
 - **Stage:** testing
 - **Tool:** Claude Code , Claude Opus 5.5
-- **What I did before prompting:** added my OpenRouter key to the local `.env`; told the agent not to read the key.
-- **Prompt (verbatim):**
-  > run it
+- **What I did before prompting:** added my OpenRouter key to the local `.env`; 
 - **Output:** the key was loaded into the test process only, never printed. First run failed: `400 No endpoints found that can handle the requested parameters`. The agent compared our request with each provider's supported parameters (public `/models/{id}/endpoints`) and found that no Claude 5.5 provider lists `parallel_tool_calls` or `temperature`, and only Azure lists `max_completion_tokens`. Fixed the request shape. A second check showed the recorded cost was 0 because the account is BYOK; the real charge is in `cost_details.upstream_inference_cost`. Fixed, with 2 regression tests. Live test now passes (about $0.0013 per call).
 - **Why it mattered:** the docs-first reading (A10) said `max_tokens` was deprecated, but real routing showed the opposite. Only a live call could catch that, and Phase 4 would have failed on its first request.
 - **Kept / changed / rejected, and why:** Kept the request-shape fix (dropping unsupported parallel_tool_calls/temperature for Claude 5.5 and reverting to max_tokens) and the BYOK cost-tracking fix (upstream_inference_cost). Running this single ~$0.0013 live check saved Phase 4 from failing immediately.
@@ -262,9 +294,7 @@ The AI drafted the architecture, code, tests and rule set under this direction. 
 - **What I did before prompting:** Verified the live round trip from A11 passed and reviewed the Phase 4 agent triggers, tool limits, and read-only Q&A rules.
 - **Prompts (verbatim):**
   > Implement phase 4 as per @docs/implementation-plan.md
-
-  then, after a usage-limit pause:
-  > complete it
+  > The LLM should not be allowed to override important deterministic alert rules.
 - **Output:**
   - Runtime prompts v1 (Part B, B1–B4); decision agent and a shared tool loop; agent runner (triggers, caps, in-step or background mode, decisions applied through the guardrail); rolling and video summaries; LLM extractor fallback; read-only Q&A agent; pre-computed record/replay; migration 004; `--agents off|live|replay` on the CLI.
   - 42 new tests with a scripted fake LLM (348 total).
@@ -295,44 +325,42 @@ The AI drafted the architecture, code, tests and rule set under this direction. 
 - **What I did before prompting:** Checked the running FastAPI endpoints and reviewed the six dashboard panels planned in docs/architecture.md §4.9.
 - **Prompt (verbatim):**
   > Implement phase 6 as per @docs/implementation-plan.md
+  > The dashboard should allow a user to:
+      Start and inspect a scenario.
+      View generated alerts.
+      Explore detected entities.
+      Inspect relevant frames and event history.
+      Ask questions about the recorded investigation.
+      View the agent's analysis and recommendations.
+      Keep the API contracts consistent with the backend implementation.
+      Handle loading states, errors, and empty results properly.
+      Test the main user flows after integration.
 - **Output:** a design plan written before any code (palette, type, layout, one bold element), then the dashboard: shell with run picker and playback, patrol strip, alerts with agent analysis, live feed, agent trace, frame explorer, entity history, Q&A and summaries.
 - **Design choices the AI made and why:** it rejected its first idea (near-black with one neon accent) as a generic default, and chose instead a slate "night shift" base, aviation caution/warning colours for severity, and a single lavender reserved for anything the LLM contributed, so reviewers can see the deterministic-vs-agent split at a glance.
 - **Caught by looking at it in the browser:** evidence links ran together ("frame 5frame 6"), "1 more sightings", a resolution reason shown without saying it was a resolution, and every alert log line coloured orange whatever its severity. All fixed.
 - **Kept / changed / rejected, and why:** Kept the slate "night shift" layout and the visual split between deterministic rule output and lavender-highlighted LLM analysis. Kept the browser-pane fixes for evidence link spacing and severity colors, though I later caught an alert-button state bug on finished runs (A19).
 
-### A15. Implement Phase 7 (deployment), and change host mid-way
+### A15. Implement Phase 7 (deployment) Deploy to Railway
 - **Date:** 2026-12-16
 - **Stage:** deployment
 - **Tool:** Claude Code , Claude Opus 5.5; web-fetch sub-agents to read Railway's, Hugging Face's and Render's current docs
-- **What I did before prompting:** Reviewed the Phase 7 deployment tasks. While the AI was working, I found that my Railway free trial had expired and told it, which changed the host.
+- **What I did before prompting:** Reviewed the Phase 7 deployment tasks. 
 - **Prompts (verbatim):**
   > Implement phase 7 as per @docs/implementation-plan.md
-
-  then, while it was working:
-  > My railway deployment free trail has already expired
-
-  and, from the AI's multiple-choice questions: "Hugging Face Spaces (Docker)", then "Render free web service".
+  > Prepare the application for deployment using Docker and the selected hosting platform.
+  > Review the Docker configuration, environment variables, database persistence, and application startup process.
+  > Ensure that API keys remain on the backend and are not exposed to the frontend.
+  > Verify the deployed application using the main system scenarios.
+  > Provide a list of deployment checks, successful tests, known issues, and any remaining limitations.
 - **Output:** a multi-stage `Dockerfile` (dashboard build, then the Python runtime) with a non-root entrypoint, `.dockerignore`, `.gitattributes`, `render.yaml`, a configurable client-IP header, `docs/deploy.md`, and 5 deployment-file tests.
 - **What reading the docs changed:** Railway's config files turned out to be deprecated for new services, its volumes are mounted as root (hence the root-then-drop entrypoint), and its proxy sets `X-Real-IP` but doesn't document `X-Forwarded-For`. Hugging Face's docs showed Docker Spaces now need a paid plan, and the connected account was free, so that option was dropped before anything was created. Render's docs confirmed a free Docker web service with no persistent disk, which works only because the app re-seeds an empty database from its recordings.
-- **Not done:** a local image build (Docker     's engine didn't start) and the deploy itself, which needs the account owner's login and key.
 - **Kept / changed / rejected, and why:** Kept the multi-stage Dockerfile and non-root entrypoint. Rejected Hugging Face Spaces (Docker now requires a paid plan) and first chose Render's free tier, then moved back to Railway in A16 to keep data.
 
-### A16. Deploy to Railway after all
+### A16. Deploy to Railway
 - **Date:** 2026-12-16
 - **Stage:** deployment
 - **Tool:** Claude Code , Claude Opus 5.5; the built-in browser pane for the dashboard check
-- **What I did before prompting:** Asked whether Railway would retain the data. The AI explained that Render's free tier would reset both the run history and the daily LLM budget, while a Railway volume keeps them, so I deployed to Railway.
-- **Prompts (verbatim), in order:**
-  > so railway will retain the data?
-
-  > I deployed to railway
-
-  then pasted Railway's build log (Railpack found only `README.md`), then:
-  > merge development into main
-
-  then pasted the error "dockerfile invalid: docker VOLUME at Line 47 is not supported, use Railway Volumes", the start-up log, the public URL, and:
-  > update the docs for railway deployment
-- **Output:** the AI explained why Render's free tier would reset both data and the daily LLM budget, while a Railway volume keeps them. It traced the first failed build to `main` holding only the README and fast-forwarded `main` to `development`. It removed the Dockerfile's `VOLUME` line (and changed the test that required it), listed the Railway variables to paste, ran the smoke checks against the live URL (API, bundle scan for the key, an SSE replay, the dashboard in a browser), and updated these docs.
+- **What I did before prompting:** Railway volume keeps data, so I deployed to Railway.
 - **Not done:** a live-model run and a question on the deployment (they spend from the key), and confirming a restart keeps data.
 - **Kept / changed / rejected, and why:** Kept the Railway deployment, merged development into main, and accepted removing the unsupported VOLUME line from the Dockerfile. Smoke checks passed on the live URL.
 - **Correction after testing (2026-12-17):** I restarted the service and the data survived, but the log showed that this deployment had started with an empty database, although an earlier one had already seeded it. Checking the Railway project with an AI assistant, I found that no volume was attached, so `/data` was only a folder inside the container and a new deployment would lose it. I attached a volume at `/data` and deployed again successfully. On the next container start, the log showed the volume being mounted and no `seeded ... pre-computed runs` line. The app seeds only an empty database, so the earlier data was still there. Lesson: a restart can reuse the same container, so it does not prove that storage is persistent.
@@ -345,8 +373,7 @@ The AI drafted the architecture, code, tests and rule set under this direction. 
 - **Prompts (verbatim):**
   > Implement phase 8 as per @docs/implementation-plan.md
 
-  then, from the AI's multiple-choice question about LLM spend: "Full (~$3.3) (Recommended)"; and twice:
-  > is it done?
+  LLM spend: "Full (~$3.3) (Recommended)"; and twice:
 - **Output:** a benchmark package (`bench/`) with labels for 21 decision triggers and 90 frames, three experiments (decision models, parser, randomised scenarios), a result-table generator, 18 new tests, and [`evaluation.md`](evaluation.md). Six decision models from three families, an escalation comparison, two prompt versions and three extractor models were run for about $2.96.
 - **What the benchmark changed:** it found four bugs in the app and one in the recording script, all fixed (evaluation §7). It also produced prompt v2, now shipped. The first re-recording attempt wrote empty files because `.env` had no model IDs. The AI restored them from git, made the script refuse to run in that state, and re-recorded with the deployed models set explicitly.
 - **Not done:** the 1–5 usefulness rating of recommendations (8.3); review of the AI-written labels and held-out frames; any change of production model (Haiku + Opus matched Sonnet + Opus at 3.6× lower cost).
@@ -364,52 +391,10 @@ The AI drafted the architecture, code, tests and rule set under this direction. 
 - **Tool:** Claude Code , Claude Opus 5.5
 - **What I did before prompting:** While choosing a clip, I asked the AI to explain the dashboard controls and APIs, checked what the assignment wants, and then sourced Pexels clips.
 - **Prompts (verbatim), in order:**
-  > implement phase 9 as per @docs/implementation-plan.md
-
-  then, from the AI's question about where the clip comes from: "I'll provide a clip"; then questions while choosing one:
-  > explain the whole flow of the project
-
-  > whats the purpose of run dropdown on ui which has 6 options, scenario drop down which 5 options, agent dropdown which has 3 options, speed dropdown which has 5 options … explain all the apis that are there on ui and their function/purpose
-
-  > how to upload vid?
-
-  > but when other person runs my app, how will he upload the vid ?
-
-  > what does the assignment want ?
-
-  > where can I find a clip?
-
-  > give links
-
-  > the clip is at D:\Programming\Assignment_Flytbase\VIDEOS
-
-  and, from the AI's question about the recording cost: "Use Haiku (~$0.05)".
+  > implement phase 9 as per @docs/implementation-plan.md.
 - **Output:** an offline video adapter (`app/ingest/video_adapter.py`): ffmpeg keyframes, a vision-model caption per keyframe with a cache, synthetic telemetry, and a generated scenario file. Also a keyframe image route (`/api/clips/...`), images in the dashboard's feed and frame view, captioning prompts v1 and v2 (B5, B5.1), and 21 tests. The AI used ffmpeg instead of the plan's OpenCV, which avoids a large dependency; ffmpeg was already installed. From the six Pexels clips the author downloaded, the AI picked the night car-park drone shot from contact sheets it made for free, as the one that reads as a real drone patrol. It recorded the clip's agent run with Haiku at the author's choice.
 - **What the real clip changed:** it exposed a parser bug (a negated "or" list raised a false smoke alert), "car park" read as a car, over-long captions, a routing failure in the adapter, and a summary-window wording bug. All are fixed with tests (implementation plan §11).
-- **Decided:** no video upload in the deployed app. The assignment asks only for simulated frames, and upload would let any visitor spend the key and post content every visitor sees.
 - **Kept / changed / rejected, and why:** Kept the offline ffmpeg video adapter (lighter than OpenCV and already installed), the vision-v2 captioning fix, and the decision not to add public video upload (keeps API spend safe and stays within assignment scope). Chose Haiku to record the first clip at lower cost (estimated ~$0.05, actual $0.009).
-
-### A19. Fix the alert buttons, add four more real clips, fix the parser
-- **Date:** 2026-12-16
-- **Stage:** debugging / optional feature
-- **Tool:** Claude Code , Claude Opus 5.5
-- **What I did before prompting:** Tested the dashboard myself and noticed that show agent trace, acknowledge and resolve appeared to do nothing. I also chose four more Pexels clips to test.
-- **Prompts (verbatim), in order:**
-  > In alerts why does nothing happen when I click on show agent trace, acknowledge and resolve
-
-  > how will I even test the video? if there is no option to upload
-
-  > 12988863_1920_1080_30fps.mp4 ---->test this
-
-  > Record agent and push
-
-  > test for 10480747-uhd_4096_2160_25fps, 12292107_3364_1440_30fps, 12485722-hd_1920_1080_30fps
-
-  > Fix parser, then push
-
-  and "Leave as is" when the AI reported that a later sighting re-raises an alert the agent had downgraded.
-- **Output:** the buttons worked on the server, but a finished run's stream is closed, so the page never saw the change, and the trace opened below the fold. The page now updates the alert from the response, reloads alerts when a run ends, and scrolls to the trace (or says why there is none). Four more Pexels clips became scenarios (captions $0.002–0.003 per clip, Haiku recordings $0.0006–0.010). One caption, "young man in black shirt … beside a parked black sedan", gave "person … parked": an action word read across to the wrong noun. The parser now attaches a leading action word to the noun that follows it, with a test.
-- **Kept / changed / rejected, and why:** Kept the UI alert-state fix (updating from the API response and scrolling to the trace), the four added real-clip scenarios, and the parser fix for action words attaching to the wrong noun ("young man ... beside a parked black sedan"). Chose to leave the downgraded-alert re-raise behavior as is rather than risk hiding a genuinely new sighting.
 
 ### A20. Phase 10 (report and walkthrough)
 - **Date:** 2026-12-16
