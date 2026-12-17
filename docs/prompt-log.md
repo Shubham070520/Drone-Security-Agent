@@ -493,7 +493,7 @@ references, and the listed cases in docs/edge-cases.md.
 ---
 
 ### Phase 0: Project setup (A7)
-Original: "Implement phase 0 as per @docs/implementation-plan.md"
+"Implement phase 0 as per @docs/implementation-plan.md"
 
 ```
 Implement Phase 0, project setup (plan section 2).
@@ -515,7 +515,7 @@ Why it is better: the AI had to replace the planned task runner because Windows 
 no `make`. Naming the platform settles that first.
 
 ### Phase 1: Ingestion, perception and frame index (A8)
-Original: "Implement phase 1 as per @docs/implementation-plan.md"
+"Implement phase 1 as per @docs/implementation-plan.md"
 
 ```
 Implement Phase 1, tasks 1.1-1.12 (plan section 3).
@@ -541,7 +541,7 @@ Why it is better: those phrases all caused parser bugs. Three were found only in
 benchmark or with real video, much later than they should have been.
 
 ### Phase 2: Memory, rules and alerts (A9)
-Original: "Implement phase 2 as per @docs/implementation-plan.md"
+"Implement phase 2 as per @docs/implementation-plan.md"
 
 ```
 Implement Phase 2, tasks 2.1-2.8 (plan section 4).
@@ -573,7 +573,7 @@ reading could close another drone's alert. All the tests had passed, because non
 of them checked it.
 
 ### Phase 3: LLM layer (A10, A11)
-Original: "Implement phase 3 as per @docs/implementation-plan.md"
+"Implement phase 3 as per @docs/implementation-plan.md"
 
 ```
 Implement Phase 3, tasks 3.1-3.11 (plan section 5).
@@ -598,7 +598,7 @@ it. The first live call failed, and the recorded cost was 0 because of how the
 account is billed.
 
 ### Phase 4: Agents (A12)
-Original: "Implement phase 4 as per @docs/implementation-plan.md"
+"Implement phase 4 as per @docs/implementation-plan.md"
 
 ```
 Implement Phase 4, tasks 4.1-4.8 (plan section 6).
@@ -627,7 +627,7 @@ Why it is better: with stubs everything passed, but live summaries came back emp
 because the token limit was too low. The last two points became decision prompt v2.
 
 ### Phase 5: API and live stream (A13)
-Original: "Implement phase 5 as per @docs/implementation-plan.md"
+"Implement phase 5 as per @docs/implementation-plan.md"
 
 ```
 Implement Phase 5, tasks 5.1-5.6 (plan section 7).
@@ -651,7 +651,7 @@ Why it is better: an instant replay could block the whole server, and the plan's
 tests did not cover two things happening at once.
 
 ### Phase 6: Dashboard (A14)
-Original: "Implement phase 6 as per @docs/implementation-plan.md"
+"Implement phase 6 as per @docs/implementation-plan.md"
 
 ```
 Implement Phase 6, views 6.1-6.7 (plan section 8).
@@ -673,7 +673,7 @@ Why it is better: the alert buttons appeared to do nothing on a finished run. I 
 that myself later. The phase had been reported as built, with three tabs unclicked.
 
 ### Phase 7: Deployment (A15, A16)
-Original: "Implement phase 7 as per @docs/implementation-plan.md"
+"Implement phase 7 as per @docs/implementation-plan.md"
 
 ```
 Implement Phase 7, tasks 7.1-7.6 (plan section 9).
@@ -697,7 +697,7 @@ restart check passed, but it also led me to find that no volume was attached. I 
 now ask for a test in a new container, not only a restart (see A16).
 
 ### Phase 8: Benchmark and evaluation (A17)
-Original: "Implement phase 8 as per @docs/implementation-plan.md"
+"Implement phase 8 as per @docs/implementation-plan.md"
 
 ```
 Implement Phase 8, experiments 8.1-8.6 (plan section 10).
@@ -720,7 +720,7 @@ Why it is better: the AI wrote the labels and the held-out frames, so it was par
 marking its own work. My review has to come before the scores, not after them.
 
 ### Phase 9: Real video clip (A18, A19)
-Original: "implement phase 9 as per @docs/implementation-plan.md"
+"implement phase 9 as per @docs/implementation-plan.md"
 
 ```
 Implement Phase 9, one real clip (plan section 11). Start only if M5 is done.
@@ -742,7 +742,7 @@ Why it is better: the first captions listed every parked car and gave 20 alerts,
 including a false smoke alert. Captioning v2, with a parser fix, gave 13.
 
 ### Phase 10: Report and walkthrough (A20)
-Original: "implement phase 10 as per @docs/implementation-plan.md"
+"implement phase 10 as per @docs/implementation-plan.md"
 
 ```
 Implement Phase 10, report and walkthrough (plan section 12).
