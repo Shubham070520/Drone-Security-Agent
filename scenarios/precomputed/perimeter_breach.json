@@ -1,0 +1,610 @@
+{
+ "scenario_id": "perimeter_breach",
+ "stamp": {
+  "schema_version": 1,
+  "prompts": {
+   "decision": "decision-v2",
+   "extraction": "extraction-v1",
+   "summary": "summary-v1",
+   "video_summary": "video-summary-v1",
+   "qa": "qa-v1"
+  }
+ },
+ "models": {
+  "extraction": "anthropic/claude-haiku-5.5",
+  "decision": "anthropic/claude-sonnet-5.5",
+  "summary": "anthropic/claude-haiku-5.5",
+  "qa": "anthropic/claude-haiku-5.5"
+ },
+ "totals": {
+  "llm_calls": 17,
+  "failed_calls": 0,
+  "cost_usd": 0.187295,
+  "alerts": 6,
+  "agent_errors": []
+ },
+ "decisions": {
+  "rule|R-UNKNOWN-VEHICLE-NIGHT|V1|gate|-|2026-12-18T20:35:00.000000Z": {
+   "trigger_alert_id": 1,
+   "attempts": [
+    {
+     "model": "anthropic/claude-sonnet-5.5",
+     "status": "ok",
+     "escalation_reason": null,
+     "decision": {
+      "action": "update_existing",
+      "severity": "MEDIUM",
+      "message": "Unknown silver SUV parked with lights off at the main gate at 02:05, during the night window.",
+      "rationale": "V1 is a silver SUV, not the allow-listed blue Ford F150. It was first seen at 02:05, inside the 22:00-05:00 night window, and has no plate or make recorded. Frame 1 shows it parked at the main gate with its lights off. That could mean someone is watching the property or waiting, but it could also be a lost or resting driver. Only one frame exists, so dwell time is 0 and there is no sign of anyone getting out or approaching. No other activity was logged in the last hour. The rule is soft, but nothing in the evidence supports lowering it, so I'm keeping it at MEDIUM.",
+      "recommendation": "Send the drone to the main gate to get a closer view of the SUV. It should record the plate, make and model, and whether anyone is inside or has got out. Then have it keep monitoring the gate, driveway and perimeter for people on foot. The operator should check the live feed and tell the residents if the SUV is still there after a few minutes or if anyone approaches the property. Escalate to HIGH if people get out, if the SUV moves toward the driveway, or if the vehicle stays parked there.",
+      "evidence_frame_ids": [
+       1
+      ],
+      "related_alert_id": null
+     },
+     "trace": [
+      {
+       "call_id": "toolu_01XnJb3VtdUEsiuA3viW53Za",
+       "tool": "get_entity_history",
+       "arguments": {
+        "entity_id": "V1"
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"entity_id\": \"V1\", \"label\": \"Silver suv\", \"type\": \"vehicle.suv\", \"attributes\": {\"colour\": \"silver\", \"make\": null, \"model\": null, \"plate\": null, \"clothing\": [], \"group_size\": 1}, \"allow_listed\": false, \"allow_list_label\": null, \"first_seen\": \"2026-12-19T02:05:00+05:30\", \"last_seen\": \"2026-12-19T02:05:00+05:30\", \"last_zone\": \"gate\", \"visits_today\": 1, \"zones_seen\": {\"gate\": [1]}, \"open_dwell\": [{\"zone\": \"gate\", \"seconds\": 0, \"since\": \"2026-12-19T02:05:00+05:30\"}], \"alerts\": [{\"alert_id\": 1, \"rule\": \"R-UNKNOWN-VEHICLE-NIGHT\", \"message\": \"Unknown vehicle (Silver suv) at main gate, 02:05.\", \"status\": \"open\"}]}}"
+      },
+      {
+       "call_id": "toolu_01E3K8SWf7AeVc4yvAdxFUKG",
+       "tool": "get_recent_events",
+       "arguments": {
+        "window_s": 3600
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"events\": [{\"time\": \"2026-12-19T02:05:00+05:30\", \"kind\": \"detection\", \"zone\": \"gate\", \"entity_id\": \"V1\", \"frame_id\": 1, \"text\": \"Silver suv parked at main gate, 02:05.\"}, {\"time\": \"2026-12-19T02:05:00+05:30\", \"kind\": \"alert\", \"zone\": \"gate\", \"entity_id\": \"V1\", \"frame_id\": 1, \"text\": \"ALERT MEDIUM: Unknown vehicle (Silver suv) at main gate, 02:05.\"}]}}"
+      },
+      {
+       "call_id": "toolu_019seLd1zj9hJRm7eqn98FUq",
+       "tool": "query_frames",
+       "arguments": {
+        "start": "2026-12-19T01:00:00+05:30",
+        "end": "2026-12-19T03:00:00+05:30"
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"frames\": [{\"frame_id\": 1, \"time\": \"2026-12-19T02:05:00+05:30\", \"zone\": \"gate\", \"description\": \"silver SUV parked with its lights off at the main gate\", \"objects\": [{\"label\": \"Silver suv\", \"type\": \"vehicle.suv\", \"entity_id\": \"V1\"}]}], \"count\": 1, \"limit\": 20}}"
+      }
+     ],
+     "usage": [
+      {
+       "model": "anthropic/claude-sonnet-5.5",
+       "provider": "Anthropic",
+       "input_tokens": 3900,
+       "output_tokens": 200,
+       "cached_tokens": 0,
+       "cost_usd": 0.0098,
+       "latency_ms": 3809,
+       "finish_reason": "tool_calls"
+      },
+      {
+       "model": "anthropic/claude-sonnet-5.5",
+       "provider": "Anthropic",
+       "input_tokens": 4841,
+       "output_tokens": 452,
+       "cached_tokens": 0,
+       "cost_usd": 0.014202,
+       "latency_ms": 5096,
+       "finish_reason": "stop"
+      }
+     ],
+     "error": null
+    }
+   ]
+  },
+  "rule|R-PERIMETER|P1|perimeter_north|-|2026-12-18T20:36:00.000000Z": {
+   "trigger_alert_id": 2,
+   "attempts": [
+    {
+     "model": "anthropic/claude-sonnet-5.5",
+     "status": "ok",
+     "escalation_reason": null,
+     "decision": {
+      "action": "update_existing",
+      "severity": "CRITICAL",
+      "message": "Two people in balaclavas are climbing the north fence at 02:06. An unknown silver SUV was at the main gate a minute earlier.",
+      "rationale": "In frame 2, two men in balaclavas are climbing over the north fence (P1, perimeter_north) at 02:06. That is inside the night window (22:00-05:00). P1 is not allow-listed, and the gardener is only scheduled for Tue/Fri 10:00-12:00 in the garden. Frame 1 shows an unknown silver SUV parked at the main gate at 02:05, one minute earlier, with its own open MEDIUM alert. The timing suggests a coordinated break-in attempt: a vehicle at the gate and two masked people entering over the fence. The rule's MEDIUM severity understates this, so I am raising it to CRITICAL.",
+      "recommendation": "Treat this as a break-in in progress. Call the police now and send the property owner or security to the site. Don't confront the intruders. Send the drone to the north perimeter to follow P1 and record faces, direction of travel and the garden, back door and garage approaches. Then send it to the main gate to record the SUV's plate. Link the SUV alert at the gate to this one. Keep the live feed and recordings.",
+      "evidence_frame_ids": [
+       1,
+       2
+      ],
+      "related_alert_id": 2
+     },
+     "trace": [
+      {
+       "call_id": "toolu_01RZoFsjjPPgHnfhmzL3511E",
+       "tool": "get_entity_history",
+       "arguments": {
+        "entity_id": "P1"
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"entity_id\": \"P1\", \"label\": \"2 people in balaclava\", \"type\": \"person\", \"attributes\": {\"colour\": null, \"make\": null, \"model\": null, \"plate\": null, \"clothing\": [\"balaclava\"], \"group_size\": 2}, \"allow_listed\": false, \"allow_list_label\": null, \"first_seen\": \"2026-12-19T02:06:00+05:30\", \"last_seen\": \"2026-12-19T02:06:00+05:30\", \"last_zone\": \"perimeter_north\", \"visits_today\": 1, \"zones_seen\": {\"perimeter_north\": [2]}, \"open_dwell\": [{\"zone\": \"perimeter_north\", \"seconds\": 0, \"since\": \"2026-12-19T02:06:00+05:30\"}], \"alerts\": [{\"alert_id\": 2, \"rule\": \"R-PERIMETER\", \"message\": \"2 people in balaclava at the north perimeter, 02:06.\", \"status\": \"open\"}]}}"
+      },
+      {
+       "call_id": "toolu_011ciGqZnKsG1CSzStN2mjuZ",
+       "tool": "get_recent_events",
+       "arguments": {
+        "window_s": 3600
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"events\": [{\"time\": \"2026-12-19T02:05:00+05:30\", \"kind\": \"detection\", \"zone\": \"gate\", \"entity_id\": \"V1\", \"frame_id\": 1, \"text\": \"Silver suv parked at main gate, 02:05.\"}, {\"time\": \"2026-12-19T02:05:00+05:30\", \"kind\": \"alert\", \"zone\": \"gate\", \"entity_id\": \"V1\", \"frame_id\": 1, \"text\": \"ALERT MEDIUM: Unknown vehicle (Silver suv) at main gate, 02:05.\"}, {\"time\": \"2026-12-19T02:06:00+05:30\", \"kind\": \"detection\", \"zone\": \"perimeter_north\", \"entity_id\": \"P1\", \"frame_id\": 2, \"text\": \"2 people in balaclava climbing at north perimeter, 02:06.\"}, {\"time\": \"2026-12-19T02:06:00+05:30\", \"kind\": \"alert\", \"zone\": \"perimeter_north\", \"entity_id\": \"P1\", \"frame_id\": 2, \"text\": \"ALERT MEDIUM: 2 people in balaclava at the north perimeter, 02:06.\"}]}}"
+      },
+      {
+       "call_id": "toolu_014ZhUSZq9vRq3JYeXCmEhXU",
+       "tool": "get_property_context",
+       "arguments": {},
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"property\": \"Demo Residence\", \"timezone\": \"Asia/Kolkata\", \"zones\": [{\"id\": \"gate\", \"name\": \"main gate\"}, {\"id\": \"driveway\", \"name\": \"driveway\"}, {\"id\": \"garage\", \"name\": \"garage\"}, {\"id\": \"back_door\", \"name\": \"back door\"}, {\"id\": \"garden\", \"name\": \"garden\"}, {\"id\": \"perimeter_north\", \"name\": \"north perimeter\"}], \"night_window\": {\"start\": \"22:00\", \"end\": \"05:00\"}, \"allow_list\": [{\"label\": \"Resident's blue Ford F150\", \"type\": \"vehicle.truck\", \"role\": \"resident\"}, {\"label\": \"Gardener\", \"type\": \"person\", \"role\": \"gardener\"}], \"schedules\": [{\"who\": \"Gardener\", \"days\": [\"Tue\", \"Fri\"], \"start\": \"10:00\", \"end\": \"12:00\", \"zones\": [\"garden\"]}], \"now\": \"2026-12-19T02:06:00+05:30\"}}"
+      }
+     ],
+     "usage": [
+      {
+       "model": "anthropic/claude-sonnet-5.5",
+       "provider": "Anthropic",
+       "input_tokens": 3885,
+       "output_tokens": 129,
+       "cached_tokens": 0,
+       "cost_usd": 0.00906,
+       "latency_ms": 1748,
+       "finish_reason": "tool_calls"
+      },
+      {
+       "model": "anthropic/claude-sonnet-5.5",
+       "provider": "Anthropic",
+       "input_tokens": 5141,
+       "output_tokens": 458,
+       "cached_tokens": 0,
+       "cost_usd": 0.014862,
+       "latency_ms": 4460,
+       "finish_reason": "stop"
+      }
+     ],
+     "error": null
+    }
+   ]
+  },
+  "rule|R-RESTRICTED-ZONE-NIGHT|P1|garage|-|2026-12-18T20:38:00.000000Z": {
+   "trigger_alert_id": 3,
+   "attempts": [
+    {
+     "model": "anthropic/claude-sonnet-5.5",
+     "status": "ok",
+     "escalation_reason": null,
+     "decision": {
+      "action": "update_existing",
+      "severity": "CRITICAL",
+      "message": "Break-in in progress: two balaclava-clad men climbed the north fence, crossed the garden and are at the garage with a ladder at 02:08.",
+      "rationale": "Hard rule R-RESTRICTED-ZONE-NIGHT fired, so it cannot be downgraded. Entity P1 (2 people in balaclava, not allow-listed) was tracked in sequence. Frame 2 shows them climbing the north fence at 02:06. Frame 3 shows them dropping inside. Frame 4 shows them crossing the garden toward the garage at 02:07:30. Frame 5 shows them at the garage carrying a ladder (O1) at 02:08. A silver SUV (V1, not allow-listed) was parked at the main gate with its lights off at 02:05 (frame 1). That is one minute before the fence climb, so it is probably their transport or lookout. Related open alerts: #2 (perimeter, P1), the V1 vehicle alert and the O1 ladder alert. Together they show a coordinated intrusion at night with no legitimate explanation.",
+      "recommendation": "Treat this as a burglary in progress. Call police and dispatch security to the property now. Alert residents to stay inside and away from the garage. Keep the drone on P1 at the garage and send a second pass to the gate to record the SUV's plate and any occupants. Record all frames as evidence. Do not confront the intruders.",
+      "evidence_frame_ids": [
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "related_alert_id": null
+     },
+     "trace": [
+      {
+       "call_id": "toolu_01GZviLTEvavkLYkh7SaPB61",
+       "tool": "get_entity_history",
+       "arguments": {
+        "entity_id": "P1"
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"entity_id\": \"P1\", \"label\": \"2 people in balaclava\", \"type\": \"person\", \"attributes\": {\"colour\": null, \"make\": null, \"model\": null, \"plate\": null, \"clothing\": [\"balaclava\"], \"group_size\": 2}, \"allow_listed\": false, \"allow_list_label\": null, \"first_seen\": \"2026-12-19T02:06:00+05:30\", \"last_seen\": \"2026-12-19T02:08:00+05:30\", \"last_zone\": \"garage\", \"visits_today\": 1, \"zones_seen\": {\"perimeter_north\": [2, 3], \"garden\": [4], \"garage\": [5]}, \"open_dwell\": [{\"zone\": \"garage\", \"seconds\": 0, \"since\": \"2026-12-19T02:08:00+05:30\"}], \"alerts\": [{\"alert_id\": 2, \"rule\": \"R-PERIMETER\", \"message\": \"2 people in balaclava at the north perimeter, 02:06.\", \"status\": \"updated\"}, {\"alert_id\": 3, \"rule\": \"R-RESTRICTED-ZONE-NIGHT\", \"message\": \"2 people in balaclava at the garage at night, 02:08.\", \"status\": \"open\"}]}}"
+      },
+      {
+       "call_id": "toolu_01XRxDZEjvvqPt8MX4y7Rgj8",
+       "tool": "get_recent_events",
+       "arguments": {
+        "window_s": 7200
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"events\": [{\"time\": \"2026-12-19T02:05:00+05:30\", \"kind\": \"detection\", \"zone\": \"gate\", \"entity_id\": \"V1\", \"frame_id\": 1, \"text\": \"Silver suv parked at main gate, 02:05.\"}, {\"time\": \"2026-12-19T02:05:00+05:30\", \"kind\": \"alert\", \"zone\": \"gate\", \"entity_id\": \"V1\", \"frame_id\": 1, \"text\": \"ALERT MEDIUM: Unknown vehicle (Silver suv) at main gate, 02:05.\"}, {\"time\": \"2026-12-19T02:06:00+05:30\", \"kind\": \"detection\", \"zone\": \"perimeter_north\", \"entity_id\": \"P1\", \"frame_id\": 2, \"text\": \"2 people in balaclava climbing at north perimeter, 02:06.\"}, {\"time\": \"2026-12-19T02:06:00+05:30\", \"kind\": \"alert\", \"zone\": \"perimeter_north\", \"entity_id\": \"P1\", \"frame_id\": 2, \"text\": \"ALERT MEDIUM: 2 people in balaclava at the north perimeter, 02:06.\"}, {\"time\": \"2026-12-19T02:07:30+05:30\", \"kind\": \"detection\", \"zone\": \"garden\", \"entity_id\": \"P1\", \"frame_id\": 4, \"text\": \"2 people in balaclava spotted at garden, 02:07.\"}, {\"time\": \"2026-12-19T02:08:00+05:30\", \"kind\": \"detection\", \"zone\": \"garage\", \"entity_id\": \"P1\", \"frame_id\": 5, \"text\": \"2 people in balaclava carrying at garage, 02:08.\"}, {\"time\": \"2026-12-19T02:08:00+05:30\", \"kind\": \"detection\", \"zone\": \"garage\", \"entity_id\": \"O1\", \"frame_id\": 5, \"text\": \"Ladder spotted at garage, 02:08.\"}, {\"time\": \"2026-12-19T02:08:00+05:30\", \"kind\": \"alert\", \"zone\": \"garage\", \"entity_id\": \"P1\", \"frame_id\": 5, \"text\": \"ALERT HIGH: 2 people in balaclava at the garage at night, 02:08.\"}, {\"time\": \"2026-12-19T02:08:00+05:30\", \"kind\": \"alert\", \"zone\": \"garage\", \"entity_id\": \"O1\", \"frame_id\": 5, \"text\": \"ALERT MEDIUM: Ladder seen at garage at night, 02:08.\"}]}}"
+      },
+      {
+       "call_id": "toolu_01WVzgp8gmLNcDJRMqeTd7eb",
+       "tool": "query_frames",
+       "arguments": {
+        "start": "2026-12-19T01:00:00+05:30",
+        "end": "2026-12-19T03:00:00+05:30"
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"frames\": [{\"frame_id\": 1, \"time\": \"2026-12-19T02:05:00+05:30\", \"zone\": \"gate\", \"description\": \"silver SUV parked with its lights off at the main gate\", \"objects\": [{\"label\": \"Silver suv\", \"type\": \"vehicle.suv\", \"entity_id\": \"V1\"}]}, {\"frame_id\": 2, \"time\": \"2026-12-19T02:06:00+05:30\", \"zone\": \"perimeter_north\", \"description\": \"two men in balaclavas climbing over the north fence\", \"objects\": [{\"label\": \"2 people in balaclava\", \"type\": \"person\", \"entity_id\": \"P1\"}]}, {\"frame_id\": 3, \"time\": \"2026-12-19T02:06:30+05:30\", \"zone\": \"perimeter_north\", \"description\": \"two men in balaclavas dropping down inside the north fence\", \"objects\": [{\"label\": \"2 people in balaclava\", \"type\": \"person\", \"entity_id\": \"P1\"}]}, {\"frame_id\": 4, \"time\": \"2026-12-19T02:07:30+05:30\", \"zone\": \"garden\", \"description\": \"two men in balaclavas crossing the garden towards the garage\", \"objects\": [{\"label\": \"2 people in balaclava\", \"type\": \"person\", \"entity_id\": \"P1\"}]}, {\"frame_id\": 5, \"time\": \"2026-12-19T02:08:00+05:30\", \"zone\": \"garage\", \"description\": \"two men in balaclavas at the garage carrying a ladder\", \"objects\": [{\"label\": \"2 people in balaclava\", \"type\": \"person\", \"entity_id\": \"P1\"}, {\"label\": \"Ladder\", \"type\": \"object.ladder\", \"entity_id\": \"O1\"}]}], \"count\": 5, \"limit\": 20}}"
+      }
+     ],
+     "usage": [
+      {
+       "model": "anthropic/claude-sonnet-5.5",
+       "provider": "Anthropic",
+       "input_tokens": 3893,
+       "output_tokens": 200,
+       "cached_tokens": 0,
+       "cost_usd": 0.009786,
+       "latency_ms": 2280,
+       "finish_reason": "tool_calls"
+      },
+      {
+       "model": "anthropic/claude-sonnet-5.5",
+       "provider": "Anthropic",
+       "input_tokens": 5971,
+       "output_tokens": 520,
+       "cached_tokens": 0,
+       "cost_usd": 0.017142,
+       "latency_ms": 4091,
+       "finish_reason": "stop"
+      }
+     ],
+     "error": null
+    }
+   ]
+  },
+  "rule|R-LADDER-NIGHT|O1|garage|-|2026-12-18T20:38:00.000000Z": {
+   "trigger_alert_id": 4,
+   "attempts": [
+    {
+     "model": "anthropic/claude-sonnet-5.5",
+     "status": "ok",
+     "escalation_reason": null,
+     "decision": {
+      "action": "update_existing",
+      "severity": "CRITICAL",
+      "message": "Active break-in in progress: two balaclava-clad intruders with a ladder at the garage, 02:08, after climbing the north fence.",
+      "rationale": "The ladder alert is soft, but the context makes it much more serious, so I am raising it instead of downgrading it. Frames 1-5 show one sequence between 02:05 and 02:08. Frame 1: an unknown silver SUV parked at the main gate with its lights off (V1, alert open). Frames 2-3: two men in balaclavas climb over the north fence and drop inside. Frame 4: they cross the garden towards the garage. Frame 5: they are at the garage carrying a ladder (O1). Neither the ladder nor the people are allow-listed. The time is inside the night window (02:08). The gardener's schedule does not apply, since it covers Tue/Fri 10:00-12:00 only. A HIGH alert for P1 at the garage is already open, and so is a MEDIUM alert for V1.",
+      "recommendation": "Treat this as a live intrusion. Call the police and the property owner now. Have the on-site resident stay inside and away from the garage. Send the drone to the garage and keep it on the two intruders, recording continuously. Then have it check the gate for the silver SUV (V1) and note its plate. Check the garage, the back door and the upper windows for entry. Link this alert with the P1 and V1 alerts as one incident.",
+      "evidence_frame_ids": [
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "related_alert_id": null
+     },
+     "trace": [
+      {
+       "call_id": "toolu_01RXFVZxTmnpsYYFWoKVaPyr",
+       "tool": "get_entity_history",
+       "arguments": {
+        "entity_id": "O1"
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"entity_id\": \"O1\", \"label\": \"Ladder\", \"type\": \"object.ladder\", \"attributes\": {\"colour\": null, \"make\": null, \"model\": null, \"plate\": null, \"clothing\": [], \"group_size\": 1}, \"allow_listed\": false, \"allow_list_label\": null, \"first_seen\": \"2026-12-19T02:08:00+05:30\", \"last_seen\": \"2026-12-19T02:08:00+05:30\", \"last_zone\": \"garage\", \"visits_today\": 1, \"zones_seen\": {\"garage\": [5]}, \"open_dwell\": [{\"zone\": \"garage\", \"seconds\": 0, \"since\": \"2026-12-19T02:08:00+05:30\"}], \"alerts\": [{\"alert_id\": 4, \"rule\": \"R-LADDER-NIGHT\", \"message\": \"Ladder seen at garage at night, 02:08.\", \"status\": \"open\"}]}}"
+      },
+      {
+       "call_id": "toolu_01DEhpQhGMQNMDmypovrQi5k",
+       "tool": "get_recent_events",
+       "arguments": {
+        "window_s": 3600
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"events\": [{\"time\": \"2026-12-19T02:05:00+05:30\", \"kind\": \"detection\", \"zone\": \"gate\", \"entity_id\": \"V1\", \"frame_id\": 1, \"text\": \"Silver suv parked at main gate, 02:05.\"}, {\"time\": \"2026-12-19T02:05:00+05:30\", \"kind\": \"alert\", \"zone\": \"gate\", \"entity_id\": \"V1\", \"frame_id\": 1, \"text\": \"ALERT MEDIUM: Unknown vehicle (Silver suv) at main gate, 02:05.\"}, {\"time\": \"2026-12-19T02:06:00+05:30\", \"kind\": \"detection\", \"zone\": \"perimeter_north\", \"entity_id\": \"P1\", \"frame_id\": 2, \"text\": \"2 people in balaclava climbing at north perimeter, 02:06.\"}, {\"time\": \"2026-12-19T02:06:00+05:30\", \"kind\": \"alert\", \"zone\": \"perimeter_north\", \"entity_id\": \"P1\", \"frame_id\": 2, \"text\": \"ALERT MEDIUM: 2 people in balaclava at the north perimeter, 02:06.\"}, {\"time\": \"2026-12-19T02:07:30+05:30\", \"kind\": \"detection\", \"zone\": \"garden\", \"entity_id\": \"P1\", \"frame_id\": 4, \"text\": \"2 people in balaclava spotted at garden, 02:07.\"}, {\"time\": \"2026-12-19T02:08:00+05:30\", \"kind\": \"detection\", \"zone\": \"garage\", \"entity_id\": \"P1\", \"frame_id\": 5, \"text\": \"2 people in balaclava carrying at garage, 02:08.\"}, {\"time\": \"2026-12-19T02:08:00+05:30\", \"kind\": \"detection\", \"zone\": \"garage\", \"entity_id\": \"O1\", \"frame_id\": 5, \"text\": \"Ladder spotted at garage, 02:08.\"}, {\"time\": \"2026-12-19T02:08:00+05:30\", \"kind\": \"alert\", \"zone\": \"garage\", \"entity_id\": \"P1\", \"frame_id\": 5, \"text\": \"ALERT HIGH: 2 people in balaclava at the garage at night, 02:08.\"}, {\"time\": \"2026-12-19T02:08:00+05:30\", \"kind\": \"alert\", \"zone\": \"garage\", \"entity_id\": \"O1\", \"frame_id\": 5, \"text\": \"ALERT MEDIUM: Ladder seen at garage at night, 02:08.\"}]}}"
+      },
+      {
+       "call_id": "toolu_01GRkVczUBCLY1GBQfNK9qXF",
+       "tool": "query_frames",
+       "arguments": {
+        "start": "2026-12-19T01:30:00+05:30",
+        "end": "2026-12-19T03:00:00+05:30"
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"frames\": [{\"frame_id\": 1, \"time\": \"2026-12-19T02:05:00+05:30\", \"zone\": \"gate\", \"description\": \"silver SUV parked with its lights off at the main gate\", \"objects\": [{\"label\": \"Silver suv\", \"type\": \"vehicle.suv\", \"entity_id\": \"V1\"}]}, {\"frame_id\": 2, \"time\": \"2026-12-19T02:06:00+05:30\", \"zone\": \"perimeter_north\", \"description\": \"two men in balaclavas climbing over the north fence\", \"objects\": [{\"label\": \"2 people in balaclava\", \"type\": \"person\", \"entity_id\": \"P1\"}]}, {\"frame_id\": 3, \"time\": \"2026-12-19T02:06:30+05:30\", \"zone\": \"perimeter_north\", \"description\": \"two men in balaclavas dropping down inside the north fence\", \"objects\": [{\"label\": \"2 people in balaclava\", \"type\": \"person\", \"entity_id\": \"P1\"}]}, {\"frame_id\": 4, \"time\": \"2026-12-19T02:07:30+05:30\", \"zone\": \"garden\", \"description\": \"two men in balaclavas crossing the garden towards the garage\", \"objects\": [{\"label\": \"2 people in balaclava\", \"type\": \"person\", \"entity_id\": \"P1\"}]}, {\"frame_id\": 5, \"time\": \"2026-12-19T02:08:00+05:30\", \"zone\": \"garage\", \"description\": \"two men in balaclavas at the garage carrying a ladder\", \"objects\": [{\"label\": \"2 people in balaclava\", \"type\": \"person\", \"entity_id\": \"P1\"}, {\"label\": \"Ladder\", \"type\": \"object.ladder\", \"entity_id\": \"O1\"}]}], \"count\": 5, \"limit\": 20}}"
+      }
+     ],
+     "usage": [
+      {
+       "model": "anthropic/claude-sonnet-5.5",
+       "provider": "Anthropic",
+       "input_tokens": 3877,
+       "output_tokens": 200,
+       "cached_tokens": 0,
+       "cost_usd": 0.009754,
+       "latency_ms": 3117,
+       "finish_reason": "tool_calls"
+      },
+      {
+       "model": "anthropic/claude-sonnet-5.5",
+       "provider": "Anthropic",
+       "input_tokens": 5858,
+       "output_tokens": 516,
+       "cached_tokens": 0,
+       "cost_usd": 0.016876,
+       "latency_ms": 4732,
+       "finish_reason": "stop"
+      }
+     ],
+     "error": null
+    }
+   ]
+  },
+  "novelty|object.ladder|O1|garage|2026-12-18T20:38:00.000000Z": {
+   "trigger_alert_id": null,
+   "attempts": [
+    {
+     "model": "anthropic/claude-sonnet-5.5",
+     "status": "ok",
+     "escalation_reason": null,
+     "decision": {
+      "action": "suppress",
+      "severity": "MEDIUM",
+      "message": "Ladder at garage is already covered by open alert #4 (R-LADDER-NIGHT).",
+      "rationale": "Alert #4 already covers the ladder (O1) at the garage at 02:08. O1's history shows one sighting, in frame 5, and nothing separate from that alert. Frame 5 shows two balaclava-clad men carrying the ladder, so the ladder is part of a wider intrusion. Frames 1-5 show a silver SUV parked at the gate with its lights off (02:05), two men climbing the north fence (02:06 and 02:06:30), crossing the garden (02:07:30), and reaching the garage with the ladder (02:08). Other alerts already cover those events: the unknown vehicle, the perimeter breach, and the HIGH alert for the people at the garage. A second ladder alert would add noise. Alert #4 should stay open and not be downgraded.",
+      "recommendation": "Treat this as an active break-in in progress. Call the police and dispatch a responder to the garage now. Send the drone to the garage and keep it on the two intruders. Then have it check the gate SUV (V1) and capture its plate. Keep alert #4 open and link it to the P1 HIGH alert and the V1 alert. Tell any residents to stay inside.",
+      "evidence_frame_ids": [
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "related_alert_id": 4
+     },
+     "trace": [
+      {
+       "call_id": "toolu_01YD3qBsqRsSwDMzqrezqYhm",
+       "tool": "get_entity_history",
+       "arguments": {
+        "entity_id": "O1"
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"entity_id\": \"O1\", \"label\": \"Ladder\", \"type\": \"object.ladder\", \"attributes\": {\"colour\": null, \"make\": null, \"model\": null, \"plate\": null, \"clothing\": [], \"group_size\": 1}, \"allow_listed\": false, \"allow_list_label\": null, \"first_seen\": \"2026-12-19T02:08:00+05:30\", \"last_seen\": \"2026-12-19T02:08:00+05:30\", \"last_zone\": \"garage\", \"visits_today\": 1, \"zones_seen\": {\"garage\": [5]}, \"open_dwell\": [{\"zone\": \"garage\", \"seconds\": 0, \"since\": \"2026-12-19T02:08:00+05:30\"}], \"alerts\": [{\"alert_id\": 4, \"rule\": \"R-LADDER-NIGHT\", \"message\": \"Ladder seen at garage at night, 02:08.\", \"status\": \"open\"}]}}"
+      },
+      {
+       "call_id": "toolu_01AVouwf5iEoud2uAA8amike",
+       "tool": "get_recent_events",
+       "arguments": {
+        "window_s": 3600
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"events\": [{\"time\": \"2026-12-19T02:05:00+05:30\", \"kind\": \"detection\", \"zone\": \"gate\", \"entity_id\": \"V1\", \"frame_id\": 1, \"text\": \"Silver suv parked at main gate, 02:05.\"}, {\"time\": \"2026-12-19T02:05:00+05:30\", \"kind\": \"alert\", \"zone\": \"gate\", \"entity_id\": \"V1\", \"frame_id\": 1, \"text\": \"ALERT MEDIUM: Unknown vehicle (Silver suv) at main gate, 02:05.\"}, {\"time\": \"2026-12-19T02:06:00+05:30\", \"kind\": \"detection\", \"zone\": \"perimeter_north\", \"entity_id\": \"P1\", \"frame_id\": 2, \"text\": \"2 people in balaclava climbing at north perimeter, 02:06.\"}, {\"time\": \"2026-12-19T02:06:00+05:30\", \"kind\": \"alert\", \"zone\": \"perimeter_north\", \"entity_id\": \"P1\", \"frame_id\": 2, \"text\": \"ALERT MEDIUM: 2 people in balaclava at the north perimeter, 02:06.\"}, {\"time\": \"2026-12-19T02:07:30+05:30\", \"kind\": \"detection\", \"zone\": \"garden\", \"entity_id\": \"P1\", \"frame_id\": 4, \"text\": \"2 people in balaclava spotted at garden, 02:07.\"}, {\"time\": \"2026-12-19T02:08:00+05:30\", \"kind\": \"detection\", \"zone\": \"garage\", \"entity_id\": \"P1\", \"frame_id\": 5, \"text\": \"2 people in balaclava carrying at garage, 02:08.\"}, {\"time\": \"2026-12-19T02:08:00+05:30\", \"kind\": \"detection\", \"zone\": \"garage\", \"entity_id\": \"O1\", \"frame_id\": 5, \"text\": \"Ladder spotted at garage, 02:08.\"}, {\"time\": \"2026-12-19T02:08:00+05:30\", \"kind\": \"alert\", \"zone\": \"garage\", \"entity_id\": \"P1\", \"frame_id\": 5, \"text\": \"ALERT HIGH: 2 people in balaclava at the garage at night, 02:08.\"}, {\"time\": \"2026-12-19T02:08:00+05:30\", \"kind\": \"alert\", \"zone\": \"garage\", \"entity_id\": \"O1\", \"frame_id\": 5, \"text\": \"ALERT MEDIUM: Ladder seen at garage at night, 02:08.\"}]}}"
+      },
+      {
+       "call_id": "toolu_018V9UPTyPUFuLJq23yjzMfh",
+       "tool": "query_frames",
+       "arguments": {
+        "start": "2026-12-19T01:30:00+05:30",
+        "end": "2026-12-19T03:00:00+05:30"
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"frames\": [{\"frame_id\": 1, \"time\": \"2026-12-19T02:05:00+05:30\", \"zone\": \"gate\", \"description\": \"silver SUV parked with its lights off at the main gate\", \"objects\": [{\"label\": \"Silver suv\", \"type\": \"vehicle.suv\", \"entity_id\": \"V1\"}]}, {\"frame_id\": 2, \"time\": \"2026-12-19T02:06:00+05:30\", \"zone\": \"perimeter_north\", \"description\": \"two men in balaclavas climbing over the north fence\", \"objects\": [{\"label\": \"2 people in balaclava\", \"type\": \"person\", \"entity_id\": \"P1\"}]}, {\"frame_id\": 3, \"time\": \"2026-12-19T02:06:30+05:30\", \"zone\": \"perimeter_north\", \"description\": \"two men in balaclavas dropping down inside the north fence\", \"objects\": [{\"label\": \"2 people in balaclava\", \"type\": \"person\", \"entity_id\": \"P1\"}]}, {\"frame_id\": 4, \"time\": \"2026-12-19T02:07:30+05:30\", \"zone\": \"garden\", \"description\": \"two men in balaclavas crossing the garden towards the garage\", \"objects\": [{\"label\": \"2 people in balaclava\", \"type\": \"person\", \"entity_id\": \"P1\"}]}, {\"frame_id\": 5, \"time\": \"2026-12-19T02:08:00+05:30\", \"zone\": \"garage\", \"description\": \"two men in balaclavas at the garage carrying a ladder\", \"objects\": [{\"label\": \"2 people in balaclava\", \"type\": \"person\", \"entity_id\": \"P1\"}, {\"label\": \"Ladder\", \"type\": \"object.ladder\", \"entity_id\": \"O1\"}]}], \"count\": 5, \"limit\": 20}}"
+      }
+     ],
+     "usage": [
+      {
+       "model": "anthropic/claude-sonnet-5.5",
+       "provider": "Anthropic",
+       "input_tokens": 3917,
+       "output_tokens": 259,
+       "cached_tokens": 0,
+       "cost_usd": 0.010424,
+       "latency_ms": 2283,
+       "finish_reason": "tool_calls"
+      },
+      {
+       "model": "anthropic/claude-sonnet-5.5",
+       "provider": "Anthropic",
+       "input_tokens": 5898,
+       "output_tokens": 582,
+       "cached_tokens": 0,
+       "cost_usd": 0.017616,
+       "latency_ms": 5425,
+       "finish_reason": "stop"
+      }
+     ],
+     "error": null
+    }
+   ]
+  },
+  "rule|R-RESTRICTED-ZONE-NIGHT|P2|back_door|-|2026-12-18T20:39:30.000000Z": {
+   "trigger_alert_id": 5,
+   "attempts": [
+    {
+     "model": "anthropic/claude-sonnet-5.5",
+     "status": "ok",
+     "escalation_reason": null,
+     "decision": {
+      "action": "update_existing",
+      "severity": "CRITICAL",
+      "message": "Active break-in: balaclava-clad intruder trying the back door handle at 02:09, part of a coordinated intrusion that began at 02:05.",
+      "rationale": "P2 is not on the allow-list and was first seen at 02:09:30 in the back_door zone. Frame 7 shows him trying the door handle, so this is an attempted forced entry. Earlier events show a coordinated sequence. A silver SUV, V1, was parked at the gate with its lights off at 02:05 (frame 1). Two balaclava-clad men, P1, climbed the north fence at 02:06 (frames 2-3) and crossed the garden at 02:07 (frame 4). They carried a ladder to the garage at 02:08 and climbed it (frames 5-6). P2 may be one of the P1 pair or a third person. Either way it is the same intrusion. The rule is a hard rule, so the severity is kept and raised.",
+      "recommendation": "Call police now and report a burglary in progress with at least 2-3 suspects. Tell any occupants to stay inside and away from the back door. Send the drone to hold at the back door and garage to keep live video and record faces, clothing and the SUV plate. Send a second drone or camera to the gate to capture the silver SUV V1 and its plate. Keep the ladder O1 and the garage area under watch, because the intruders may be trying to enter through an upper window. Do not send anyone to confront the intruders. Keep all footage.",
+      "evidence_frame_ids": [
+       7,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6
+      ],
+      "related_alert_id": 5
+     },
+     "trace": [
+      {
+       "call_id": "toolu_01EkzGMsaJMmudYqqsmAB6rp",
+       "tool": "get_entity_history",
+       "arguments": {
+        "entity_id": "P2"
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"entity_id\": \"P2\", \"label\": \"Person in balaclava\", \"type\": \"person\", \"attributes\": {\"colour\": null, \"make\": null, \"model\": null, \"plate\": null, \"clothing\": [\"balaclava\"], \"group_size\": 1}, \"allow_listed\": false, \"allow_list_label\": null, \"first_seen\": \"2026-12-19T02:09:30+05:30\", \"last_seen\": \"2026-12-19T02:09:30+05:30\", \"last_zone\": \"back_door\", \"visits_today\": 1, \"zones_seen\": {\"back_door\": [7]}, \"open_dwell\": [{\"zone\": \"back_door\", \"seconds\": 0, \"since\": \"2026-12-19T02:09:30+05:30\"}], \"alerts\": [{\"alert_id\": 5, \"rule\": \"R-RESTRICTED-ZONE-NIGHT\", \"message\": \"Person in balaclava at the back door at night, 02:09.\", \"status\": \"open\"}]}}"
+      },
+      {
+       "call_id": "toolu_01GfAw1YF6tMVxuaYCiZcYAH",
+       "tool": "get_recent_events",
+       "arguments": {
+        "window_s": 3600
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"events\": [{\"time\": \"2026-12-19T02:05:00+05:30\", \"kind\": \"detection\", \"zone\": \"gate\", \"entity_id\": \"V1\", \"frame_id\": 1, \"text\": \"Silver suv parked at main gate, 02:05.\"}, {\"time\": \"2026-12-19T02:05:00+05:30\", \"kind\": \"alert\", \"zone\": \"gate\", \"entity_id\": \"V1\", \"frame_id\": 1, \"text\": \"ALERT MEDIUM: Unknown vehicle (Silver suv) at main gate, 02:05.\"}, {\"time\": \"2026-12-19T02:06:00+05:30\", \"kind\": \"detection\", \"zone\": \"perimeter_north\", \"entity_id\": \"P1\", \"frame_id\": 2, \"text\": \"2 people in balaclava climbing at north perimeter, 02:06.\"}, {\"time\": \"2026-12-19T02:06:00+05:30\", \"kind\": \"alert\", \"zone\": \"perimeter_north\", \"entity_id\": \"P1\", \"frame_id\": 2, \"text\": \"ALERT MEDIUM: 2 people in balaclava at the north perimeter, 02:06.\"}, {\"time\": \"2026-12-19T02:07:30+05:30\", \"kind\": \"detection\", \"zone\": \"garden\", \"entity_id\": \"P1\", \"frame_id\": 4, \"text\": \"2 people in balaclava spotted at garden, 02:07.\"}, {\"time\": \"2026-12-19T02:08:00+05:30\", \"kind\": \"detection\", \"zone\": \"garage\", \"entity_id\": \"P1\", \"frame_id\": 5, \"text\": \"2 people in balaclava carrying at garage, 02:08.\"}, {\"time\": \"2026-12-19T02:08:00+05:30\", \"kind\": \"detection\", \"zone\": \"garage\", \"entity_id\": \"O1\", \"frame_id\": 5, \"text\": \"Ladder spotted at garage, 02:08.\"}, {\"time\": \"2026-12-19T02:08:00+05:30\", \"kind\": \"alert\", \"zone\": \"garage\", \"entity_id\": \"P1\", \"frame_id\": 5, \"text\": \"ALERT HIGH: 2 people in balaclava at the garage at night, 02:08.\"}, {\"time\": \"2026-12-19T02:08:00+05:30\", \"kind\": \"alert\", \"zone\": \"garage\", \"entity_id\": \"O1\", \"frame_id\": 5, \"text\": \"ALERT MEDIUM: Ladder seen at garage at night, 02:08.\"}, {\"time\": \"2026-12-19T02:08:30+05:30\", \"kind\": \"detection\", \"zone\": \"garage\", \"entity_id\": \"P1\", \"frame_id\": 6, \"text\": \"2 people in balaclava climbing at garage, 02:08.\"}, {\"time\": \"2026-12-19T02:09:30+05:30\", \"kind\": \"detection\", \"zone\": \"back_door\", \"entity_id\": \"P2\", \"frame_id\": 7, \"text\": \"Person in balaclava spotted at back door, 02:09.\"}, {\"time\": \"2026-12-19T02:09:30+05:30\", \"kind\": \"alert\", \"zone\": \"back_door\", \"entity_id\": \"P2\", \"frame_id\": 7, \"text\": \"ALERT HIGH: Person in balaclava at the back door at night, 02:09.\"}]}}"
+      },
+      {
+       "call_id": "toolu_0158CYXgGQ3PE6FBqU5fLWWg",
+       "tool": "query_frames",
+       "arguments": {
+        "start": "2026-12-19T01:30:00+05:30",
+        "end": "2026-12-19T02:30:00+05:30"
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"frames\": [{\"frame_id\": 1, \"time\": \"2026-12-19T02:05:00+05:30\", \"zone\": \"gate\", \"description\": \"silver SUV parked with its lights off at the main gate\", \"objects\": [{\"label\": \"Silver suv\", \"type\": \"vehicle.suv\", \"entity_id\": \"V1\"}]}, {\"frame_id\": 2, \"time\": \"2026-12-19T02:06:00+05:30\", \"zone\": \"perimeter_north\", \"description\": \"two men in balaclavas climbing over the north fence\", \"objects\": [{\"label\": \"2 people in balaclava\", \"type\": \"person\", \"entity_id\": \"P1\"}]}, {\"frame_id\": 3, \"time\": \"2026-12-19T02:06:30+05:30\", \"zone\": \"perimeter_north\", \"description\": \"two men in balaclavas dropping down inside the north fence\", \"objects\": [{\"label\": \"2 people in balaclava\", \"type\": \"person\", \"entity_id\": \"P1\"}]}, {\"frame_id\": 4, \"time\": \"2026-12-19T02:07:30+05:30\", \"zone\": \"garden\", \"description\": \"two men in balaclavas crossing the garden towards the garage\", \"objects\": [{\"label\": \"2 people in balaclava\", \"type\": \"person\", \"entity_id\": \"P1\"}]}, {\"frame_id\": 5, \"time\": \"2026-12-19T02:08:00+05:30\", \"zone\": \"garage\", \"description\": \"two men in balaclavas at the garage carrying a ladder\", \"objects\": [{\"label\": \"2 people in balaclava\", \"type\": \"person\", \"entity_id\": \"P1\"}, {\"label\": \"Ladder\", \"type\": \"object.ladder\", \"entity_id\": \"O1\"}]}, {\"frame_id\": 6, \"time\": \"2026-12-19T02:08:30+05:30\", \"zone\": \"garage\", \"description\": \"ladder leaning against the garage wall, two men in balaclavas climbing it\", \"objects\": [{\"label\": \"Ladder\", \"type\": \"object.ladder\", \"entity_id\": \"O1\"}, {\"label\": \"2 people in balaclava\", \"type\": \"person\", \"entity_id\": \"P1\"}]}, {\"frame_id\": 7, \"time\": \"2026-12-19T02:09:30+05:30\", \"zone\": \"back_door\", \"description\": \"man in a balaclava trying the back door handle\", \"objects\": [{\"label\": \"Person in balaclava\", \"type\": \"person\", \"entity_id\": \"P2\"}]}], \"count\": 7, \"limit\": 20}}"
+      }
+     ],
+     "usage": [
+      {
+       "model": "anthropic/claude-sonnet-5.5",
+       "provider": "Anthropic",
+       "input_tokens": 3888,
+       "output_tokens": 200,
+       "cached_tokens": 0,
+       "cost_usd": 0.009776,
+       "latency_ms": 2145,
+       "finish_reason": "tool_calls"
+      },
+      {
+       "model": "anthropic/claude-sonnet-5.5",
+       "provider": "Anthropic",
+       "input_tokens": 6382,
+       "output_tokens": 536,
+       "cached_tokens": 0,
+       "cost_usd": 0.018124,
+       "latency_ms": 5539,
+       "finish_reason": "stop"
+      }
+     ],
+     "error": null
+    }
+   ]
+  },
+  "rule|R-GATE-OPEN-NIGHT|-|gate|-|2026-12-18T20:40:00.000000Z": {
+   "trigger_alert_id": 6,
+   "attempts": [
+    {
+     "model": "anthropic/claude-sonnet-5.5",
+     "status": "ok",
+     "escalation_reason": null,
+     "decision": {
+      "action": "update_existing",
+      "severity": "CRITICAL",
+      "message": "Gate open at 02:10 as part of an apparent coordinated break-in: a silver SUV is reversing up to the gate while two balaclava-clad intruders work at the back door.",
+      "rationale": "This is not a simple gate left open. Frame 1 (02:05) shows an unknown silver SUV (V1) parked at the gate with its lights off. Frames 2-3 (02:06) show two men in balaclavas climbing the north fence. Frame 4 shows them crossing the garden. Frames 5-6 show them at the garage with a ladder, climbing it. Frame 7 (02:09:30) shows a man in a balaclava trying the back door handle. Frame 8 (02:10) shows the gate open and the SUV reversing up to it, which looks like a getaway or loading vehicle. V1 is not on the allow-list (only the resident's blue F150 and the gardener are). The gardener's schedule is Tue/Fri 10:00-12:00 in the garden, and 2026-12-19 02:10 is outside it. Related open alerts: unknown vehicle at the gate (MEDIUM), P1 at the perimeter, the garage (HIGH) and the ladder, and P2 at the back door (HIGH). The soft-rule severity is raised because the evidence shows an active intrusion.",
+      "recommendation": "Treat this as a burglary in progress. Call police now and give them the silver SUV's description and its gate location. Alert the residents and tell them to stay inside and not confront anyone. Send the drone to the gate to capture the SUV's licence plate and occupants, then follow the intruders at the back door and garage. Keep the recording running and preserve frames 1-8 for police.",
+      "evidence_frame_ids": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8
+      ],
+      "related_alert_id": 6
+     },
+     "trace": [
+      {
+       "call_id": "toolu_01EcbK5vBRkk2msfzhz4ANBJ",
+       "tool": "query_frames",
+       "arguments": {
+        "start": "2026-12-19T01:30:00+05:30",
+        "end": "2026-12-19T03:00:00+05:30",
+        "limit": 30
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"frames\": [{\"frame_id\": 1, \"time\": \"2026-12-19T02:05:00+05:30\", \"zone\": \"gate\", \"description\": \"silver SUV parked with its lights off at the main gate\", \"objects\": [{\"label\": \"Silver suv\", \"type\": \"vehicle.suv\", \"entity_id\": \"V1\"}]}, {\"frame_id\": 2, \"time\": \"2026-12-19T02:06:00+05:30\", \"zone\": \"perimeter_north\", \"description\": \"two men in balaclavas climbing over the north fence\", \"objects\": [{\"label\": \"2 people in balaclava\", \"type\": \"person\", \"entity_id\": \"P1\"}]}, {\"frame_id\": 3, \"time\": \"2026-12-19T02:06:30+05:30\", \"zone\": \"perimeter_north\", \"description\": \"two men in balaclavas dropping down inside the north fence\", \"objects\": [{\"label\": \"2 people in balaclava\", \"type\": \"person\", \"entity_id\": \"P1\"}]}, {\"frame_id\": 4, \"time\": \"2026-12-19T02:07:30+05:30\", \"zone\": \"garden\", \"description\": \"two men in balaclavas crossing the garden towards the garage\", \"objects\": [{\"label\": \"2 people in balaclava\", \"type\": \"person\", \"entity_id\": \"P1\"}]}, {\"frame_id\": 5, \"time\": \"2026-12-19T02:08:00+05:30\", \"zone\": \"garage\", \"description\": \"two men in balaclavas at the garage carrying a ladder\", \"objects\": [{\"label\": \"2 people in balaclava\", \"type\": \"person\", \"entity_id\": \"P1\"}, {\"label\": \"Ladder\", \"type\": \"object.ladder\", \"entity_id\": \"O1\"}]}, {\"frame_id\": 6, \"time\": \"2026-12-19T02:08:30+05:30\", \"zone\": \"garage\", \"description\": \"ladder leaning against the garage wall, two men in balaclavas climbing it\", \"objects\": [{\"label\": \"Ladder\", \"type\": \"object.ladder\", \"entity_id\": \"O1\"}, {\"label\": \"2 people in balaclava\", \"type\": \"person\", \"entity_id\": \"P1\"}]}, {\"frame_id\": 7, \"time\": \"2026-12-19T02:09:30+05:30\", \"zone\": \"back_door\", \"description\": \"man in a balaclava trying the back door handle\", \"objects\": [{\"label\": \"Person in balaclava\", \"type\": \"person\", \"entity_id\": \"P2\"}]}, {\"frame_id\": 8, \"time\": \"2026-12-19T02:10:00+05:30\", \"zone\": \"gate\", \"description\": \"main gate open, silver SUV reversing up to it\", \"objects\": [{\"label\": \"Silver suv\", \"type\": \"vehicle.suv\", \"entity_id\": \"V1\"}]}], \"count\": 8, \"limit\": 30}}"
+      },
+      {
+       "call_id": "toolu_015ZYgT9GFHpMGTVW41ZTn1V",
+       "tool": "get_recent_events",
+       "arguments": {
+        "window_s": 86400
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"events\": [{\"time\": \"2026-12-19T02:05:00+05:30\", \"kind\": \"detection\", \"zone\": \"gate\", \"entity_id\": \"V1\", \"frame_id\": 1, \"text\": \"Silver suv parked at main gate, 02:05.\"}, {\"time\": \"2026-12-19T02:05:00+05:30\", \"kind\": \"alert\", \"zone\": \"gate\", \"entity_id\": \"V1\", \"frame_id\": 1, \"text\": \"ALERT MEDIUM: Unknown vehicle (Silver suv) at main gate, 02:05.\"}, {\"time\": \"2026-12-19T02:06:00+05:30\", \"kind\": \"detection\", \"zone\": \"perimeter_north\", \"entity_id\": \"P1\", \"frame_id\": 2, \"text\": \"2 people in balaclava climbing at north perimeter, 02:06.\"}, {\"time\": \"2026-12-19T02:06:00+05:30\", \"kind\": \"alert\", \"zone\": \"perimeter_north\", \"entity_id\": \"P1\", \"frame_id\": 2, \"text\": \"ALERT MEDIUM: 2 people in balaclava at the north perimeter, 02:06.\"}, {\"time\": \"2026-12-19T02:07:30+05:30\", \"kind\": \"detection\", \"zone\": \"garden\", \"entity_id\": \"P1\", \"frame_id\": 4, \"text\": \"2 people in balaclava spotted at garden, 02:07.\"}, {\"time\": \"2026-12-19T02:08:00+05:30\", \"kind\": \"detection\", \"zone\": \"garage\", \"entity_id\": \"P1\", \"frame_id\": 5, \"text\": \"2 people in balaclava carrying at garage, 02:08.\"}, {\"time\": \"2026-12-19T02:08:00+05:30\", \"kind\": \"detection\", \"zone\": \"garage\", \"entity_id\": \"O1\", \"frame_id\": 5, \"text\": \"Ladder spotted at garage, 02:08.\"}, {\"time\": \"2026-12-19T02:08:00+05:30\", \"kind\": \"alert\", \"zone\": \"garage\", \"entity_id\": \"P1\", \"frame_id\": 5, \"text\": \"ALERT HIGH: 2 people in balaclava at the garage at night, 02:08.\"}, {\"time\": \"2026-12-19T02:08:00+05:30\", \"kind\": \"alert\", \"zone\": \"garage\", \"entity_id\": \"O1\", \"frame_id\": 5, \"text\": \"ALERT MEDIUM: Ladder seen at garage at night, 02:08.\"}, {\"time\": \"2026-12-19T02:08:30+05:30\", \"kind\": \"detection\", \"zone\": \"garage\", \"entity_id\": \"P1\", \"frame_id\": 6, \"text\": \"2 people in balaclava climbing at garage, 02:08.\"}, {\"time\": \"2026-12-19T02:09:30+05:30\", \"kind\": \"detection\", \"zone\": \"back_door\", \"entity_id\": \"P2\", \"frame_id\": 7, \"text\": \"Person in balaclava spotted at back door, 02:09.\"}, {\"time\": \"2026-12-19T02:09:30+05:30\", \"kind\": \"alert\", \"zone\": \"back_door\", \"entity_id\": \"P2\", \"frame_id\": 7, \"text\": \"ALERT HIGH: Person in balaclava at the back door at night, 02:09.\"}, {\"time\": \"2026-12-19T02:10:00+05:30\", \"kind\": \"alert\", \"zone\": \"gate\", \"entity_id\": null, \"frame_id\": 8, \"text\": \"ALERT MEDIUM: Gate left open at night, 02:10.\"}]}}"
+      },
+      {
+       "call_id": "toolu_01Uqx4Py3U7aEisqjWA2245Y",
+       "tool": "get_property_context",
+       "arguments": {},
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"property\": \"Demo Residence\", \"timezone\": \"Asia/Kolkata\", \"zones\": [{\"id\": \"gate\", \"name\": \"main gate\"}, {\"id\": \"driveway\", \"name\": \"driveway\"}, {\"id\": \"garage\", \"name\": \"garage\"}, {\"id\": \"back_door\", \"name\": \"back door\"}, {\"id\": \"garden\", \"name\": \"garden\"}, {\"id\": \"perimeter_north\", \"name\": \"north perimeter\"}], \"night_window\": {\"start\": \"22:00\", \"end\": \"05:00\"}, \"allow_list\": [{\"label\": \"Resident's blue Ford F150\", \"type\": \"vehicle.truck\", \"role\": \"resident\"}, {\"label\": \"Gardener\", \"type\": \"person\", \"role\": \"gardener\"}], \"schedules\": [{\"who\": \"Gardener\", \"days\": [\"Tue\", \"Fri\"], \"start\": \"10:00\", \"end\": \"12:00\", \"zones\": [\"garden\"]}], \"now\": \"2026-12-19T02:10:00+05:30\"}}"
+      }
+     ],
+     "usage": [
+      {
+       "model": "anthropic/claude-sonnet-5.5",
+       "provider": "Anthropic",
+       "input_tokens": 3863,
+       "output_tokens": 196,
+       "cached_tokens": 0,
+       "cost_usd": 0.009686,
+       "latency_ms": 1539,
+       "finish_reason": "tool_calls"
+      },
+      {
+       "model": "anthropic/claude-sonnet-5.5",
+       "provider": "Anthropic",
+       "input_tokens": 6553,
+       "output_tokens": 617,
+       "cached_tokens": 0,
+       "cost_usd": 0.019276,
+       "latency_ms": 5063,
+       "finish_reason": "stop"
+      }
+     ],
+     "error": null
+    }
+   ]
+  }
+ },
+ "extractions": {},
+ "summaries": {
+  "2026-12-18T20:30:00.000000Z": {
+   "status": "ok",
+   "text": "Between 02:05 and 02:11 on 2026-12-19 at Demo Residence (Asia/Kolkata), a silver SUV was parked at the main gate, and two people in balaclavas climbed the north perimeter, moved through the garden, and were seen carrying items at the garage alongside a ladder. Alerts opened for the unknown silver SUV, the people at the north perimeter, the people at the garage at night (high), the ladder at the garage, a person in a balaclava at the back door at night (high), and a gate left open at night. The garage alert was marked resolved at 02:11 because the two people had moved to the driveway, where two packages were also spotted, and the silver SUV was seen driving at the main gate at 02:11:30.",
+   "model": "anthropic/claude-haiku-5.5",
+   "error": null
+  },
+  "2026-12-18T20:45:00.000000Z": {
+   "status": "ok",
+   "text": "At Demo Residence, during the 02:15:00 to 02:15:01 window on 2026-12-19 (Asia/Kolkata), the log shows only one entry: an alert about a person in a balaclava at the back door, first seen at 02:09, which was marked resolved at 02:15:00 after five minutes with no new evidence. No new alerts opened in this window, and nothing else unusual is recorded.",
+   "model": "anthropic/claude-haiku-5.5",
+   "error": null
+  }
+ },
+ "video": {
+  "status": "ok",
+  "text": "Two balaclava-clad people climbed Demo Residence's north perimeter and were seen carrying items at the garage at night while a silver SUV sat at the main gate; the garage and back-door alerts were resolved by 02:15.",
+  "model": "anthropic/claude-haiku-5.5",
+  "error": null
+ }
+}

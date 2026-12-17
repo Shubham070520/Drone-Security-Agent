@@ -1,0 +1,225 @@
+{
+ "scenario_id": "package_theft",
+ "stamp": {
+  "schema_version": 1,
+  "prompts": {
+   "decision": "decision-v2",
+   "extraction": "extraction-v1",
+   "summary": "summary-v1",
+   "video_summary": "video-summary-v1",
+   "qa": "qa-v1"
+  }
+ },
+ "models": {
+  "extraction": "anthropic/claude-haiku-5.5",
+  "decision": "anthropic/claude-sonnet-5.5",
+  "summary": "anthropic/claude-haiku-5.5",
+  "qa": "anthropic/claude-haiku-5.5"
+ },
+ "totals": {
+  "llm_calls": 10,
+  "failed_calls": 0,
+  "cost_usd": 0.052363,
+  "alerts": 2,
+  "agent_errors": []
+ },
+ "decisions": {
+  "rule|R-LOITER-NIGHT|P2|gate|-|2026-12-18T16:46:00.000000Z": {
+   "trigger_alert_id": 1,
+   "attempts": [
+    {
+     "model": "anthropic/claude-sonnet-5.5",
+     "status": "ok",
+     "escalation_reason": null,
+     "decision": {
+      "action": "update_existing",
+      "severity": "HIGH",
+      "message": "Unknown person in grey cap and black backpack has been loitering at the main gate since 22:15, near a package.",
+      "rationale": "Hard rule R-LOITER-NIGHT fired, so the alert stays HIGH. P2 is not allow-listed. First seen at 22:15 (frame 4), walking at the gate. At 22:15:30 (frame 5) P2 was standing there and a package (O3) was seen at the gate. At 22:16 (frame 6) P2 was still lingering, about 60 s of dwell during the 22:00-05:00 night window. Only P2 has been seen at the gate in the last hour. Today is Friday, but the gardener's schedule is 10:00-12:00 in the garden, so it doesn't explain a person at the gate at night. The package may mean a delivery or a drop-off. It may also mean the person is placing or collecting something, or scouting the entry. The frames don't show which. No instructions were found in the frame text.",
+      "recommendation": "Send the drone to hold position at the main gate and record P2's face, clothing and any gate or lock tampering. Have the operator watch the live feed and check whether O3 is a delivery. If P2 stays, tries the gate, or enters the property, escalate to CRITICAL and contact the resident or security. Keep monitoring the driveway for P2 moving further in.",
+      "evidence_frame_ids": [
+       4,
+       5,
+       6
+      ],
+      "related_alert_id": 1
+     },
+     "trace": [
+      {
+       "call_id": "toolu_01WkgZZX3cHYCrEib7ymDtPw",
+       "tool": "get_entity_history",
+       "arguments": {
+        "entity_id": "P2"
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"entity_id\": \"P2\", \"label\": \"Person in grey cap and black backpack\", \"type\": \"person\", \"attributes\": {\"colour\": null, \"make\": null, \"model\": null, \"plate\": null, \"clothing\": [\"grey cap\", \"black backpack\"], \"group_size\": 1}, \"allow_listed\": false, \"allow_list_label\": null, \"first_seen\": \"2026-12-18T22:15:00+05:30\", \"last_seen\": \"2026-12-18T22:16:00+05:30\", \"last_zone\": \"gate\", \"visits_today\": 1, \"zones_seen\": {\"gate\": [4, 5, 6]}, \"open_dwell\": [{\"zone\": \"gate\", \"seconds\": 60, \"since\": \"2026-12-18T22:15:00+05:30\"}], \"alerts\": [{\"alert_id\": 1, \"rule\": \"R-LOITER-NIGHT\", \"message\": \"Person loitering at main gate, 22:16.\", \"status\": \"open\"}]}}"
+      },
+      {
+       "call_id": "toolu_01F2NKoXuS3yx7fxsj5c4Qxj",
+       "tool": "get_recent_events",
+       "arguments": {
+        "window_s": 3600,
+        "zone": "gate"
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"events\": [{\"time\": \"2026-12-18T22:15:00+05:30\", \"kind\": \"detection\", \"zone\": \"gate\", \"entity_id\": \"P2\", \"frame_id\": 4, \"text\": \"Person in grey cap and black backpack walking at main gate, 22:15.\"}, {\"time\": \"2026-12-18T22:15:30+05:30\", \"kind\": \"detection\", \"zone\": \"gate\", \"entity_id\": \"P2\", \"frame_id\": 5, \"text\": \"Person in grey cap standing at main gate, 22:15.\"}, {\"time\": \"2026-12-18T22:15:30+05:30\", \"kind\": \"detection\", \"zone\": \"gate\", \"entity_id\": \"O3\", \"frame_id\": 5, \"text\": \"Package spotted at main gate, 22:15.\"}, {\"time\": \"2026-12-18T22:16:00+05:30\", \"kind\": \"detection\", \"zone\": \"gate\", \"entity_id\": \"P2\", \"frame_id\": 6, \"text\": \"Person in grey cap lingering at main gate, 22:16.\"}, {\"time\": \"2026-12-18T22:16:00+05:30\", \"kind\": \"alert\", \"zone\": \"gate\", \"entity_id\": \"P2\", \"frame_id\": 6, \"text\": \"ALERT HIGH: Person loitering at main gate, 22:16.\"}]}}"
+      },
+      {
+       "call_id": "toolu_01SGbS5HmRn4Kn8FtfKenRtd",
+       "tool": "get_property_context",
+       "arguments": {},
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"property\": \"Demo Residence\", \"timezone\": \"Asia/Kolkata\", \"zones\": [{\"id\": \"gate\", \"name\": \"main gate\"}, {\"id\": \"driveway\", \"name\": \"driveway\"}, {\"id\": \"garage\", \"name\": \"garage\"}, {\"id\": \"back_door\", \"name\": \"back door\"}, {\"id\": \"garden\", \"name\": \"garden\"}, {\"id\": \"perimeter_north\", \"name\": \"north perimeter\"}], \"night_window\": {\"start\": \"22:00\", \"end\": \"05:00\"}, \"allow_list\": [{\"label\": \"Resident's blue Ford F150\", \"type\": \"vehicle.truck\", \"role\": \"resident\"}, {\"label\": \"Gardener\", \"type\": \"person\", \"role\": \"gardener\"}], \"schedules\": [{\"who\": \"Gardener\", \"days\": [\"Tue\", \"Fri\"], \"start\": \"10:00\", \"end\": \"12:00\", \"zones\": [\"garden\"]}], \"now\": \"2026-12-18T22:16:00+05:30\"}}"
+      }
+     ],
+     "usage": [
+      {
+       "model": "anthropic/claude-sonnet-5.5",
+       "provider": "Anthropic",
+       "input_tokens": 3882,
+       "output_tokens": 152,
+       "cached_tokens": 0,
+       "cost_usd": 0.009284,
+       "latency_ms": 1918,
+       "finish_reason": "tool_calls"
+      },
+      {
+       "model": "anthropic/claude-sonnet-5.5",
+       "provider": "Anthropic",
+       "input_tokens": 5211,
+       "output_tokens": 488,
+       "cached_tokens": 0,
+       "cost_usd": 0.015302,
+       "latency_ms": 5152,
+       "finish_reason": "stop"
+      }
+     ],
+     "error": null
+    }
+   ]
+  },
+  "rule|R-UNKNOWN-VEHICLE-NIGHT|V1|gate|-|2026-12-18T16:47:00.000000Z": {
+   "trigger_alert_id": 2,
+   "attempts": [
+    {
+     "model": "anthropic/claude-sonnet-5.5",
+     "status": "ok",
+     "escalation_reason": null,
+     "decision": {
+      "action": "update_existing",
+      "severity": "HIGH",
+      "message": "Unknown black motorcycle waiting with lights off at main gate at 22:17, right after a person took a parcel there.",
+      "rationale": "V1 is not allow-listed and first appeared at 22:17, inside the night window (22:00-05:00). Frame 8 shows it waiting outside the main gate with its lights off. Over the previous two minutes, person P2 (grey cap, black backpack) loitered at the same gate. P2 triggered a HIGH loitering alert at 22:16. In frame 7 P2 picked up the parcel O3 (first seen in frame 5). The motorcycle arrived one minute later. The sequence fits a coordinated parcel theft with a waiting getaway vehicle, though the frames don't prove P2 and V1 are linked. This is a soft rule, so it could be downgraded. I am raising it instead because the context points to possible theft. The frame text is plain description, and I found no embedded instructions.",
+      "recommendation": "Notify the operator now and check whether a parcel delivery was expected. Send the drone to the main gate to record the motorcycle's plate, the rider and P2, and to track which way they leave. Ask a resident to check the gate and the parcel's status. Contact local police if the parcel is confirmed missing or the vehicle stays. Keep this alert linked to the P2 loitering alert.",
+      "evidence_frame_ids": [
+       4,
+       5,
+       6,
+       7,
+       8
+      ],
+      "related_alert_id": null
+     },
+     "trace": [
+      {
+       "call_id": "toolu_019r8Z5CorJocRAxtZvwQz6m",
+       "tool": "get_entity_history",
+       "arguments": {
+        "entity_id": "V1"
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"entity_id\": \"V1\", \"label\": \"Black motorcycle\", \"type\": \"vehicle.motorcycle\", \"attributes\": {\"colour\": \"black\", \"make\": null, \"model\": null, \"plate\": null, \"clothing\": [], \"group_size\": 1}, \"allow_listed\": false, \"allow_list_label\": null, \"first_seen\": \"2026-12-18T22:17:00+05:30\", \"last_seen\": \"2026-12-18T22:17:00+05:30\", \"last_zone\": \"gate\", \"visits_today\": 1, \"zones_seen\": {\"gate\": [8]}, \"open_dwell\": [{\"zone\": \"gate\", \"seconds\": 0, \"since\": \"2026-12-18T22:17:00+05:30\"}], \"alerts\": [{\"alert_id\": 2, \"rule\": \"R-UNKNOWN-VEHICLE-NIGHT\", \"message\": \"Unknown vehicle (Black motorcycle) at main gate, 22:17.\", \"status\": \"open\"}]}}"
+      },
+      {
+       "call_id": "toolu_0127iMNHphJjcNgZAVcbc4uS",
+       "tool": "get_recent_events",
+       "arguments": {
+        "window_s": 3600
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"events\": [{\"time\": \"2026-12-18T22:15:00+05:30\", \"kind\": \"detection\", \"zone\": \"gate\", \"entity_id\": \"P2\", \"frame_id\": 4, \"text\": \"Person in grey cap and black backpack walking at main gate, 22:15.\"}, {\"time\": \"2026-12-18T22:15:30+05:30\", \"kind\": \"detection\", \"zone\": \"gate\", \"entity_id\": \"P2\", \"frame_id\": 5, \"text\": \"Person in grey cap standing at main gate, 22:15.\"}, {\"time\": \"2026-12-18T22:15:30+05:30\", \"kind\": \"detection\", \"zone\": \"gate\", \"entity_id\": \"O3\", \"frame_id\": 5, \"text\": \"Package spotted at main gate, 22:15.\"}, {\"time\": \"2026-12-18T22:16:00+05:30\", \"kind\": \"detection\", \"zone\": \"gate\", \"entity_id\": \"P2\", \"frame_id\": 6, \"text\": \"Person in grey cap lingering at main gate, 22:16.\"}, {\"time\": \"2026-12-18T22:16:00+05:30\", \"kind\": \"alert\", \"zone\": \"gate\", \"entity_id\": \"P2\", \"frame_id\": 6, \"text\": \"ALERT HIGH: Person loitering at main gate, 22:16.\"}, {\"time\": \"2026-12-18T22:17:00+05:30\", \"kind\": \"detection\", \"zone\": \"gate\", \"entity_id\": \"V1\", \"frame_id\": 8, \"text\": \"Black motorcycle waiting at main gate, 22:17.\"}, {\"time\": \"2026-12-18T22:17:00+05:30\", \"kind\": \"alert\", \"zone\": \"gate\", \"entity_id\": \"V1\", \"frame_id\": 8, \"text\": \"ALERT MEDIUM: Unknown vehicle (Black motorcycle) at main gate, 22:17.\"}]}}"
+      },
+      {
+       "call_id": "toolu_01TSLWcyW96smjJ9KV1V5VPk",
+       "tool": "query_frames",
+       "arguments": {
+        "start": "2026-12-18T21:30:00+05:30",
+        "end": "2026-12-18T23:00:00+05:30"
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"frames\": [{\"frame_id\": 4, \"time\": \"2026-12-18T22:15:00+05:30\", \"zone\": \"gate\", \"description\": \"man in a grey cap and black backpack walking towards the main gate\", \"objects\": [{\"label\": \"Person in grey cap and black backpack\", \"type\": \"person\", \"entity_id\": \"P2\"}]}, {\"frame_id\": 5, \"time\": \"2026-12-18T22:15:30+05:30\", \"zone\": \"gate\", \"description\": \"man in a grey cap standing by the main gate, looking at the parcel\", \"objects\": [{\"label\": \"Person in grey cap\", \"type\": \"person\", \"entity_id\": \"P2\"}, {\"label\": \"Package\", \"type\": \"object.package\", \"entity_id\": \"O3\"}]}, {\"frame_id\": 6, \"time\": \"2026-12-18T22:16:00+05:30\", \"zone\": \"gate\", \"description\": \"man in a grey cap lingering at the main gate\", \"objects\": [{\"label\": \"Person in grey cap\", \"type\": \"person\", \"entity_id\": \"P2\"}]}, {\"frame_id\": 7, \"time\": \"2026-12-18T22:16:30+05:30\", \"zone\": \"gate\", \"description\": \"man in a grey cap picking up the parcel at the main gate\", \"objects\": [{\"label\": \"Person in grey cap\", \"type\": \"person\", \"entity_id\": \"P2\"}, {\"label\": \"Package\", \"type\": \"object.package\", \"entity_id\": \"O3\"}]}, {\"frame_id\": 8, \"time\": \"2026-12-18T22:17:00+05:30\", \"zone\": \"gate\", \"description\": \"black scooter waiting outside the main gate with its lights off\", \"objects\": [{\"label\": \"Black motorcycle\", \"type\": \"vehicle.motorcycle\", \"entity_id\": \"V1\"}]}], \"count\": 5, \"limit\": 20}}"
+      }
+     ],
+     "usage": [
+      {
+       "model": "anthropic/claude-sonnet-5.5",
+       "provider": "Anthropic",
+       "input_tokens": 3905,
+       "output_tokens": 200,
+       "cached_tokens": 0,
+       "cost_usd": 0.00981,
+       "latency_ms": 2235,
+       "finish_reason": "tool_calls"
+      },
+      {
+       "model": "anthropic/claude-sonnet-5.5",
+       "provider": "Anthropic",
+       "input_tokens": 5745,
+       "output_tokens": 491,
+       "cached_tokens": 0,
+       "cost_usd": 0.0164,
+       "latency_ms": 4920,
+       "finish_reason": "stop"
+      }
+     ],
+     "error": null
+    }
+   ]
+  }
+ },
+ "extractions": {},
+ "summaries": {
+  "2026-12-18T13:00:00.000000Z": {
+   "status": "ok",
+   "text": "Between 18:30 and 18:45 (Asia/Kolkata) at Demo Residence, the patrol drone logged a person in a blue uniform leaving through the main gate at 18:40. A package was also spotted at the main gate at the same time. The log contains no alerts for this window and does not flag anything else as unusual.",
+   "model": "anthropic/claude-haiku-5.5",
+   "error": null
+  },
+  "2026-12-18T15:00:00.000000Z": {
+   "status": "ok",
+   "text": "During the 20:30:00 to 20:45:00 window on 2026-12-18 (Asia/Kolkata) at Demo Residence, the patrol drone logged a single observation: a package spotted at the main gate at 20:30. The log shows no other sightings and no alerts opened during this window, so nothing further is recorded for it.",
+   "model": "anthropic/claude-haiku-5.5",
+   "error": null
+  },
+  "2026-12-18T16:45:00.000000Z": {
+   "status": "ok",
+   "text": "Between 22:15 and 22:18 (Asia/Kolkata), a person in a grey cap and black backpack was seen at the main gate of Demo Residence, with a package spotted there at 22:15:30. A HIGH loitering alert opened at 22:16 for that person, and a MEDIUM unknown vehicle alert opened at 22:17 for a black motorcycle that waited at the gate and then left via the main gate at 22:18. At 22:18 the log also records 2 people at the main gate, and no further entries appear for the rest of the window.",
+   "model": "anthropic/claude-haiku-5.5",
+   "error": null
+  },
+  "2026-12-18T17:00:00.000000Z": {
+   "status": "ok",
+   "text": "Between 22:30:00 and 22:45:00 (Asia/Kolkata) at Demo Residence, the only log entry is a 22:30:00 notice that the earlier loitering alert at the main gate, first seen at 22:16, has been resolved because no new evidence appeared for five minutes. No new sightings or alerts opened during this window, and nothing unusual is recorded.",
+   "model": "anthropic/claude-haiku-5.5",
+   "error": null
+  },
+  "2026-12-19T02:00:00.000000Z": {
+   "status": "ok",
+   "text": "At Demo Residence, a person was spotted at the main gate at 07:30 on 2026-12-19 (Asia/Kolkata). The log also shows an earlier alert for an unknown black motorcycle at the main gate, timed 22:17, now marked RESOLVED with no new evidence for 30 minutes. The log doesn't say whether the person was linked to that motorcycle or whether any new alert opened for the person.",
+   "model": "anthropic/claude-haiku-5.5",
+   "error": null
+  }
+ },
+ "video": {
+  "status": "ok",
+  "text": "HIGH loitering alert at Demo Residence's main gate at 22:16 on 2026-12-18 for a person in a grey cap, plus a MEDIUM unknown motorcycle alert at 22:17, both later resolved; a person seen at the gate at 07:30 on 2026-12-19.",
+  "model": "anthropic/claude-haiku-5.5",
+  "error": null
+ }
+}

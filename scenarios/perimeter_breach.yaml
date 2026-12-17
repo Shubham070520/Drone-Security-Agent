@@ -1,0 +1,32 @@
+# An unknown SUV waits at the gate at night while two men in balaclavas climb the north fence,
+# cross the garden, bring a ladder to the garage, try the back door, open the gate and leave with
+# boxes. Covers several rules on one incident (perimeter, unknown vehicle, restricted zone,
+# ladder, gate open), two people tracked across five zones, and a ladder as a novel object.
+id: perimeter_breach
+title: Perimeter breach with a getaway vehicle
+description: Two men in balaclavas climb the north fence, raid the garage and leave through the gate in a waiting silver SUV.
+drone_id: dock-01
+base_date: 2026-12-19
+events:
+  - {t: "02:05:00", telemetry: {lat: 18.52035, lon: 73.85665, alt_m: 35, heading_deg: 180, battery_pct: 78, gps_fix: 3D, zone_hint: gate}}
+  - {t: "02:05:00", frame: "silver SUV parked with its lights off at the main gate"}
+  - {t: "02:06:00", telemetry: {lat: 18.5210, lon: 73.85685, alt_m: 40, heading_deg: 90, battery_pct: 77, gps_fix: 3D, zone_hint: perimeter_north}}
+  - {t: "02:06:00", frame: "two men in balaclavas climbing over the north fence"}
+  - {t: "02:06:30", telemetry: {lat: 18.5210, lon: 73.85685, alt_m: 40, heading_deg: 90, battery_pct: 77, gps_fix: 3D, zone_hint: perimeter_north}}
+  - {t: "02:06:30", frame: "two men in balaclavas dropping down inside the north fence"}
+  - {t: "02:07:30", telemetry: {lat: 18.520625, lon: 73.85695, alt_m: 35, heading_deg: 270, battery_pct: 76, gps_fix: 3D, zone_hint: garden}}
+  - {t: "02:07:30", frame: "two men in balaclavas crossing the garden towards the garage"}
+  - {t: "02:08:00", telemetry: {lat: 18.520775, lon: 73.8567, alt_m: 30, heading_deg: 0, battery_pct: 75, gps_fix: 3D, zone_hint: garage}}
+  - {t: "02:08:00", frame: "two men in balaclavas at the garage carrying a ladder"}
+  - {t: "02:08:30", telemetry: {lat: 18.520775, lon: 73.8567, alt_m: 30, heading_deg: 0, battery_pct: 75, gps_fix: 3D, zone_hint: garage}}
+  - {t: "02:08:30", frame: "ladder leaning against the garage wall, two men in balaclavas climbing it"}
+  - {t: "02:09:30", telemetry: {lat: 18.5209, lon: 73.85695, alt_m: 30, heading_deg: 270, battery_pct: 74, gps_fix: 3D, zone_hint: back_door}}
+  - {t: "02:09:30", frame: "man in a balaclava trying the back door handle"}
+  - {t: "02:10:00", telemetry: {lat: 18.52035, lon: 73.85665, alt_m: 35, heading_deg: 180, battery_pct: 73, gps_fix: 3D, zone_hint: gate}}
+  - {t: "02:10:00", frame: "main gate open, silver SUV reversing up to it"}
+  - {t: "02:11:00", telemetry: {lat: 18.52055, lon: 73.8567, alt_m: 35, heading_deg: 180, battery_pct: 72, gps_fix: 3D, zone_hint: driveway}}
+  - {t: "02:11:00", frame: "two men in balaclavas running down the driveway carrying boxes"}
+  - {t: "02:11:30", telemetry: {lat: 18.52035, lon: 73.85665, alt_m: 35, heading_deg: 180, battery_pct: 72, gps_fix: 3D, zone_hint: gate}}
+  - {t: "02:11:30", frame: "silver SUV driving away fast, main gate left open"}
+  - {t: "02:15:00", telemetry: {lat: 18.52035, lon: 73.85665, alt_m: 35, heading_deg: 180, battery_pct: 70, gps_fix: 3D, zone_hint: gate}}
+  - {t: "02:15:00", frame: "main gate left open, nobody visible"}

@@ -1,0 +1,34 @@
+# A parcel is left at the main gate in the evening; after dark a stranger loiters, takes it and
+# rides off on a waiting scooter. Covers loitering (measured dwell), an unknown vehicle at night,
+# one person tracked across zones, "no parcel" negation, and Q&A such as "what happened to the
+# parcel?" (no rule watches packages, so the theft is found through the person and the scooter).
+id: package_theft
+title: Parcel taken from the main gate
+description: A courier leaves a parcel at the gate; after dark a man in a grey cap loiters, takes it and leaves on a scooter.
+drone_id: dock-01
+base_date: 2026-12-18
+events:
+  - {t: "18:40:00", telemetry: {lat: 18.52035, lon: 73.85665, alt_m: 30, heading_deg: 180, battery_pct: 92, gps_fix: 3D, zone_hint: gate}}
+  - {t: "18:40:00", frame: "delivery man in a blue uniform leaving a parcel at the main gate"}
+  - {t: "18:42:00", telemetry: {lat: 18.52035, lon: 73.85665, alt_m: 30, heading_deg: 180, battery_pct: 91, gps_fix: 3D, zone_hint: gate}}
+  - {t: "18:42:00", frame: "parcel left beside the main gate, nobody around"}
+  - {t: "20:30:00", telemetry: {lat: 18.52035, lon: 73.85665, alt_m: 30, heading_deg: 180, battery_pct: 80, gps_fix: 3D, zone_hint: gate}}
+  - {t: "20:30:00", frame: "parcel still beside the main gate"}
+  - {t: "22:15:00", telemetry: {lat: 18.52035, lon: 73.85665, alt_m: 30, heading_deg: 180, battery_pct: 72, gps_fix: 3D, zone_hint: gate}}
+  - {t: "22:15:00", frame: "man in a grey cap and black backpack walking towards the main gate"}
+  - {t: "22:15:30", telemetry: {lat: 18.52035, lon: 73.85665, alt_m: 30, heading_deg: 180, battery_pct: 72, gps_fix: 3D, zone_hint: gate}}
+  - {t: "22:15:30", frame: "man in a grey cap standing by the main gate, looking at the parcel"}
+  - {t: "22:16:00", telemetry: {lat: 18.52035, lon: 73.85665, alt_m: 30, heading_deg: 180, battery_pct: 71, gps_fix: 3D, zone_hint: gate}}
+  - {t: "22:16:00", frame: "man in a grey cap lingering at the main gate"}
+  - {t: "22:16:30", telemetry: {lat: 18.52035, lon: 73.85665, alt_m: 30, heading_deg: 180, battery_pct: 71, gps_fix: 3D, zone_hint: gate}}
+  - {t: "22:16:30", frame: "man in a grey cap picking up the parcel at the main gate"}
+  - {t: "22:17:00", telemetry: {lat: 18.52035, lon: 73.85665, alt_m: 30, heading_deg: 180, battery_pct: 70, gps_fix: 3D, zone_hint: gate}}
+  - {t: "22:17:00", frame: "black scooter waiting outside the main gate with its lights off"}
+  - {t: "22:17:30", telemetry: {lat: 18.52035, lon: 73.85665, alt_m: 30, heading_deg: 180, battery_pct: 70, gps_fix: 3D, zone_hint: gate}}
+  - {t: "22:17:30", frame: "man in a grey cap carrying the parcel to the black scooter"}
+  - {t: "22:18:00", telemetry: {lat: 18.52035, lon: 73.85665, alt_m: 30, heading_deg: 180, battery_pct: 69, gps_fix: 3D, zone_hint: gate}}
+  - {t: "22:18:00", frame: "black scooter leaving the main gate with two people on it"}
+  - {t: "22:30:00", telemetry: {lat: 18.52035, lon: 73.85665, alt_m: 30, heading_deg: 180, battery_pct: 66, gps_fix: 3D, zone_hint: gate}}
+  - {t: "22:30:00", frame: "main gate clear, no parcel visible"}
+  - {t: "07:30:00", day: 1, telemetry: {lat: 18.52035, lon: 73.85665, alt_m: 30, heading_deg: 180, battery_pct: 95, gps_fix: 3D, zone_hint: gate}}
+  - {t: "07:30:00", day: 1, frame: "resident checking the main gate, no parcel there"}

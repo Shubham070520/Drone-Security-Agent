@@ -18,6 +18,13 @@ BENCH_SCENARIOS = (
     "normal_day",
     "repeat_vehicle",
 )
+# Scripted scenarios written after the Phase 8 benchmark ran. Not labelled, so the published
+# results stay comparable; they are demo and regression scenarios only.
+LATER_SCENARIOS = (
+    "package_theft",
+    "perimeter_breach",
+    "quiet_night",
+)
 
 
 def bench_scenario_paths() -> list[Path]:

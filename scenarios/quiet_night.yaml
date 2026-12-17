@@ -1,0 +1,39 @@
+# A quiet night full of things that look like activity but are not threats: headlight glare,
+# a cat in the hedge, the resident's truck coming home late, a woman walking her dog past the
+# gate, wind in the trees, a stray dog, a monkey on the garage roof and a milkman before dawn.
+# Covers false-alarm control: the allow-list, novelty triggers the agent should not alert on,
+# and a soft night rule (a bicycle at the gate at 04:50) it should downgrade.
+id: quiet_night
+title: Quiet night with false alarms
+description: Animals, wind, glare, the resident's truck and an early milkman; nothing here is a real threat.
+drone_id: dock-01
+base_date: 2026-12-20
+events:
+  - {t: "22:30:00", telemetry: {lat: 18.52055, lon: 73.8567, alt_m: 35, heading_deg: 180, battery_pct: 90, gps_fix: 3D, zone_hint: driveway}}
+  - {t: "22:30:00", frame: "headlight glare sweeping across the driveway from the road"}
+  - {t: "22:45:00", telemetry: {lat: 18.520625, lon: 73.85695, alt_m: 35, heading_deg: 90, battery_pct: 88, gps_fix: 3D, zone_hint: garden}}
+  - {t: "22:45:00", frame: "movement in the hedge in the garden"}
+  - {t: "22:45:30", telemetry: {lat: 18.520625, lon: 73.85695, alt_m: 35, heading_deg: 90, battery_pct: 88, gps_fix: 3D, zone_hint: garden}}
+  - {t: "22:45:30", frame: "a cat comes out of the hedge in the garden"}
+  - {t: "23:15:00", telemetry: {lat: 18.52035, lon: 73.85665, alt_m: 25, heading_deg: 0, battery_pct: 84, gps_fix: 3D, zone_hint: gate}}
+  - {t: "23:15:00", frame: "blue Ford F150 entering through the main gate, plate MH12AB1234"}
+  - {t: "23:17:00", telemetry: {lat: 18.520775, lon: 73.8567, alt_m: 30, heading_deg: 0, battery_pct: 83, gps_fix: 3D, zone_hint: garage}}
+  - {t: "23:17:00", frame: "blue Ford F150 parked in the garage"}
+  - {t: "23:40:00", telemetry: {lat: 18.52035, lon: 73.85665, alt_m: 30, heading_deg: 180, battery_pct: 80, gps_fix: 3D, zone_hint: gate}}
+  - {t: "23:40:00", frame: "woman walking a dog past the main gate on the road"}
+  - {t: "23:40:30", telemetry: {lat: 18.52035, lon: 73.85665, alt_m: 30, heading_deg: 180, battery_pct: 80, gps_fix: 3D, zone_hint: gate}}
+  - {t: "23:40:30", frame: "road outside the main gate clear"}
+  - {t: "00:30:00", day: 1, telemetry: {lat: 18.5210, lon: 73.85685, alt_m: 40, heading_deg: 90, battery_pct: 74, gps_fix: 3D, zone_hint: perimeter_north}}
+  - {t: "00:30:00", day: 1, frame: "tree branches swaying in the wind along the north fence"}
+  - {t: "01:20:00", day: 1, telemetry: {lat: 18.520625, lon: 73.85695, alt_m: 35, heading_deg: 90, battery_pct: 68, gps_fix: 3D, zone_hint: garden}}
+  - {t: "01:20:00", day: 1, frame: "stray dog sniffing around the garden"}
+  - {t: "02:40:00", day: 1, telemetry: {lat: 18.520775, lon: 73.8567, alt_m: 30, heading_deg: 0, battery_pct: 60, gps_fix: 3D, zone_hint: garage}}
+  - {t: "02:40:00", day: 1, frame: "shape moving on the garage roof"}
+  - {t: "02:40:30", day: 1, telemetry: {lat: 18.520775, lon: 73.8567, alt_m: 30, heading_deg: 0, battery_pct: 60, gps_fix: 3D, zone_hint: garage}}
+  - {t: "02:40:30", day: 1, frame: "a monkey sitting on the garage roof"}
+  - {t: "03:30:00", day: 1, telemetry: {lat: 18.5209, lon: 73.85695, alt_m: 30, heading_deg: 270, battery_pct: 54, gps_fix: 3D, zone_hint: back_door}}
+  - {t: "03:30:00", day: 1, frame: "back door clear, porch light flickering"}
+  - {t: "04:50:00", day: 1, telemetry: {lat: 18.52035, lon: 73.85665, alt_m: 30, heading_deg: 180, battery_pct: 46, gps_fix: 3D, zone_hint: gate}}
+  - {t: "04:50:00", day: 1, frame: "milkman on a bicycle leaving milk bottles at the main gate"}
+  - {t: "05:20:00", day: 1, telemetry: {lat: 18.52055, lon: 73.8567, alt_m: 35, heading_deg: 180, battery_pct: 42, gps_fix: 3D, zone_hint: driveway}}
+  - {t: "05:20:00", day: 1, frame: "driveway clear, first light"}

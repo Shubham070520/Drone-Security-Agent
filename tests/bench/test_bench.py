@@ -8,6 +8,7 @@ import yaml
 
 from bench.common import (
     BENCH_SCENARIOS,
+    LATER_SCENARIOS,
     ROOT,
     bench_scenario_paths,
     load_decision_labels,
@@ -124,13 +125,15 @@ def test_labels_cover_every_frame_and_every_recorded_trigger() -> None:
         if "frame" in e
     ]
     assert [f["text"] for f in frames if f["set"] == "scenario"] == scenario_frames
-    # Every simulated scenario is in the labelled set; only video scenarios are left out.
+    # Every simulated scenario is either in the labelled set or listed as written after the
+    # benchmark; video scenarios are left out. A new scripted scenario must be put in one list.
     simulated = {
         p.stem
         for p in (ROOT / "scenarios").glob("*.yaml")
         if "source_video" not in yaml.safe_load(p.read_text(encoding="utf-8"))
     }
-    assert simulated == set(BENCH_SCENARIOS)
+    assert not set(BENCH_SCENARIOS) & set(LATER_SCENARIOS)
+    assert simulated == set(BENCH_SCENARIOS) | set(LATER_SCENARIOS)
     recorded = set()
     for name in BENCH_SCENARIOS:
         data = json.loads((ROOT / "scenarios" / "precomputed" / f"{name}.json").read_text("utf-8"))

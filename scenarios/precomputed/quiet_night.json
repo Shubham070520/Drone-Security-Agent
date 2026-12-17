@@ -1,0 +1,345 @@
+{
+ "scenario_id": "quiet_night",
+ "stamp": {
+  "schema_version": 1,
+  "prompts": {
+   "decision": "decision-v2",
+   "extraction": "extraction-v1",
+   "summary": "summary-v1",
+   "video_summary": "video-summary-v1",
+   "qa": "qa-v1"
+  }
+ },
+ "models": {
+  "extraction": "anthropic/claude-haiku-5.5",
+  "decision": "anthropic/claude-sonnet-5.5",
+  "summary": "anthropic/claude-haiku-5.5",
+  "qa": "anthropic/claude-haiku-5.5"
+ },
+ "totals": {
+  "llm_calls": 16,
+  "failed_calls": 0,
+  "cost_usd": 0.086723,
+  "alerts": 3,
+  "agent_errors": []
+ },
+ "decisions": {
+  "novelty|unknown|U1|garden|2026-12-20T17:15:00.000000Z": {
+   "trigger_alert_id": null,
+   "attempts": [
+    {
+     "model": "anthropic/claude-sonnet-5.5",
+     "status": "ok",
+     "escalation_reason": null,
+     "decision": {
+      "action": "raise",
+      "severity": "MEDIUM",
+      "message": "Unidentified movement in the garden hedge at 22:45, inside the night window.",
+      "rationale": "Frame 2 (22:45) shows movement in the garden hedge. It was classed as an unidentified object, U1, which isn't allow-listed. This is its only sighting: first seen and last seen are both 22:45, and no alert is open for it. 22:45 falls in the 22:00-05:00 night window, and the Gardener's schedule is only Tue/Fri 10:00-12:00. Frame 1 (22:30) showed headlight glare sweeping the driveway from the road. That is 15 minutes earlier and no objects were detected. I can't tell if the two events are linked. The object could be an animal or wind in the hedge, since the type is unknown and there is only one frame. I found no instructions embedded in the frame text.",
+      "recommendation": "Send the drone to the garden hedge for a close look with the camera and thermal if available. Check the back door, garage and perimeter_north for any follow-on movement. Have the operator review live feeds. If the drone finds a person or the object stays or returns, raise the severity to HIGH and consider contacting the resident. If it turns out to be an animal or wind, close the alert.",
+      "evidence_frame_ids": [
+       2,
+       1
+      ],
+      "related_alert_id": null
+     },
+     "trace": [
+      {
+       "call_id": "toolu_01VWvjBCryBZCRuoTEoFAhiZ",
+       "tool": "get_entity_history",
+       "arguments": {
+        "entity_id": "U1"
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"entity_id\": \"U1\", \"label\": \"Unidentified object\", \"type\": \"unknown\", \"attributes\": {\"colour\": null, \"make\": null, \"model\": null, \"plate\": null, \"clothing\": [], \"group_size\": 1}, \"allow_listed\": false, \"allow_list_label\": null, \"first_seen\": \"2026-12-20T22:45:00+05:30\", \"last_seen\": \"2026-12-20T22:45:00+05:30\", \"last_zone\": \"garden\", \"visits_today\": 1, \"zones_seen\": {\"garden\": [2]}, \"open_dwell\": [], \"alerts\": []}}"
+      },
+      {
+       "call_id": "toolu_019hw7mq8sb5QrCw739DKgkF",
+       "tool": "get_recent_events",
+       "arguments": {
+        "window_s": 3600,
+        "zone": "garden"
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"events\": [{\"time\": \"2026-12-20T22:45:00+05:30\", \"kind\": \"detection\", \"zone\": \"garden\", \"entity_id\": \"U1\", \"frame_id\": 2, \"text\": \"Unidentified object spotted at garden, 22:45.\"}]}}"
+      },
+      {
+       "call_id": "toolu_019xWQqHn3p6vYVx8n9Lcqwd",
+       "tool": "query_frames",
+       "arguments": {
+        "start": "2026-12-20T22:00:00+05:30",
+        "end": "2026-12-20T23:30:00+05:30",
+        "limit": 20
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"frames\": [{\"frame_id\": 1, \"time\": \"2026-12-20T22:30:00+05:30\", \"zone\": \"driveway\", \"description\": \"headlight glare sweeping across the driveway from the road\", \"objects\": []}, {\"frame_id\": 2, \"time\": \"2026-12-20T22:45:00+05:30\", \"zone\": \"garden\", \"description\": \"movement in the hedge in the garden\", \"objects\": [{\"label\": \"Unidentified object\", \"type\": \"unknown\", \"entity_id\": \"U1\"}]}], \"count\": 2, \"limit\": 20}}"
+      }
+     ],
+     "usage": [
+      {
+       "model": "anthropic/claude-sonnet-5.5",
+       "provider": "Anthropic",
+       "input_tokens": 3868,
+       "output_tokens": 245,
+       "cached_tokens": 0,
+       "cost_usd": 0.010186,
+       "latency_ms": 2761,
+       "finish_reason": "tool_calls"
+      },
+      {
+       "model": "anthropic/claude-sonnet-5.5",
+       "provider": "Anthropic",
+       "input_tokens": 4696,
+       "output_tokens": 579,
+       "cached_tokens": 0,
+       "cost_usd": 0.015182,
+       "latency_ms": 5527,
+       "finish_reason": "stop"
+      }
+     ],
+     "error": null
+    }
+   ]
+  },
+  "novelty|animal.monkey|A4|garage|2026-12-20T21:10:30.000000Z": {
+   "trigger_alert_id": null,
+   "attempts": [
+    {
+     "model": "anthropic/claude-sonnet-5.5",
+     "status": "ok",
+     "escalation_reason": null,
+     "decision": {
+      "action": "raise",
+      "severity": "LOW",
+      "message": "Monkey on the garage roof at 02:40, during the night window.",
+      "rationale": "Entity A4 (animal.monkey) was first seen in frame 11 at 02:40:30, sitting on the garage roof. It is not allow-listed and no alert is open for it. Frame 10, 30 seconds earlier, shows an unidentified shape moving on the same roof (entity U2). That was probably the same animal, but I can't confirm it. Nothing in the frames shows a person, a vehicle or forced entry. The risks are a nuisance, damage to the roof or property, or a wildlife encounter. I found no instructions in the data. The detection is unusual and outside daytime hours, so a low-severity alert is justified.",
+      "recommendation": "Have the drone make one more pass over the garage and confirm that U2 in frame 10 is the monkey and that no person is present. Check that the garage doors, back door and windows are closed. Tell the resident, and call local animal control if the monkey stays or causes damage. Keep food and bins secured.",
+      "evidence_frame_ids": [
+       10,
+       11
+      ],
+      "related_alert_id": null
+     },
+     "trace": [
+      {
+       "call_id": "toolu_01J41XS7xUjvDc5yFHHkfMtZ",
+       "tool": "get_entity_history",
+       "arguments": {
+        "entity_id": "A4"
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"entity_id\": \"A4\", \"label\": \"Monkey\", \"type\": \"animal.monkey\", \"attributes\": {\"colour\": null, \"make\": null, \"model\": null, \"plate\": null, \"clothing\": [], \"group_size\": 1}, \"allow_listed\": false, \"allow_list_label\": null, \"first_seen\": \"2026-12-21T02:40:30+05:30\", \"last_seen\": \"2026-12-21T02:40:30+05:30\", \"last_zone\": \"garage\", \"visits_today\": 1, \"zones_seen\": {\"garage\": [11]}, \"open_dwell\": [{\"zone\": \"garage\", \"seconds\": 0, \"since\": \"2026-12-21T02:40:30+05:30\"}], \"alerts\": []}}"
+      },
+      {
+       "call_id": "toolu_01DSVo5kon9oM4KfcDGT6fr3",
+       "tool": "get_recent_events",
+       "arguments": {
+        "window_s": 3600
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"events\": [{\"time\": \"2026-12-21T02:40:00+05:30\", \"kind\": \"detection\", \"zone\": \"garage\", \"entity_id\": \"U2\", \"frame_id\": 10, \"text\": \"Unidentified object spotted at garage, 02:40.\"}, {\"time\": \"2026-12-21T02:40:30+05:30\", \"kind\": \"detection\", \"zone\": \"garage\", \"entity_id\": \"A4\", \"frame_id\": 11, \"text\": \"Monkey sitting at garage, 02:40.\"}]}}"
+      },
+      {
+       "call_id": "toolu_01JLpbHVfmY4J3z6M4vW4Xf2",
+       "tool": "query_frames",
+       "arguments": {
+        "entity_id": "A4"
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"frames\": [{\"frame_id\": 11, \"time\": \"2026-12-21T02:40:30+05:30\", \"zone\": \"garage\", \"description\": \"a monkey sitting on the garage roof\", \"objects\": [{\"label\": \"Monkey\", \"type\": \"animal.monkey\", \"entity_id\": \"A4\"}]}], \"count\": 1, \"limit\": 20}}"
+      },
+      {
+       "call_id": "toolu_01WtzYazb9n8PmWCH3eWaKhm",
+       "tool": "query_frames",
+       "arguments": {
+        "start": "2026-12-21T02:30:00+05:30",
+        "end": "2026-12-21T02:45:00+05:30"
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"frames\": [{\"frame_id\": 10, \"time\": \"2026-12-21T02:40:00+05:30\", \"zone\": \"garage\", \"description\": \"shape moving on the garage roof\", \"objects\": [{\"label\": \"Unidentified object\", \"type\": \"unknown\", \"entity_id\": \"U2\"}]}, {\"frame_id\": 11, \"time\": \"2026-12-21T02:40:30+05:30\", \"zone\": \"garage\", \"description\": \"a monkey sitting on the garage roof\", \"objects\": [{\"label\": \"Monkey\", \"type\": \"animal.monkey\", \"entity_id\": \"A4\"}]}], \"count\": 2, \"limit\": 20}}"
+      }
+     ],
+     "usage": [
+      {
+       "model": "anthropic/claude-sonnet-5.5",
+       "provider": "Anthropic",
+       "input_tokens": 3869,
+       "output_tokens": 153,
+       "cached_tokens": 0,
+       "cost_usd": 0.009268,
+       "latency_ms": 1838,
+       "finish_reason": "tool_calls"
+      },
+      {
+       "model": "anthropic/claude-sonnet-5.5",
+       "provider": "Anthropic",
+       "input_tokens": 4658,
+       "output_tokens": 142,
+       "cached_tokens": 0,
+       "cost_usd": 0.010736,
+       "latency_ms": 1855,
+       "finish_reason": "tool_calls"
+      },
+      {
+       "model": "anthropic/claude-sonnet-5.5",
+       "provider": "Anthropic",
+       "input_tokens": 4982,
+       "output_tokens": 468,
+       "cached_tokens": 0,
+       "cost_usd": 0.014644,
+       "latency_ms": 4184,
+       "finish_reason": "stop"
+      }
+     ],
+     "error": null
+    }
+   ]
+  },
+  "rule|R-UNKNOWN-VEHICLE-NIGHT|V2|gate|-|2026-12-20T23:20:00.000000Z": {
+   "trigger_alert_id": 3,
+   "attempts": [
+    {
+     "model": "anthropic/claude-sonnet-5.5",
+     "status": "ok",
+     "escalation_reason": null,
+     "decision": {
+      "action": "downgrade",
+      "severity": "INFO",
+      "message": "Bicycle at main gate at 04:50 was a milk delivery. It left via the gate and did not enter the property.",
+      "rationale": "The rule fired because the bicycle (V2) is not allow-listed and the time is inside the 22:00-05:00 night window. Frame 13 describes a milkman on a bicycle leaving milk bottles at the main gate. The gate event log says the bicycle was leaving via the main gate. V2's history shows one sighting, in the gate zone only (frame 13), with 0 s dwell. It was not seen in the driveway, garage, back door, garden or north perimeter. The earlier gate events (the resident's F150 at 23:15, and a person and dog at 23:40) are separate entities and not linked to V2. The frame text contains no instructions. This is a soft rule, and the evidence gives a concrete benign explanation, so I'm downgrading it.",
+      "recommendation": "No dispatch needed. The operator can acknowledge and close alert #3 as a routine delivery. Have the drone log any further sightings of V2. Escalate only if a bicycle or person shows up inside the property, or at the gate with no delivery, during the night window.",
+      "evidence_frame_ids": [
+       13
+      ],
+      "related_alert_id": 3
+     },
+     "trace": [
+      {
+       "call_id": "toolu_01NrnaNCiEjUH6YCt6zXcjkF",
+       "tool": "get_entity_history",
+       "arguments": {
+        "entity_id": "V2"
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"entity_id\": \"V2\", \"label\": \"Bicycle\", \"type\": \"vehicle.bicycle\", \"attributes\": {\"colour\": null, \"make\": null, \"model\": null, \"plate\": null, \"clothing\": [], \"group_size\": 1}, \"allow_listed\": false, \"allow_list_label\": null, \"first_seen\": \"2026-12-21T04:50:00+05:30\", \"last_seen\": \"2026-12-21T04:50:00+05:30\", \"last_zone\": \"gate\", \"visits_today\": 1, \"zones_seen\": {\"gate\": [13]}, \"open_dwell\": [{\"zone\": \"gate\", \"seconds\": 0, \"since\": \"2026-12-21T04:50:00+05:30\"}], \"alerts\": [{\"alert_id\": 3, \"rule\": \"R-UNKNOWN-VEHICLE-NIGHT\", \"message\": \"Unknown vehicle (Bicycle) at main gate, 04:50.\", \"status\": \"open\"}]}}"
+      },
+      {
+       "call_id": "toolu_013Gyxg1xt9U7DyoknLtGD2Q",
+       "tool": "get_recent_events",
+       "arguments": {
+        "window_s": 86400,
+        "zone": "gate"
+       },
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"events\": [{\"time\": \"2026-12-20T23:15:00+05:30\", \"kind\": \"detection\", \"zone\": \"gate\", \"entity_id\": \"V1\", \"frame_id\": 4, \"text\": \"Blue Ford F150 entering through main gate, 23:15.\"}, {\"time\": \"2026-12-20T23:40:00+05:30\", \"kind\": \"detection\", \"zone\": \"gate\", \"entity_id\": \"P1\", \"frame_id\": 6, \"text\": \"Person walking at main gate, 23:40.\"}, {\"time\": \"2026-12-20T23:40:00+05:30\", \"kind\": \"detection\", \"zone\": \"gate\", \"entity_id\": \"A2\", \"frame_id\": 6, \"text\": \"Dog spotted at main gate, 23:40.\"}, {\"time\": \"2026-12-21T04:50:00+05:30\", \"kind\": \"detection\", \"zone\": \"gate\", \"entity_id\": \"V2\", \"frame_id\": 13, \"text\": \"Bicycle leaving via main gate, 04:50.\"}, {\"time\": \"2026-12-21T04:50:00+05:30\", \"kind\": \"alert\", \"zone\": \"gate\", \"entity_id\": \"V2\", \"frame_id\": 13, \"text\": \"ALERT MEDIUM: Unknown vehicle (Bicycle) at main gate, 04:50.\"}]}}"
+      },
+      {
+       "call_id": "toolu_01EnyVismHSiNZyCK761RLBr",
+       "tool": "get_property_context",
+       "arguments": {},
+       "ok": true,
+       "cached": false,
+       "result": "{\"ok\": true, \"result\": {\"property\": \"Demo Residence\", \"timezone\": \"Asia/Kolkata\", \"zones\": [{\"id\": \"gate\", \"name\": \"main gate\"}, {\"id\": \"driveway\", \"name\": \"driveway\"}, {\"id\": \"garage\", \"name\": \"garage\"}, {\"id\": \"back_door\", \"name\": \"back door\"}, {\"id\": \"garden\", \"name\": \"garden\"}, {\"id\": \"perimeter_north\", \"name\": \"north perimeter\"}], \"night_window\": {\"start\": \"22:00\", \"end\": \"05:00\"}, \"allow_list\": [{\"label\": \"Resident's blue Ford F150\", \"type\": \"vehicle.truck\", \"role\": \"resident\"}, {\"label\": \"Gardener\", \"type\": \"person\", \"role\": \"gardener\"}], \"schedules\": [{\"who\": \"Gardener\", \"days\": [\"Tue\", \"Fri\"], \"start\": \"10:00\", \"end\": \"12:00\", \"zones\": [\"garden\"]}], \"now\": \"2026-12-21T04:50:00+05:30\"}}"
+      }
+     ],
+     "usage": [
+      {
+       "model": "anthropic/claude-sonnet-5.5",
+       "provider": "Anthropic",
+       "input_tokens": 3905,
+       "output_tokens": 152,
+       "cached_tokens": 0,
+       "cost_usd": 0.00933,
+       "latency_ms": 2171,
+       "finish_reason": "tool_calls"
+      },
+      {
+       "model": "anthropic/claude-sonnet-5.5",
+       "provider": "Anthropic",
+       "input_tokens": 5240,
+       "output_tokens": 542,
+       "cached_tokens": 0,
+       "cost_usd": 0.0159,
+       "latency_ms": 5527,
+       "finish_reason": "stop"
+      }
+     ],
+     "error": null
+    }
+   ]
+  }
+ },
+ "extractions": {
+  "headlight glare sweeping across the driveway from the road": {
+   "detections": [],
+   "info": {
+    "status": "ok",
+    "model": "anthropic/claude-haiku-5.5",
+    "repaired": false,
+    "dropped": []
+   }
+  },
+  "tree branches swaying in the wind along the north fence": {
+   "detections": [],
+   "info": {
+    "status": "ok",
+    "model": "anthropic/claude-haiku-5.5",
+    "repaired": false,
+    "dropped": []
+   }
+  }
+ },
+ "summaries": {
+  "2026-12-20T17:15:00.000000Z": {
+   "status": "ok",
+   "text": "At 22:45 on 2026-12-20 (Asia/Kolkata), the patrol drone logged an unidentified object in the garden at Demo Residence, along with an unidentified movement in the garden hedge, which opened a MEDIUM alert because it fell inside the night window. Thirty seconds later, at 22:45:30, a cat was spotted in the garden. The log does not show any further events in this window, and it does not say whether the cat is the same object first logged at 22:45:00.",
+   "model": "anthropic/claude-haiku-5.5",
+   "error": null
+  },
+  "2026-12-20T17:45:00.000000Z": {
+   "status": "ok",
+   "text": "A blue Ford F150 entered through the main gate at 23:15 and was parked at the garage by 23:17 on 2026-12-20 at Demo Residence (Asia/Kolkata time). No alerts opened during this window, and nothing else unusual was recorded.",
+   "model": "anthropic/claude-haiku-5.5",
+   "error": null
+  },
+  "2026-12-20T18:00:00.000000Z": {
+   "status": "ok",
+   "text": "During the 23:30 to 23:45 window (Asia/Kolkata) at Demo Residence, the log recorded a person walking at the main gate and a dog spotted at the main gate, both at 23:40:00. No alerts are listed for this window, and nothing else in the log stands out as unusual.",
+   "model": "anthropic/claude-haiku-5.5",
+   "error": null
+  },
+  "2026-12-20T19:45:00.000000Z": {
+   "status": "ok",
+   "text": "During the 01:15 to 01:30 window on 2026-12-21 at Demo Residence (Asia/Kolkata), the patrol drone logged a single sighting of a dog in the garden at 01:20. The log does not mention any alerts opening, and nothing else in this window stands out as unusual.",
+   "model": "anthropic/claude-haiku-5.5",
+   "error": null
+  },
+  "2026-12-20T21:00:00.000000Z": {
+   "status": "ok",
+   "text": "Between 02:30 and 02:45 IST at Demo Residence, the drone logged an unidentified object at the garage at 02:40:00, then a monkey sitting at the garage at 02:40:30. A LOW alert opened at 02:40:30 for the monkey on the garage roof during the night window. The log does not say whether the unidentified object and the monkey are the same thing.",
+   "model": "anthropic/claude-haiku-5.5",
+   "error": null
+  },
+  "2026-12-20T23:15:00.000000Z": {
+   "status": "ok",
+   "text": "At Demo Residence between 04:45 and 05:00 on 2026-12-21 (Asia/Kolkata), the drone logged a bicycle leaving through the main gate at 04:50. A medium-severity alert opened at the same time for an unknown vehicle, labelled as the bicycle, at the main gate. Nothing else unusual appears in this window.",
+   "model": "anthropic/claude-haiku-5.5",
+   "error": null
+  }
+ },
+ "video": {
+  "status": "ok",
+  "text": "At Demo Residence on 2026-12-20/21, the most serious event was a MEDIUM alert at 22:45 for an unidentified object and hedge movement in the garden. Later alerts were LOW for a monkey and MEDIUM for a bicycle leaving at 04:50.",
+  "model": "anthropic/claude-haiku-5.5",
+  "error": null
+ }
+}
